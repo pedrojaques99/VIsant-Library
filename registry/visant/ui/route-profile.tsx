@@ -29,6 +29,8 @@ export interface RouteProfileProps extends Omit<React.HTMLAttributes<HTMLDivElem
   /** Nome do controle para leitor de tela. */
   label?: string;
   onPositionChange?: (position: number) => void;
+  /** Só o núcleo: o relevo com o cursor, sem a altitude, a rampa e o inclinômetro em cima. */
+  core?: boolean;
 }
 
 // Rota de exemplo: um relevo liso e determinístico, sem dado de lugar nenhum.
@@ -64,6 +66,7 @@ export function RouteProfile({
   idle = true,
   label = "Posição na rota",
   onPositionChange,
+  core = false,
   className,
   ...rest
 }: RouteProfileProps) {
@@ -148,7 +151,7 @@ export function RouteProfile({
 
   return (
     <div ref={caixa} className={cn("flex w-full max-w-md flex-col gap-3 text-foreground", className)} {...rest}>
-      <div className="flex items-end justify-between gap-3">
+      {!core && (<div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-3">
           <span className="text-[clamp(1.75rem,8vw,2.5rem)] font-medium leading-none tracking-[-0.02em] tabular-nums [font-family:var(--font-display,inherit)]">
             {inteiro.format(altitudes[i])} m
@@ -167,7 +170,7 @@ export function RouteProfile({
           <motion.span style={{ rotate: agulha, x: "-50%" }} className="absolute bottom-0 left-1/2 h-9 w-0.5 origin-bottom rounded-full bg-foreground" />
           <span className="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-[var(--brand)] ring-1 ring-foreground" />
         </div>
-      </div>
+      </div>)}
 
       <div
         role="slider"

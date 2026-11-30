@@ -22,7 +22,12 @@ const mix = (c: string, p: number, to = "transparent") => `color-mix(in srgb, va
 const liquor = (heat: number) => mix("--destructive", heat, "var(--muted-foreground)");
 const GLASS = `inset 6px 0 10px -6px ${mix("--foreground", 30)}, inset -4px 0 8px -5px ${mix("--foreground", 22)}, inset 0 -10px 18px -12px ${mix("--foreground", 28)}, 0 0 0 1px ${mix("--foreground", 14)}, 0 18px 30px -18px ${mix("--background", 90)}`;
 
-export function PriorityVial() {
+export interface PriorityVialProps {
+  /** Só o núcleo: o frasco enchendo e esvaziando, sem o nome da prioridade ao lado nem a superfície do cartão. */
+  core?: boolean;
+}
+
+export function PriorityVial({ core = false }: PriorityVialProps = {}) {
   const reduce = useReducedMotion();
   const vial = React.useRef<HTMLDivElement>(null);
   const [i, setI] = React.useState(1);
@@ -79,7 +84,7 @@ export function PriorityVial() {
         poke();
         pick(keys[e.key]);
       }}
-      className="relative isolate flex h-full min-h-[300px] w-full cursor-ns-resize touch-none select-none items-center justify-center gap-8 overflow-hidden rounded-[var(--r-surface)] bg-card outline-none focus-visible:[box-shadow:var(--focus)]"
+      className={`relative isolate flex h-full min-h-[300px] w-full cursor-ns-resize touch-none select-none items-center justify-center gap-8 overflow-hidden rounded-[var(--r-surface)] ${core ? "" : "bg-card"} outline-none focus-visible:[box-shadow:var(--focus)]`}
     >
       {/* the vial: tinted light on the table → contact shadow → glass → liquid → refraction */}
       <div className="relative h-[212px] w-[72px] shrink-0">
@@ -108,13 +113,13 @@ export function PriorityVial() {
         <div className="absolute -left-[3px] -right-[3px] -top-[3px] h-[7px] rounded-full [box-shadow:inset_0_1px_0_color-mix(in_srgb,var(--foreground)_45%,transparent),inset_0_-1px_0_color-mix(in_srgb,var(--foreground)_12%,transparent),0_0_0_1px_color-mix(in_srgb,var(--foreground)_20%,transparent)]" />
       </div>
 
-      <div aria-hidden className="w-[128px]">
+      {!core && <div aria-hidden className="w-[128px]">
         <span className="text-[13px] text-muted-foreground">Prioridade</span>
         <motion.div key={now.name} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}>
           <div style={{ color: i > 1 ? liquor(now.heat) : undefined }} className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.04em] text-foreground">{now.name}</div>
           <div className="mt-2 text-[14px] text-muted-foreground">{now.note}</div>
         </motion.div>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -21,7 +21,12 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const notch = (side: "left" | "right") =>
   `radial-gradient(circle 8px at ${side === "right" ? "100%" : "0"} 0, transparent 97%, var(--foreground)) top / 100% 51% no-repeat, radial-gradient(circle 8px at ${side === "right" ? "100%" : "0"} 100%, transparent 97%, var(--foreground)) bottom / 100% 51% no-repeat`;
 
-export function TicketStub() {
+export interface TicketStubProps {
+  /** Só o núcleo: o ingresso com o canhoto pra destacar, sem o nome e a data do evento. */
+  core?: boolean;
+}
+
+export function TicketStub({ core = false }: TicketStubProps = {}) {
   const reduce = useReducedMotion();
   const stub = React.useRef<HTMLButtonElement>(null);
   const [torn, setTorn] = React.useState(false);
@@ -72,14 +77,14 @@ export function TicketStub() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-4 sm:p-6">
+    <div className={`${core ? "mx-auto flex h-full w-full max-w-[340px] flex-col justify-center gap-4 p-4" : "flex flex-col gap-4 p-4 sm:p-6"}`}>
       <div className="flex h-36 select-none">
         {/* The ticket: what you are confirming, and nothing else. */}
         <div style={{ mask: notch("right"), WebkitMask: notch("right") }} className="flex flex-1 flex-col justify-between rounded-l-tile border border-r-0 border-border bg-background p-4">
-          <div className="flex flex-col gap-1">
+          {!core && (<div className="flex flex-col gap-1">
             <span className="[font-family:var(--font-display,inherit)] text-base font-medium leading-tight text-foreground">Encontro de design</span>
             <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">sáb 14 nov · 19h</span>
-          </div>
+          </div>)}
           <div className="flex items-end justify-between gap-2">
             <div className="flex items-baseline gap-1.5">
               <span className="[font-family:var(--font-display,inherit)] text-[2.5rem] font-medium leading-none tracking-[-0.03em] tabular-nums text-foreground">03</span>

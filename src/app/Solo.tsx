@@ -169,7 +169,8 @@ export function Solo({
     return (
       <div data-caixa style={{ width: w, height: h, position: "relative", ...CAIXA_DO_PALCO }}>
         <React.Suspense fallback={null}>
-          <Demo props={props} />
+          {/* A caixa é o ladrilho da grade: a foto dela mostra só o núcleo, como a peça viva no card. */}
+          <Demo props={props} core />
         </React.Suspense>
       </div>
     );

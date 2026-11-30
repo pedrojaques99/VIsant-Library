@@ -18416,6 +18416,13 @@
           "descricao": "O que o botão diz por 2 segundos depois de confirmar, ou até o valor mudar."
         },
         {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: o trilho com as paradas, sem o número grande nem o botão."
+        },
+        {
           "nome": "defaultValue",
           "tipo": "number",
           "obrigatoria": false,
@@ -18493,8 +18500,15 @@
           "nome": "altitudes",
           "tipo": "number[]",
           "obrigatoria": false,
-          "padrao": "Array.from({ length: 121 }, (_, i) => {\n  const t = i / 120;\n  return 620 + 1040 * (0.72 * Math.sin(Math.PI * t) ** 1.4 + (0.16 * (1 + Math.sin(t * 13))) / 2 + (0.1 * (1 + Math.sin(t * 29 + 1))) / 2);\n})",
+          "padrao": "Array.from({ length: 121 }, (_, i) => {\r\n  const t = i / 120;\r\n  return 620 + 1040 * (0.72 * Math.sin(Math.PI * t) ** 1.4 + (0.16 * (1 + Math.sin(t * 13))) / 2 + (0.1 * (1 + Math.sin(t * 29 + 1))) / 2);\r\n})",
           "descricao": "As altitudes da rota, em metros, igualmente espaçadas."
+        },
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: o relevo com o cursor, sem a altitude, a rampa e o inclinômetro em cima."
         },
         {
           "nome": "defaultPosition",
@@ -18540,6 +18554,81 @@
           "obrigatoria": false,
           "padrao": null,
           "descricao": null
+        }
+      ]
+    }
+  ],
+  "toggle-lever": [
+    {
+      "nome": "ToggleLever",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: a alavanca na chapa, sem as palavras safe e live."
+        }
+      ]
+    }
+  ],
+  "zone-reader": [
+    {
+      "nome": "ZoneReader",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: o filme de cidades com a janela em negativo, sem o relógio grande em cima."
+        }
+      ]
+    }
+  ],
+  "mode-keys": [
+    {
+      "nome": "ModeKeys",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: as teclas de modo, sem o percentual e a barra de reserva."
+        }
+      ]
+    }
+  ],
+  "folder-tabs": [
+    {
+      "nome": "FolderTabs",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: as pastas empilhadas que abrem com o arrasto, sem o número e a frase da pasta aberta."
+        }
+      ]
+    }
+  ],
+  "ticket-stub": [
+    {
+      "nome": "TicketStub",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: o ingresso com o canhoto pra destacar, sem o nome e a data do evento."
         }
       ]
     }
@@ -19668,6 +19757,81 @@
           "obrigatoria": false,
           "padrao": "0.8",
           "descricao": "Volume de 0 a 1."
+        }
+      ]
+    }
+  ],
+  "point": [
+    {
+      "nome": "Point",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: o tipo de metal deslizando no trilho, sem a frase de amostra nem o rótulo de pontos."
+        }
+      ]
+    }
+  ],
+  "priority-vial": [
+    {
+      "nome": "PriorityVial",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: o frasco enchendo e esvaziando, sem o nome da prioridade ao lado nem a superfície do cartão."
+        }
+      ]
+    }
+  ],
+  "recibo": [
+    {
+      "nome": "Recibo",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: a tecla de segurar e o papel saindo da impressora só com o valor, sem remetente nem destinatário."
+        }
+      ]
+    }
+  ],
+  "hang-tags": [
+    {
+      "nome": "HangTags",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: uma etiqueta pendurada que balança com o gesto e acende no toque, sem título nem fileira."
+        }
+      ]
+    }
+  ],
+  "flap-sentence": [
+    {
+      "nome": "FlapSentence",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Só o núcleo: uma plaqueta split-flap sozinha (o horário), sem a frase, o estojo nem o botão de salvar."
         }
       ]
     }

@@ -26,7 +26,12 @@ const WELL = `inset 0 2px 4px ${mix("--background", 90)}, inset 0 -1px 0 ${mix("
 const BEZEL = `0 0 0 1px ${mix("--background", 70)}, inset 0 1px 0 ${mix("--foreground", 14)}, 0 14px 28px -14px ${mix("--background", 90)}`;
 const CAP = `inset 0 1px 0 ${mix("--foreground", 55)}, inset 0 -3px 0 ${mix("--background", 45)}, 0 1px 0 ${mix("--background", 80)}, 0 4px 6px -1px ${mix("--background", 70)}, 0 12px 18px -6px ${mix("--background", 80)}`;
 
-export function Point() {
+export interface PointProps {
+  /** Só o núcleo: o tipo de metal deslizando no trilho, sem a frase de amostra nem o rótulo de pontos. */
+  core?: boolean;
+}
+
+export function Point({ core = false }: PointProps = {}) {
   const reduce = useReducedMotion();
   const raw = useMotionValue(2); // born at 16 pt, the default body size
   const sprung = useSpring(raw, { stiffness: 260, damping: 18 });
@@ -69,7 +74,7 @@ export function Point() {
       onPointerMove={(e) => { const s = start.current; if (s) go(s.from + (e.clientX - s.x) / STEP); }}
       onPointerUp={release}
       onPointerCancel={release}
-      className="relative isolate flex h-full w-full cursor-grab touch-none select-none flex-col items-center justify-center gap-6 overflow-hidden rounded-[var(--r-surface)] bg-card outline-none [perspective:700px] focus-visible:[box-shadow:var(--focus)] active:cursor-grabbing"
+      className={`relative isolate flex h-full w-full cursor-grab touch-none select-none flex-col items-center justify-center gap-6 ${core ? "overflow-hidden rounded-[var(--r-surface)] outline-none" : "overflow-hidden rounded-[var(--r-surface)] bg-card outline-none"} [perspective:700px] focus-visible:[box-shadow:var(--focus)] active:cursor-grabbing`}
     >
       {/* bezel → recessed channel → the sort */}
       <div aria-hidden style={{ boxShadow: BEZEL }} className="rounded-[22px] bg-muted p-[7px] [background-image:linear-gradient(180deg,var(--muted),var(--card))]">
@@ -97,12 +102,12 @@ export function Point() {
         </div>
       </div>
 
-      <div aria-hidden className="flex flex-col items-center gap-2.5">
+      {!core && <div aria-hidden className="flex flex-col items-center gap-2.5">
         <motion.p style={{ scale: sample }} className="text-[13px] leading-snug text-foreground">
           a leitura cabe no seu olho
         </motion.p>
         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{SIZES[step]} pt</span>
-      </div>
+      </div>}
     </div>
   );
 }

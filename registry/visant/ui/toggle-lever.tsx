@@ -14,7 +14,12 @@ import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSprin
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")`;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-export function ToggleLever() {
+export interface ToggleLeverProps {
+  /** Só o núcleo: a alavanca na chapa, sem as palavras safe e live. */
+  core?: boolean;
+}
+
+export function ToggleLever({ core = false }: ToggleLeverProps = {}) {
   const reduce = useReducedMotion();
   const uid = React.useId().replace(/:/g, "");
   const [armed, setArmed] = React.useState(false);
@@ -84,7 +89,7 @@ export function ToggleLever() {
         snapTo(!d.moved ? (armed ? -1 : 1) : raw.get() >= 0 ? 1 : -1);
       }}
       onPointerCancel={() => { drag.current = null; snapTo(raw.get() >= 0 ? 1 : -1); }}
-      className="relative isolate h-full w-full cursor-grab touch-none select-none overflow-hidden rounded-[var(--r-surface)] bg-muted outline-none focus-visible:[box-shadow:var(--focus)] active:cursor-grabbing"
+      className={`relative isolate h-full w-full cursor-grab touch-none select-none ${core ? "overflow-hidden rounded-[var(--r-surface)] outline-none" : "overflow-hidden rounded-[var(--r-surface)] bg-muted outline-none"} focus-visible:[box-shadow:var(--focus)] active:cursor-grabbing`}
     >
       <svg aria-hidden viewBox="0 0 200 160" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full">
         <defs>
@@ -136,11 +141,11 @@ export function ToggleLever() {
           <motion.circle cx="100" cy="80.2" r="2.2" style={{ x: glintX }} className="fill-foreground opacity-90" />
         </motion.g>
       </svg>
-      <div aria-hidden className="pointer-events-none absolute inset-x-9 top-1/2 flex -translate-y-1/2 justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
+      {!core && (<div aria-hidden className="pointer-events-none absolute inset-x-9 top-1/2 flex -translate-y-1/2 justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
         <span className={armed ? "text-muted-foreground opacity-45" : "text-foreground"}>safe</span>
         <span className={armed ? "text-[var(--chart-2)]" : "text-muted-foreground opacity-45"}>live</span>
-      </div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.24] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+      </div>)}
+      {!core && (<div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.24] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />)}
     </div>
   );
 }

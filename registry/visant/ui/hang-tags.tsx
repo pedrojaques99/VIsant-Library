@@ -57,13 +57,19 @@ function Tag({ i, name, count, on, near, rot, slot }: {
   );
 }
 
-export function HangTags() {
+export interface HangTagsProps {
+  /** Só o núcleo: uma etiqueta pendurada que balança com o gesto e acende no toque, sem título nem fileira. */
+  core?: boolean;
+}
+
+export function HangTags({ core = false }: HangTagsProps = {}) {
   const reduce = useReducedMotion();
   const root = React.useRef<HTMLDivElement>(null);
   const slots = React.useRef<(HTMLDivElement | null)[]>([]);
   const r0 = useMotionValue(0), r1 = useMotionValue(0), r2 = useMotionValue(0), r3 = useMotionValue(0), r4 = useMotionValue(0);
   const rots = [r0, r1, r2, r3, r4];
-  const [sel, setSel] = React.useState(0);
+  const shelf = core ? SHELF.slice(0, 1) : SHELF;
+  const [sel, setSel] = React.useState(core ? -1 : 0);
   const [near, setNear] = React.useState<number | null>(null);
   const held = React.useRef(false);
   const lastX = React.useRef<number | null>(null);
@@ -79,12 +85,17 @@ export function HangTags() {
   };
   const breeze = (x: number, dx: number) => centers().forEach((c, k) => push(k, dx * 38 * Math.exp(-(((x - c) / 56) ** 2))));
   const choose = (k: number) => {
+    if (core) {
+      setSel((s) => (s === k ? -1 : k));
+      navigator.vibrate?.(8);
+      return;
+    }
     if (k === sel) return;
     setSel(k);
     navigator.vibrate?.(8);
   };
   const poke = useIdle(root, () => {
-    const k = Math.floor(Math.random() * SHELF.length);
+    const k = Math.floor(Math.random() * shelf.length);
     push(k, (Math.random() > 0.5 ? 1 : -1) * 70);
   }, 2200);
   const end = () => {
@@ -93,11 +104,11 @@ export function HangTags() {
     lastX.current = null;
     setNear(null);
   };
-  const now = SHELF[sel];
+  const now = SHELF[Math.max(0, sel)];
 
   return (
-    <div ref={root} className="isolate flex h-full min-h-[320px] w-full select-none flex-col justify-center gap-12 rounded-[var(--r-surface)] bg-card px-5 pb-8 pt-6">
-      <div aria-live="polite" className="flex items-baseline gap-3">
+    <div ref={root} className={core ? "isolate flex h-full min-h-[240px] w-full select-none flex-col items-center justify-center pb-6" : "isolate flex h-full min-h-[320px] w-full select-none flex-col justify-center gap-12 rounded-[var(--r-surface)] bg-card px-5 pb-8 pt-6"}>
+      <div aria-live="polite" className={core ? "sr-only" : "flex items-baseline gap-3"}>
         <motion.span
           key={now.name}
           initial={reduce ? false : { opacity: 0, y: 10 }}
@@ -129,14 +140,14 @@ export function HangTags() {
         }}
         onPointerUp={end}
         onPointerCancel={end}
-        className="relative touch-none pt-1"
+        className={core ? "relative w-[88px] origin-top scale-[1.45] touch-none pt-1" : "relative touch-none pt-1"}
       >
         {/* the twine: twisted fibre between two pins */}
         <div className="absolute inset-x-[-6px] top-1 h-[3px] rounded-full [background:repeating-linear-gradient(115deg,var(--muted-foreground)_0_3px,var(--muted-foreground)_3px_5px)] [box-shadow:0_3px_4px_color-mix(in_srgb,var(--background)_60%,transparent)]" />
         <span className="absolute -left-[10px] -top-px size-[9px] rounded-full [background:radial-gradient(circle_at_35%_35%,var(--foreground),var(--muted-foreground))]" />
         <span className="absolute -right-[10px] -top-px size-[9px] rounded-full [background:radial-gradient(circle_at_35%_35%,var(--foreground),var(--muted-foreground))]" />
-        <div className="relative flex justify-between">
-          {SHELF.map((s, k) => (
+        <div className={core ? "relative flex justify-center" : "relative flex justify-between"}>
+          {shelf.map((s, k) => (
             <div key={s.name} className="relative">
               <Tag i={k} name={s.name} count={s.count} on={k === sel} near={k === near && k !== sel} rot={rots[k]} slot={(el) => (slots.current[k] = el)} />
               <button
@@ -150,7 +161,7 @@ export function HangTags() {
                   const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
                   if (!d) return;
                   e.preventDefault();
-                  const to = (k + d + SHELF.length) % SHELF.length;
+                  const to = (k + d + shelf.length) % shelf.length;
                   choose(to);
                   push(to, d * 120);
                   (e.currentTarget.parentElement?.parentElement?.children[to]?.querySelector("button") as HTMLButtonElement | null)?.focus();

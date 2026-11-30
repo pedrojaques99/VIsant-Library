@@ -9929,6 +9929,12 @@
     "componentes": {
       "DetentSlider": [
         {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: o trilho com as paradas, sem o número grande nem o botão."
+        },
+        {
           "prop": "magnet",
           "tipo": "numero",
           "min": 0,
@@ -9951,6 +9957,12 @@
     "componentes": {
       "RouteProfile": [
         {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: o relevo com o cursor, sem a altitude, a rampa e o inclinômetro em cima."
+        },
+        {
           "prop": "idle",
           "tipo": "chave",
           "padrao": true,
@@ -9964,6 +9976,66 @@
           "step": 1,
           "padrao": 18,
           "resumo": "Distância total, em km."
+        }
+      ]
+    }
+  },
+  "toggle-lever": {
+    "componentes": {
+      "ToggleLever": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: a alavanca na chapa, sem as palavras safe e live."
+        }
+      ]
+    }
+  },
+  "zone-reader": {
+    "componentes": {
+      "ZoneReader": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: o filme de cidades com a janela em negativo, sem o relógio grande em cima."
+        }
+      ]
+    }
+  },
+  "mode-keys": {
+    "componentes": {
+      "ModeKeys": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: as teclas de modo, sem o percentual e a barra de reserva."
+        }
+      ]
+    }
+  },
+  "folder-tabs": {
+    "componentes": {
+      "FolderTabs": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: as pastas empilhadas que abrem com o arrasto, sem o número e a frase da pasta aberta."
+        }
+      ]
+    }
+  },
+  "ticket-stub": {
+    "componentes": {
+      "TicketStub": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: o ingresso com o canhoto pra destacar, sem o nome e a data do evento."
         }
       ]
     }
@@ -10636,6 +10708,66 @@
           "padrao": null,
           "resumo": null,
           "secundario": true
+        }
+      ]
+    }
+  },
+  "point": {
+    "componentes": {
+      "Point": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: o tipo de metal deslizando no trilho, sem a frase de amostra nem o rótulo de pontos."
+        }
+      ]
+    }
+  },
+  "priority-vial": {
+    "componentes": {
+      "PriorityVial": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: o frasco enchendo e esvaziando, sem o nome da prioridade ao lado nem a superfície do cartão."
+        }
+      ]
+    }
+  },
+  "recibo": {
+    "componentes": {
+      "Recibo": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: a tecla de segurar e o papel saindo da impressora só com o valor, sem remetente nem destinatário."
+        }
+      ]
+    }
+  },
+  "hang-tags": {
+    "componentes": {
+      "HangTags": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: uma etiqueta pendurada que balança com o gesto e acende no toque, sem título nem fileira."
+        }
+      ]
+    }
+  },
+  "flap-sentence": {
+    "componentes": {
+      "FlapSentence": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Só o núcleo: uma plaqueta split-flap sozinha (o horário), sem a frase, o estojo nem o botão de salvar."
         }
       ]
     }

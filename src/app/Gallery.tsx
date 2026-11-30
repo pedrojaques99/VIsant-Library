@@ -376,7 +376,7 @@ const Ladrilho = React.memo(function Ladrilho({
                  isso, um import falho subia até a raiz e a página ficava preta. */
               <ErrorBoundary fallback={null}>
                 <React.Suspense fallback={null}>
-                  <Demo />
+                  <Demo core />
                   {comFoto ? <Pronto onPronto={marcarPronto} /> : null}
                 </React.Suspense>
               </ErrorBoundary>
