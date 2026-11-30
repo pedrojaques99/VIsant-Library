@@ -561,6 +561,7 @@ const VoiceRecorderDemo = React.lazy(() => import("./demos/voice-recorder-demo")
 const SlideToConfirmColheitaDemo = React.lazy(() => import("./demos/slide-to-confirm-demo"));
 const StickerPeelColheitaDemo = React.lazy(() => import("./demos/sticker-peel-demo"));
 const StreamgraphColheitaDemo = React.lazy(() => import("./demos/streamgraph-demo"));
+const TrendChartDemo = React.lazy(() => import("./demos/trend-chart-demo"));
 const TimeDialColheitaDemo = React.lazy(() => import("./demos/time-dial-demo"));
 const VoiceNoteColheitaDemo = React.lazy(() => import("./demos/voice-note-demo"));
 const WalletStackColheitaDemo = React.lazy(() => import("./demos/wallet-stack-demo"));
@@ -1614,7 +1615,7 @@ export const CATALOG: CatalogItem[] = [
     type: "ui",
     family: "transicoes",
     description:
-      "A foto atravessa da grade para a tela cheia — mesmo nó do DOM, reparentado e animado por GSAP Flip com ease-in-out. A vaga segura a proporção pra grade não desabar, e o foco volta pra foto que abriu.",
+      "A foto atravessa da grade para a tela cheia — mesmo nó do DOM, reparentado e animado por GSAP Flip com ease-in-out. A vaga segura a proporção pra grade não desabar, e o foco volta pra foto que abriu. Cada item pode ter proporção e classe próprias (mosaico), e a legenda do item aberto aparece sob a foto.",
     tags: ["foto", "galeria", "lightbox", "flip", "morph", "grade", "gsap"],
     demo: (a) => <PhotoFlipDemo {...a} />,
     knobs: "PhotoFlip",
@@ -2446,6 +2447,17 @@ export const CATALOG: CatalogItem[] = [
     demo: StreamgraphColheitaDemo,
     knobs: "Streamgraph",
     preview: { w: 580, h: 400 },
+  },
+  {
+    name: "trend-chart",
+    title: "Trend Chart",
+    type: "ui",
+    family: "conteudo",
+    description:
+      "Uma série no tempo, mês a mês ou dia a dia, com o período anterior em cinza por trás e tooltip com o valor exato.",
+    tags: ["grafico", "dados", "serie temporal", "financeiro", "receita", "comparar", "dashboard"],
+    demo: TrendChartDemo,
+    preview: { w: 640, h: 400 },
   },
   {
     name: "time-dial",
