@@ -207,6 +207,12 @@ export interface DemoProps {
   props?: Record<string, unknown>;
   /** A peça mudou um valor que o painel mostra: o canal de volta da ficha. Ver `demos/dono-do-knob.ts`. */
   onKnob?: (prop: string, valor: string | number | boolean) => void;
+  /**
+   * Card da grade (catálogo e /lab): só o núcleo da peça, sem o contexto de uso em volta
+   * (o frasco sem o nome da prioridade, uma etiqueta e não a fileira, uma plaqueta e não o
+   * formulário). A página da peça monta sem `core`, com o contexto inteiro.
+   */
+  core?: boolean;
 }
 
 export interface CatalogItem {

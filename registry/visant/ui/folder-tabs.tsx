@@ -54,7 +54,12 @@ function Folder({ k, p, drop, on, onPick }: { k: number; p: MotionValue<number>;
   );
 }
 
-export function FolderTabs() {
+export interface FolderTabsProps {
+  /** Só o núcleo: as pastas empilhadas que abrem com o arrasto, sem o número e a frase da pasta aberta. */
+  core?: boolean;
+}
+
+export function FolderTabs({ core = false }: FolderTabsProps = {}) {
   const reduce = useReducedMotion();
   const box = React.useRef<HTMLDivElement>(null);
   const list = React.useRef<HTMLDivElement>(null);
@@ -137,7 +142,7 @@ export function FolderTabs() {
           ))}
         </div>
         {/* What the open folder holds: one number, one line. */}
-        <motion.div
+        {!core && (<motion.div
           key={i}
           id="pastas-panel"
           role="tabpanel"
@@ -153,7 +158,7 @@ export function FolderTabs() {
             <span className="[font-family:var(--font-display,inherit)] text-xs text-muted-foreground">{f.unit}</span>
           </div>
           <span className="[font-family:var(--font-display,inherit)] text-xs text-muted-foreground">{f.line}</span>
-        </motion.div>
+        </motion.div>)}
       </div>
       <span className="sr-only" aria-live="polite">{`${f.tab}: ${f.n} ${f.unit}. ${f.line}`}</span>
     </div>

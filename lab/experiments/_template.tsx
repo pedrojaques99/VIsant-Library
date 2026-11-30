@@ -21,7 +21,9 @@ export const meta: LabMeta = {
   rationale: "__RATIONALE__",
 };
 
-export default function Experiment() {
+export default function Experiment({ core = false }: { /** Só o núcleo: sem leitura nem texto, pro card do catálogo. */ core?: boolean } = {}) {
+  // core: the catalog card shows only the object. Hide titles, readouts and captions behind {!core && ...}.
+  void core;
   const reduce = useReducedMotion();
   const x = useSpring(0, { stiffness: 170, damping: 18 });
   const start = React.useRef<number | null>(null);

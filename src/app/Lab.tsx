@@ -169,7 +169,7 @@ function Palco({ item }: { item: Promovida }) {
   const { w, h } = previewOf(item);
   const piece = (
     <React.Suspense fallback={null}>
-      <Demo />
+      <Demo core />
     </React.Suspense>
   );
   if (sangra(item))

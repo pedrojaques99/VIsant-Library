@@ -112,7 +112,7 @@ function Folder({ k, p, drop, on, w, h, onPick }: { k: number; p: MotionValue<nu
   );
 }
 
-export default function PastasV2() {
+export default function PastasV2({ core = false }: { /** Só o núcleo: sem leitura nem texto, pro card do catálogo. */ core?: boolean } = {}) {
   const reduce = useReducedMotion();
   const box = React.useRef<HTMLDivElement>(null);
   const list = React.useRef<HTMLDivElement>(null);
@@ -187,23 +187,25 @@ export default function PastasV2() {
             <Folder key={k} k={k} p={p} drop={drop} on={k === i} w={w} h={h} onPick={settle} />
           ))}
         </div>
-        <motion.div
-          key={i}
-          id="pastas2-panel"
-          role="tabpanel"
-          aria-labelledby={`pastas2-tab-${i}`}
-          initial={reduce ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-          style={{ top: i * GAP + TH + 26 }}
-          className="pointer-events-none absolute inset-x-6 z-10 flex flex-col gap-2.5"
-        >
-          <div className="flex items-baseline gap-2">
-            <span className="text-[48px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-casa-fg">{f.n}</span>
-            <span className="text-[14px] text-casa-fg-2">{f.unit}</span>
-          </div>
-          <span className="text-[14px] text-casa-fg-2">{f.line}</span>
-        </motion.div>
+        {!core && (
+          <motion.div
+            key={i}
+            id="pastas2-panel"
+            role="tabpanel"
+            aria-labelledby={`pastas2-tab-${i}`}
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            style={{ top: i * GAP + TH + 26 }}
+            className="pointer-events-none absolute inset-x-6 z-10 flex flex-col gap-2.5"
+          >
+            <div className="flex items-baseline gap-2">
+              <span className="text-[48px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-casa-fg">{f.n}</span>
+              <span className="text-[14px] text-casa-fg-2">{f.unit}</span>
+            </div>
+            <span className="text-[14px] text-casa-fg-2">{f.line}</span>
+          </motion.div>
+        )}
       </div>
       <span className="sr-only" aria-live="polite">{`${f.tab}: ${f.n} ${f.unit}. ${f.line}`}</span>
     </div>

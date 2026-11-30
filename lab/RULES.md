@@ -32,6 +32,14 @@ Each rule has an id. An experiment lists the ids it follows in `meta.rules`, and
   knob): build the body from layered DOM/CSS (bezel → inset well → part with a
   material gradient, dished face and chamfer → 2–3 stacked outer shadows →
   moving specular). SVG only for fine detail (ticks, icons), never the body.
+- **`core-in-grid`** (owner, 2026-11-30): in the catalog grid and on `/lab` the
+  card shows only the CORE of the piece: the vial filling and emptying (no
+  priority name beside it), one hanging tag (not the row with a title), one
+  input (not the whole form with its Save button). Every piece takes
+  `core?: boolean`; with `core` it drops the usage context (titles, readouts,
+  captions, confirm buttons, its own `bg-card` surface) and keeps the object and
+  its one gesture. Without `core` (the piece's own page) it shows the full
+  context. Grids render `<Demo core />`; `?solo=1&caixa=1` (the grid photo) too.
 - **`real-ui-purpose`**: both the metaphor and the component must solve an
   immediately obvious UI action in 2 seconds (confirm, tear, latch, filter,
   navigate, scrub, lock). Never build abstract physics toys (like a steam-engine

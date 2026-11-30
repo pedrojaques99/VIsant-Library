@@ -18,7 +18,12 @@ const SLOT = `inset 0 2px 3px ${mix("--background", 95)}, 0 1px 0 ${mix("--foreg
 const capShadow = (d: number) =>
   `inset 0 1px 0 ${mix("--foreground", 45)}, inset 0 -${3 - d * 2}px 0 color-mix(in srgb, var(--chart-3) 50%, var(--background)), 0 ${1 + 3 * (1 - d)}px ${2 + 6 * (1 - d)}px ${mix("--background", 85)}`;
 
-export function Recibo() {
+export interface ReciboProps {
+  /** Só o núcleo: a tecla de segurar e o papel saindo da impressora só com o valor, sem remetente nem destinatário. */
+  core?: boolean;
+}
+
+export function Recibo({ core = false }: ReciboProps = {}) {
   const reduce = useReducedMotion();
   const p = useMotionValue(PEEK);
   const down = useMotionValue(0);
@@ -57,7 +62,7 @@ export function Recibo() {
   React.useEffect(() => () => run.current?.stop(), []);
 
   return (
-    <div className="relative isolate flex h-full w-full flex-col items-center justify-center gap-5 overflow-hidden rounded-[var(--r-surface)] bg-card">
+    <div className={`relative isolate flex h-full w-full flex-col items-center justify-center gap-5 ${core ? "overflow-hidden rounded-[var(--r-surface)]" : "overflow-hidden rounded-[var(--r-surface)] bg-card"}`}>
       {/* printer: bezel, slot, and the slip feeding up out of it */}
       <div aria-hidden className="relative flex flex-col items-center">
         <div className="relative h-[132px] w-[150px] overflow-hidden">
@@ -66,8 +71,8 @@ export function Recibo() {
             className="absolute inset-x-[9px] bottom-0 flex h-[132px] flex-col gap-1.5 px-3 [background:linear-gradient(180deg,color-mix(in_srgb,var(--foreground)_94%,var(--card)),color-mix(in_srgb,var(--foreground)_86%,var(--card)))] pb-3 pt-4 font-mono text-[9.5px] uppercase tracking-[0.08em] text-background"
           >
             <div className="absolute inset-x-0 -top-[5px] h-[5px] [background:linear-gradient(-45deg,color-mix(in_srgb,var(--foreground)_94%,var(--card))_3.5px,transparent_0)_left_bottom/7px_5px_repeat-x,linear-gradient(45deg,color-mix(in_srgb,var(--foreground)_94%,var(--card))_3.5px,transparent_0)_left_bottom/7px_5px_repeat-x]" />
-            <span className="opacity-60">transferência</span>
-            <span className="flex justify-between"><span className="opacity-60">para</span><span>Marina S.</span></span>
+            {!core && (<span className="opacity-60">transferência</span>)}
+            {!core && (<span className="flex justify-between"><span className="opacity-60">para</span><span>Marina S.</span></span>)}
             <span className="flex justify-between border-t border-dashed border-current pt-1.5">
               <span className="opacity-60">valor</span>
               <span className="text-[12px] tracking-tight">R$ 1.250<span className="opacity-45">,20</span></span>

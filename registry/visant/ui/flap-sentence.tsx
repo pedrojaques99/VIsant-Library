@@ -104,7 +104,12 @@ function Flap({ slot, value, onValue, target }: { slot: (typeof SLOTS)[number]; 
   );
 }
 
-export function FlapSentence() {
+export interface FlapSentenceProps {
+  /** Só o núcleo: uma plaqueta split-flap sozinha (o horário), sem a frase, o estojo nem o botão de salvar. */
+  core?: boolean;
+}
+
+export function FlapSentence({ core = false }: FlapSentenceProps = {}) {
   const [picked, setPicked] = React.useState(() => SLOTS.map((s) => s.first));
   const [saved, setSaved] = React.useState<string | null>(null);
   const rule = SLOTS.map((s, i) => s.values[picked[i]]);
@@ -113,6 +118,15 @@ export function FlapSentence() {
   const flap = (i: number) => (
     <Flap slot={SLOTS[i]} value={picked[i]} target={i === 0} onValue={(v) => setPicked((old) => old.map((o, j) => (j === i ? v : o)))} />
   );
+
+  if (core)
+    return (
+      <div className="isolate flex h-full min-h-[240px] w-full select-none items-center justify-center">
+        <div className="scale-[1.9]">
+          <Flap slot={SLOTS[1]} value={picked[1]} target onValue={(v) => setPicked((old) => old.map((o, j) => (j === 1 ? v : o)))} />
+        </div>
+      </div>
+    );
 
   return (
     <div className="isolate flex h-full min-h-[280px] w-full select-none items-center justify-center rounded-[var(--r-surface)] bg-card p-2">

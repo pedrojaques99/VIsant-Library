@@ -58,7 +58,7 @@ function Strip({ k, f, on }: { k: number; f: MotionValue<number>; on: boolean })
   );
 }
 
-export default function Leque() {
+export default function Leque({ core = false }: { /** Só o núcleo: sem leitura nem texto, pro card do catálogo. */ core?: boolean } = {}) {
   const reduce = useReducedMotion();
   const fan = React.useRef<HTMLDivElement>(null);
   const [sel, setSel] = React.useState(1);
@@ -133,16 +133,18 @@ export default function Leque() {
         <span className="absolute bottom-[24px] left-1/2 z-10 size-4 -translate-x-1/2 rounded-full [background:radial-gradient(circle_at_35%_30%,var(--casa-fg),color-mix(in_srgb,var(--casa-fg)_45%,var(--casa-bg))_55%,var(--casa-bg))] [box-shadow:0_1px_2px_color-mix(in_srgb,var(--casa-bg)_80%,transparent)]" />
       </div>
 
-      <div aria-hidden className="w-full max-w-[250px]">
-        <span className="sr-only">Cor da agenda</span>
-        <div style={{ background: mix(INK[sel], 22), borderColor: `var(${INK[sel]})` }} className="rounded-[10px] border-l-[3px] px-3.5 py-2.5 sm:mt-2 sm:py-3 transition-[background-color,border-color] duration-[var(--dur-base)]">
-          <div className="text-[15px] font-medium leading-tight text-casa-fg">Revisão com o cliente</div>
-          <div className="mt-1 text-[13px] text-casa-fg-2">qui · 14h às 15h</div>
+      {!core && (
+        <div aria-hidden className="w-full max-w-[250px]">
+          <span className="sr-only">Cor da agenda</span>
+          <div style={{ background: mix(INK[sel], 22), borderColor: `var(${INK[sel]})` }} className="rounded-[10px] border-l-[3px] px-3.5 py-2.5 sm:mt-2 sm:py-3 transition-[background-color,border-color] duration-[var(--dur-base)]">
+            <div className="text-[15px] font-medium leading-tight text-casa-fg">Revisão com o cliente</div>
+            <div className="mt-1 text-[13px] text-casa-fg-2">qui · 14h às 15h</div>
+          </div>
+          <div style={{ background: mix(INK[sel], 14), borderColor: mix(INK[sel], 60) }} className="mt-1.5 hidden rounded-[10px] border-l-[3px] px-3.5 py-2 text-[13px] text-casa-fg-2 transition-[background-color,border-color] duration-[var(--dur-base)]">
+            Entrega das peças · 17h
+          </div>
         </div>
-        <div style={{ background: mix(INK[sel], 14), borderColor: mix(INK[sel], 60) }} className="mt-1.5 hidden rounded-[10px] border-l-[3px] px-3.5 py-2 text-[13px] text-casa-fg-2 transition-[background-color,border-color] duration-[var(--dur-base)]">
-          Entrega das peças · 17h
-        </div>
-      </div>
+      )}
     </div>
   );
 }

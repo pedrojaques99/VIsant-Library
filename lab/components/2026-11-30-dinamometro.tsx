@@ -64,7 +64,7 @@ const ENAMEL = `linear-gradient(180deg, ${mix("--casa-fg", 94, "var(--casa-tile)
 const BODY = `inset 0 1px 0 ${mix("--casa-fg", 50)}, inset 0 -2px 6px ${mix("--casa-bg", 25)}, 0 0 0 1px ${mix("--casa-bg", 40)}, 0 2px 3px ${mix("--casa-bg", 60)}, 0 22px 34px -18px ${mix("--casa-bg", 95)}`;
 const MARKS = [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000];
 
-export default function Dinamometro() {
+export default function Dinamometro({ core = false }: { /** Só o núcleo: sem leitura nem texto, pro card do catálogo. */ core?: boolean } = {}) {
   const reduce = useReducedMotion();
   const scale = React.useRef<HTMLDivElement>(null);
   const [a, setA] = React.useState(2500);
@@ -161,18 +161,20 @@ export default function Dinamometro() {
         </motion.div>
       </div>
 
-      <div aria-hidden className="w-full max-w-[250px]">
-        <span className="text-[13px] text-casa-fg-3">Adiantamento</span>
-        <div className="mt-1 whitespace-nowrap text-[40px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-casa-fg">{brl(a)}</div>
-        <div className="mt-5 flex items-baseline justify-between text-[13px] text-casa-fg-2">
-          <span>Limite livre depois</span>
-          <span style={{ color: risky ? "var(--destructive)" : undefined }} className="tabular-nums text-casa-fg">{brl(free)}</span>
+      {!core && (
+        <div aria-hidden className="w-full max-w-[250px]">
+          <span className="text-[13px] text-casa-fg-3">Adiantamento</span>
+          <div className="mt-1 whitespace-nowrap text-[40px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-casa-fg">{brl(a)}</div>
+          <div className="mt-5 flex items-baseline justify-between text-[13px] text-casa-fg-2">
+            <span>Limite livre depois</span>
+            <span style={{ color: risky ? "var(--destructive)" : undefined }} className="tabular-nums text-casa-fg">{brl(free)}</span>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-casa-tile-2">
+            <motion.div animate={{ scaleX: free / LIMIT }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 }} style={{ background: `var(${ink})` }} className="h-full origin-left rounded-full" />
+          </div>
+          <div style={{ color: risky ? "var(--destructive)" : undefined }} className="mt-2 text-[13px] text-casa-fg-3">{note}</div>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-casa-tile-2">
-          <motion.div animate={{ scaleX: free / LIMIT }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 }} style={{ background: `var(${ink})` }} className="h-full origin-left rounded-full" />
-        </div>
-        <div style={{ color: risky ? "var(--destructive)" : undefined }} className="mt-2 text-[13px] text-casa-fg-3">{note}</div>
-      </div>
+      )}
     </div>
   );
 }

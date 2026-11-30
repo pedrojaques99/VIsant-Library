@@ -36,6 +36,8 @@ export interface DetentSliderProps extends Omit<React.HTMLAttributes<HTMLDivElem
   label?: string;
   onValueChange?: (value: number) => void;
   onAction?: (value: number) => void;
+  /** Só o núcleo: o trilho com as paradas, sem o número grande nem o botão. */
+  core?: boolean;
 }
 
 const PARADAS = [25, 50, 75, 100];
@@ -109,6 +111,7 @@ export function DetentSlider({
   label = "Valor",
   onValueChange,
   onAction,
+  core = false,
   className,
   ...rest
 }: DetentSliderProps) {
@@ -160,13 +163,13 @@ export function DetentSlider({
 
   return (
     <div className={cn("flex w-full max-w-sm flex-col gap-5 text-foreground", className)} {...rest}>
-      <div className="flex flex-col gap-2">
+      {!core && (<div className="flex flex-col gap-2">
         {caption ? <span className="text-sm text-muted-foreground">{caption}</span> : null}
         <span className="text-[clamp(2.25rem,11vw,3.25rem)] font-medium tracking-[-0.02em] [font-family:var(--font-display,inherit)]">
           <Rolante texto={resultado} reduz={reduz} />
           <span className="sr-only">{resultado}</span>
         </span>
-      </div>
+      </div>)}
 
       <div
         role="slider"
