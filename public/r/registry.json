@@ -4445,6 +4445,39 @@
       }
     },
     {
+      "name": "trend-chart",
+      "type": "registry:ui",
+      "title": "Trend Chart",
+      "description": "Uma série no tempo, mês a mês ou dia a dia, com o período anterior em cinza por trás e tooltip com o valor exato.",
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "dependencies": [
+        "recharts",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/visant/ui/trend-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "conteudo",
+        "dados",
+        "grafico",
+        "chart",
+        "financeiro"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Receita, despesa ou qualquer total por mês/dia, comparando com o ano anterior",
+          "evite": "Várias partes de um todo no tempo: use streamgraph; um número contra um teto: gauge"
+        }
+      }
+    },
+    {
       "name": "hold-to-confirm",
       "type": "registry:ui",
       "title": "Hold to Confirm",
