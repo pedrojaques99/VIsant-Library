@@ -4451,7 +4451,7 @@
       "description": "Uma série no tempo, mês a mês ou dia a dia, com o período anterior em cinza por trás e tooltip com o valor exato.",
       "author": "Visant Labs <visantsupply@gmail.com>",
       "dependencies": [
-        "recharts",
+        "recharts@^2.15.2",
         "lucide-react"
       ],
       "registryDependencies": [
