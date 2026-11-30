@@ -8,6 +8,8 @@ import { ChevronDown } from "lucide-react";
 
 import { DUR, EASE_OUT, INSTANT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+/** `inert` presente nas duas versões: o React 19 quer boolean (e trata "" como false, avisando no console); o 18 não conhece a prop e só repassa string, onde "" é presente. */
+const INERTE = (Number(React.version.split(".")[0]) >= 19 ? true : "") as unknown as boolean;
 
 /**
  * Expandable Card: o card de resumo que ganha espaço quando alguém pede.
@@ -185,8 +187,8 @@ export function ExpandableCard({
 
         <motion.div
           id={painelId}
-          // `inert` como atributo cru: o React 18 não conhece a prop e só repassa string.
-          {...({ inert: aberto ? undefined : "" } as object)}
+          // `inert` via INERTE: certo no React 18 e no 19 (ver a constante no topo).
+          {...({ inert: aberto ? undefined : INERTE } as object)}
           initial={false}
           // motion-lint-disable-next-line layout-property-animation  altura do conteúdo é desconhecida e empurra o que vem abaixo
           animate={{ height: aberto ? "auto" : 0 }}

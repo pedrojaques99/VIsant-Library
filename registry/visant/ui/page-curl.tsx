@@ -7,6 +7,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { EASE_DRAWER } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+/** `inert` presente nas duas versões: o React 19 quer boolean (e trata "" como false, avisando no console); o 18 não conhece a prop e só repassa string, onde "" é presente. */
+const INERTE = (Number(React.version.split(".")[0]) >= 19 ? true : "") as unknown as boolean;
 
 /**
  * Page Curl — a revista que se folheia pelo canto.
@@ -625,7 +627,7 @@ export function PageCurl({
         <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
           {/* A de baixo: já está ali, só esperando a de cima sair. */}
           {2 * folhaAtual + 2 < total && (
-            <div aria-hidden className="absolute inset-0" {...({ inert: "" } as object)}>
+            <div aria-hidden className="absolute inset-0" {...({ inert: INERTE } as object)}>
               {pages[2 * folhaAtual + 2]}
             </div>
           )}
@@ -658,7 +660,7 @@ export function PageCurl({
             ["--page-curl-borda" as string]: "color-mix(in oklab, var(--foreground) 34%, var(--card))",
           }}
         >
-          <div ref={verso} className="absolute inset-0 origin-top-left" style={{ visibility: "hidden" }} {...({ inert: "" } as object)}>
+          <div ref={verso} className="absolute inset-0 origin-top-left" style={{ visibility: "hidden" }} {...({ inert: INERTE } as object)}>
             {/* Desespelhado por dentro: a reflexão da dobra desfaz este `scaleX`. */}
             <div className="absolute inset-0 -scale-x-100 overflow-hidden rounded-l-[var(--r-surface)] rounded-r-[2px] bg-card">
               {pages[2 * folhaAtual + 1]}

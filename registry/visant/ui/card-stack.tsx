@@ -6,6 +6,8 @@ import * as React from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type Transition } from "motion/react";
 
 import { cn } from "@/lib/utils";
+/** `inert` presente nas duas versões: o React 19 quer boolean (e trata "" como false, avisando no console); o 18 não conhece a prop e só repassa string, onde "" é presente. */
+const INERTE = (Number(React.version.split(".")[0]) >= 19 ? true : "") as unknown as boolean;
 
 /**
  * Card Stack: um baralho em que o card de cima é jogado para o fundo.
@@ -182,8 +184,8 @@ function Carta({ depth, total, topo, reduce, envio, onSend, avanco, label, child
         opacity: opacidade,
       }}
       aria-hidden={topo ? undefined : true}
-      // `inert` como atributo cru: o React 18 não conhece a prop e só repassa string.
-      {...({ inert: topo ? undefined : "" } as object)}
+      // `inert` via INERTE: certo no React 18 e no 19 (ver a constante no topo).
+      {...({ inert: topo ? undefined : INERTE } as object)}
     >
       <motion.div
         ref={ref}
