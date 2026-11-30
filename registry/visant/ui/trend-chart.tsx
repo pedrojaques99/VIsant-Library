@@ -63,6 +63,12 @@ export interface TrendChartProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   /** Clique num ponto (ignorado em ponteiro grosso). */
   onPointClick?: (month: number) => void;
   emptyLabel?: string;
+  /**
+   * Teto do eixo Y. Dois gráficos lado a lado (receita e despesa) precisam do
+   * MESMO teto: com escalas próprias, R$ 6 mil de despesa desenha tão alto quanto
+   * R$ 46 mil de receita, e o olho compara a altura, não o rótulo do eixo.
+   */
+  yMax?: number;
 }
 
 const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -132,6 +138,7 @@ export function TrendChart({
   formatValue = brl,
   onPointClick,
   emptyLabel = "Sem dados neste período",
+  yMax,
   className,
   ...props
 }: TrendChartProps) {
@@ -169,7 +176,7 @@ export function TrendChart({
         >
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--muted-foreground)" strokeOpacity={0.15} />
           <XAxis dataKey="label" axisLine={false} tickLine={false} tick={tick} dy={10} interval={toque ? 1 : 0} />
-          <YAxis axisLine={false} tickLine={false} tick={tick} dx={-5} tickFormatter={formatAxis} width={toque ? 44 : 56} />
+          <YAxis axisLine={false} tickLine={false} tick={tick} dx={-5} tickFormatter={formatAxis} width={toque ? 44 : 56} domain={yMax ? [0, yMax] : undefined} />
           <Tooltip content={<TrendTooltip formatValue={formatValue} />} cursor={{ stroke: "var(--muted-foreground)", strokeOpacity: 0.3 }} />
           {compare ? (
             <Line type="monotone" dataKey="previousYearTotal" stroke="var(--muted-foreground)" strokeWidth={2} strokeOpacity={0.2}
