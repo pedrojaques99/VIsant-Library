@@ -98,7 +98,14 @@ export interface PhotoFlipEntry {
   id: string;
   /** A mídia. `<img>`, `next/image` — por slot, como no `@visant/photo-frame`. */
   media: React.ReactNode;
+  /** Mostrada sob a foto aberta (pode ter link: ela fica fora do botão do tile). */
   caption?: React.ReactNode;
+  /** Nome para leitor de tela quando `caption` não é texto. */
+  label?: string;
+  /** Proporção deste tile; sobrepõe a `ratio` da grade (mosaico). */
+  ratio?: string;
+  /** Classe deste tile (ex.: col-span/row-span num mosaico). */
+  className?: string;
 }
 
 export interface PhotoFlipProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -231,9 +238,9 @@ export function PhotoFlip({
           <button
             key={item.id}
             type="button"
-            className="photo-flip-tile"
-            style={{ "--ratio": ratio } as React.CSSProperties}
-            aria-label={typeof item.caption === "string" ? item.caption : undefined}
+            className={cn("photo-flip-tile", item.className)}
+            style={{ "--ratio": item.ratio ?? ratio } as React.CSSProperties}
+            aria-label={item.label ?? (typeof item.caption === "string" ? item.caption : undefined)}
             onClick={(e) => abrir(item.id, e.currentTarget)}
           >
             {/* A vaga: fica aqui segurando a proporção mesmo com a foto viajando.
@@ -272,6 +279,9 @@ export function PhotoFlip({
               }}
             >
               <div ref={palcoRef} className="photo-flip-stage" />
+              {aberta ? (
+                <div className="photo-flip-caption">{items.find((i) => i.id === aberta)?.caption}</div>
+              ) : null}
               <button ref={fecharRef} type="button" className="photo-flip-close" onClick={fechar}>
                 Fechar
               </button>
