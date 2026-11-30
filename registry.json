@@ -3273,7 +3273,7 @@
       "name": "photo-flip",
       "type": "registry:ui",
       "title": "Photo Flip",
-      "description": "A foto atravessa da grade para a tela cheia — mesmo nó do DOM, reparentado e animado por GSAP Flip com ease-in-out. A vaga segura a proporção pra grade não desabar, e o foco volta pra foto que abriu.",
+      "description": "A foto atravessa da grade para a tela cheia — mesmo nó do DOM, reparentado e animado por GSAP Flip com ease-in-out. A vaga segura a proporção pra grade não desabar, e o foco volta pra foto que abriu. Cada item pode ter proporção e classe próprias (mosaico), e a legenda do item aberto aparece sob a foto.",
       "author": "Visant Labs <visantsupply@gmail.com>",
       "dependencies": [
         "gsap"
@@ -3368,6 +3368,13 @@
             "height": "100%",
             "object-fit": "cover",
             "display": "block"
+          },
+          ".photo-flip-caption": {
+            "position": "absolute",
+            "left": "clamp(1rem, 3vw, 2rem)",
+            "bottom": "clamp(1rem, 3vw, 2rem)",
+            "max-width": "min(60ch, calc(100vw - 2rem))",
+            "cursor": "auto"
           }
         },
         "@keyframes photo-flip-veu": {
