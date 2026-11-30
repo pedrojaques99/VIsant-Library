@@ -176,7 +176,7 @@ export function TrendChart({
         >
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--muted-foreground)" strokeOpacity={0.15} />
           <XAxis dataKey="label" axisLine={false} tickLine={false} tick={tick} dy={10} interval={toque ? 1 : 0} />
-          <YAxis axisLine={false} tickLine={false} tick={tick} dx={-5} tickFormatter={formatAxis} width={toque ? 44 : 56} domain={yMax ? [0, yMax] : undefined} />
+          <YAxis axisLine={false} tickLine={false} tick={tick} dx={-5} tickFormatter={formatAxis} width={toque ? 48 : 64} domain={yMax ? [0, yMax] : undefined} />
           <Tooltip content={<TrendTooltip formatValue={formatValue} />} cursor={{ stroke: "var(--muted-foreground)", strokeOpacity: 0.3 }} />
           {compare ? (
             <Line type="monotone" dataKey="previousYearTotal" stroke="var(--muted-foreground)" strokeWidth={2} strokeOpacity={0.2}
