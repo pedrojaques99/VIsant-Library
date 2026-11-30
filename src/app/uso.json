@@ -826,5 +826,17 @@
   "software-glyph": {
     "quando": "Mostrar qual software está por trás de uma ação de agente ou de um link colado",
     "evite": "Parede de logos de cliente: logo-wall"
+  },
+  "priority-vial": {
+    "quando": "Definir a prioridade de uma tarefa ou chamado com quatro níveis, num detalhe ou num painel lateral.",
+    "evite": "Listas densas, onde a prioridade precisa caber numa linha."
+  },
+  "hang-tags": {
+    "quando": "Escolher uma entre até cinco categorias no topo de uma loja ou vitrine.",
+    "evite": "Mais de cinco opções ou nomes longos, que não cabem na etiqueta."
+  },
+  "flap-sentence": {
+    "quando": "Configurar uma regra curta com poucas escolhas, como envio de relatório ou lembrete.",
+    "evite": "Regras com muitas condições ou listas de opções longas."
   }
 }

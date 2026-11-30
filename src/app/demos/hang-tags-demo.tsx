@@ -1,0 +1,15 @@
+"use client";
+
+/** ETIQUETAS, aprovada no lab (2026-11-30-etiquetas): a peça sozinha, como nasceu lá. */
+
+import { HangTags } from "../../../registry/visant/ui/hang-tags";
+
+export default function HangTagsDemo() {
+  return (
+    <div className="flex h-full w-full flex-col justify-center">
+      <div className="w-full">
+        <HangTags />
+      </div>
+    </div>
+  );
+}

@@ -547,8 +547,8 @@
   },
   "meta": {
     "uso": {
-      "quando": "Editor de vídeo, som ou legenda no navegador: arrastar, aparar, cortar e selecionar clipes em faixas",
-      "evite": "Linha do tempo de conteúdo amarrada ao scroll (história, changelog): timeline"
+      "quando": "Editor de vídeo ou som no navegador: arrastar, aparar, cortar e selecionar clipes em faixas",
+      "evite": "Linha do tempo de conteúdo no scroll: timeline"
     }
   },
   "categories": [
@@ -556,7 +556,8 @@
     "edicao",
     "video",
     "audio",
-    "timeline"
+    "timeline",
+    "navalha"
   ],
   "type": "registry:block"
 }

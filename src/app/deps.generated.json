@@ -216,6 +216,10 @@
   "gauge": [
     "motion"
   ],
+  "trend-chart": [
+    "lucide-react",
+    "recharts@^2.15.2"
+  ],
   "hold-to-confirm": [
     "lucide-react",
     "motion",
@@ -377,6 +381,10 @@
     "@xzdarcy/timeline-engine@^1.0.0",
     "lucide-react"
   ],
+  "inspector-controls": [
+    "@radix-ui/react-tooltip",
+    "lucide-react"
+  ],
   "use-idle": [
     "motion"
   ],
@@ -450,6 +458,21 @@
   ],
   "voice-recorder": [
     "lucide-react",
+    "motion"
+  ],
+  "point": [
+    "motion"
+  ],
+  "priority-vial": [
+    "motion"
+  ],
+  "recibo": [
+    "motion"
+  ],
+  "hang-tags": [
+    "motion"
+  ],
+  "flap-sentence": [
     "motion"
   ]
 }

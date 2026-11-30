@@ -1,3 +1,5 @@
+"use client";
+
 /*
  * ETIQUETAS: store categories as paper hang tags on a twine. A hand passing over
  * the line sets them swinging; the one you pull drops lower, tilts out of the
@@ -5,52 +7,7 @@
  */
 import * as React from "react";
 import { animate, motion, useMotionValue, useReducedMotion, type MotionValue } from "motion/react";
-import { useIdle } from "../hooks";
-import type { LabComponentMeta } from "../types";
-
-export const meta: LabComponentMeta = {
-  id: "2026-11-30-etiquetas",
-  date: "2026-11-30",
-  title: "Etiquetas de categoria",
-  label: "ETIQUETAS",
-  hint: "sweep across the tags · click one to filter",
-  hintTouch: "passe o dedo nas etiquetas e solte numa",
-  formula: "ω₀ = Δx·38·e^(−(d/56)²) · k 120 c 5 · pick = argmin |x − cᵢ|",
-  rules: [
-    "one-input", "one-metaphor", "mono-labels", "formula", "born-in-best-state",
-    "tactile-object", "real-ui-purpose", "no-new-deps", "tokens", "reduced-motion",
-    "touch", "only-transform", "mobile-hint", "mobile-no-hover", "mobile-idle", "mobile-perf",
-  ],
-  status: "candidate",
-  tags: { input: "pointer", family: "material", intensity: "medium", response: "spring" },
-  rationale: "componente do dia a partir de Freshmart (behance/ui-ux): o item escolhido sai do alinhamento. dia par: objeto físico (etiquetas de papel num barbante), com uma cor de destaque só na escolhida. input pointer porque os componentes em avaliação já usam press, drag e scroll.",
-  kind: "component",
-  inspiration: "Numa fileira calma de categorias, a escolhida ganha corpo saindo do alinhamento e inclinando, e só ela recebe a cor quente da marca.",
-  sketches: [
-    "Divisórias de caixote de feira que se folheiam como discos: perdeu porque repete as Pastas já aprovadas e esconde as categorias de trás.",
-    "Balança de feira em que o prato desce até a categoria: perdeu porque o peso não quer dizer nada num filtro, era mecânica forçada.",
-  ],
-  source: {
-    title: "Freshmart Grocery Shopping | Orbix Studio | Web app",
-    url: "https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app",
-    studio: "Orbix Studio UI/UX Agency",
-    gallery: "ui-ux",
-    refs: [
-      "lab/.refs/2026-11-30-freshmart-grocery-shopping-orbix-studio-/ref-1.jpg",
-      "lab/.refs/2026-11-30-freshmart-grocery-shopping-orbix-studio-/ref-2.jpg",
-      "lab/.refs/2026-11-30-freshmart-grocery-shopping-orbix-studio-/ref-3.jpg",
-    ],
-  },
-  catalogo: {
-    nome: "hang-tags",
-    titulo: "Etiquetas de categoria",
-    descricao: "Filtro de categorias como etiquetas de papel num barbante: elas balançam com o gesto e a escolhida desce, inclina e ganha a cor de destaque.",
-    tags: ["categoria", "filtro", "etiqueta", "loja", "e-commerce", "seletor"],
-    familia: "controles",
-    quando: "Escolher uma entre até cinco categorias no topo de uma loja ou vitrine.",
-    evite: "Mais de cinco opções ou nomes longos, que não cabem na etiqueta.",
-  },
-};
+import { useIdle } from "@/hooks/use-idle";
 
 const SHELF = [
   { name: "Hortifruti", count: 23 },
@@ -60,8 +17,8 @@ const SHELF = [
   { name: "Bebidas", count: 13 },
 ];
 const mix = (c: string, p: number, to = "transparent") => `color-mix(in srgb, var(${c}) ${p}%, ${to})`;
-const PAPER = mix("--casa-fg", 93, "var(--destructive)");
-const DROP = `drop-shadow(0 1px 1px ${mix("--casa-bg", 70)}) drop-shadow(0 10px 10px ${mix("--casa-bg", 55)})`;
+const PAPER = mix("--foreground", 93, "var(--destructive)");
+const DROP = `drop-shadow(0 1px 1px ${mix("--background", 70)}) drop-shadow(0 10px 10px ${mix("--background", 55)})`;
 const TAG_SHAPE = "polygon(22% 0, 78% 0, 100% 16%, 100% 100%, 0 100%, 0 16%)";
 const SWING = { type: "spring", stiffness: 120, damping: 5 } as const;
 
@@ -74,7 +31,7 @@ function Tag({ i, name, count, on, near, rot, slot }: {
     <div ref={slot} className="relative flex w-[52px] justify-center">
       <motion.div style={{ rotate: rot }} className="flex origin-top flex-col items-center">
         {/* the loop of string from the twine to the eyelet */}
-        <span className="h-[18px] w-px bg-casa-fg-3" />
+        <span className="h-[18px] w-px bg-muted-foreground" />
         <motion.div
           animate={{ y: on ? 14 : near ? -3 : 0, rotate: on ? (i % 2 ? -6 : 6) : 0 }}
           transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 16 }}
@@ -82,17 +39,17 @@ function Tag({ i, name, count, on, near, rot, slot }: {
           className="relative -mt-[3px] origin-top"
         >
           {/* the string runs into the eyelet, so a pulled tag never comes loose */}
-          <span className="absolute -top-[18px] left-1/2 h-[30px] w-px bg-casa-fg-3" />
+          <span className="absolute -top-[18px] left-1/2 h-[30px] w-px bg-muted-foreground" />
           <div
             style={{ clipPath: TAG_SHAPE, background: on ? "var(--destructive)" : PAPER }}
             className="relative flex h-[112px] w-[50px] flex-col items-center pb-2 pt-[22px] transition-[background-color] duration-[var(--dur-slow)]"
           >
             {/* paper: light from above + a soft fold across the middle */}
-            <span className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,color-mix(in_srgb,var(--casa-bg)_0%,transparent),color-mix(in_srgb,var(--casa-bg)_14%,transparent)),linear-gradient(180deg,transparent_55%,color-mix(in_srgb,var(--casa-bg)_10%,transparent)_56%,transparent_60%)]" />
+            <span className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,color-mix(in_srgb,var(--background)_0%,transparent),color-mix(in_srgb,var(--background)_14%,transparent)),linear-gradient(180deg,transparent_55%,color-mix(in_srgb,var(--background)_10%,transparent)_56%,transparent_60%)]" />
             {/* punched hole with a metal eyelet */}
-            <span className="absolute left-1/2 top-[7px] size-[11px] -translate-x-1/2 rounded-full bg-casa-tile [box-shadow:0_0_0_2px_var(--casa-fg-3),inset_0_1px_2px_color-mix(in_srgb,var(--casa-bg)_80%,transparent)]" />
-            <span className="relative flex-1 text-[13px] font-semibold tracking-[-0.01em] text-casa-bg [writing-mode:vertical-rl] rotate-180">{name}</span>
-            <span className="relative font-casa-mono text-[12px] tabular-nums text-casa-bg opacity-80">{count}</span>
+            <span className="absolute left-1/2 top-[7px] size-[11px] -translate-x-1/2 rounded-full bg-card [box-shadow:0_0_0_2px_var(--muted-foreground),inset_0_1px_2px_color-mix(in_srgb,var(--background)_80%,transparent)]" />
+            <span className="relative flex-1 text-[13px] font-semibold tracking-[-0.01em] text-background [writing-mode:vertical-rl] rotate-180">{name}</span>
+            <span className="relative font-mono text-[12px] tabular-nums text-background opacity-80">{count}</span>
           </div>
         </motion.div>
       </motion.div>
@@ -100,7 +57,7 @@ function Tag({ i, name, count, on, near, rot, slot }: {
   );
 }
 
-export default function Etiquetas() {
+export function HangTags() {
   const reduce = useReducedMotion();
   const root = React.useRef<HTMLDivElement>(null);
   const slots = React.useRef<(HTMLDivElement | null)[]>([]);
@@ -139,18 +96,18 @@ export default function Etiquetas() {
   const now = SHELF[sel];
 
   return (
-    <div ref={root} className="isolate flex h-full min-h-[320px] w-full select-none flex-col justify-center gap-12 rounded-tile bg-casa-tile px-5 pb-8 pt-6">
+    <div ref={root} className="isolate flex h-full min-h-[320px] w-full select-none flex-col justify-center gap-12 rounded-[var(--r-surface)] bg-card px-5 pb-8 pt-6">
       <div aria-live="polite" className="flex items-baseline gap-3">
         <motion.span
           key={now.name}
           initial={reduce ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-          className="text-[32px] font-semibold leading-none tracking-[-0.045em] text-casa-fg"
+          className="text-[32px] font-semibold leading-none tracking-[-0.045em] text-foreground"
         >
           {now.name}
         </motion.span>
-        <span className="text-[14px] text-casa-fg-2">{now.count} itens</span>
+        <span className="text-[14px] text-muted-foreground">{now.count} itens</span>
       </div>
 
       <div
@@ -175,9 +132,9 @@ export default function Etiquetas() {
         className="relative touch-none pt-1"
       >
         {/* the twine: twisted fibre between two pins */}
-        <div className="absolute inset-x-[-6px] top-1 h-[3px] rounded-full [background:repeating-linear-gradient(115deg,var(--casa-fg-3)_0_3px,var(--casa-fg-2)_3px_5px)] [box-shadow:0_3px_4px_color-mix(in_srgb,var(--casa-bg)_60%,transparent)]" />
-        <span className="absolute -left-[10px] -top-px size-[9px] rounded-full [background:radial-gradient(circle_at_35%_35%,var(--casa-fg),var(--casa-fg-3))]" />
-        <span className="absolute -right-[10px] -top-px size-[9px] rounded-full [background:radial-gradient(circle_at_35%_35%,var(--casa-fg),var(--casa-fg-3))]" />
+        <div className="absolute inset-x-[-6px] top-1 h-[3px] rounded-full [background:repeating-linear-gradient(115deg,var(--muted-foreground)_0_3px,var(--muted-foreground)_3px_5px)] [box-shadow:0_3px_4px_color-mix(in_srgb,var(--background)_60%,transparent)]" />
+        <span className="absolute -left-[10px] -top-px size-[9px] rounded-full [background:radial-gradient(circle_at_35%_35%,var(--foreground),var(--muted-foreground))]" />
+        <span className="absolute -right-[10px] -top-px size-[9px] rounded-full [background:radial-gradient(circle_at_35%_35%,var(--foreground),var(--muted-foreground))]" />
         <div className="relative flex justify-between">
           {SHELF.map((s, k) => (
             <div key={s.name} className="relative">

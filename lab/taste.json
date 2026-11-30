@@ -1,7 +1,7 @@
 {
   "updated": "2026-11-30",
-  "n": 24,
-  "kept": 14,
+  "n": 36,
+  "kept": 19,
   "decisions": [
     {
       "id": "2026-11-01-herbario",
@@ -406,47 +406,261 @@
       "status": "discarded",
       "reason": "svg mt porco: blocos chapados com listras, nada de nível hardware",
       "at": "2026-11-11"
+    },
+    {
+      "id": "2026-11-30-triagem",
+      "kind": "experiment",
+      "title": "Triagem",
+      "metaphor": "TRIAGEM: a steel inbox tray balanced on a knife edge. Tip it and the slip on top\n slides down the slope into the archive or keep chute; level it and the next\n message is waiting, so a whole inbox goes by with one wrist.",
+      "tags": {
+        "input": "tilt",
+        "family": "mechanical",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "status": "discarded",
+      "motivos": [
+        "sem propósito",
+        "lento demais",
+        "confuso"
+      ],
+      "reason": "slop",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-14-prumo",
+      "kind": "experiment",
+      "title": "Prumo",
+      "metaphor": "PRUMO: a machined brass plumb bob suspended inside an instrument well to calibrate\n camera horizon. Tip the casing or drag sideways and the weighted bob swings against\n gravity with damped spring inertia, settling into the reticle crosshair when level.",
+      "tags": {
+        "input": "tilt",
+        "family": "other",
+        "intensity": "medium",
+        "response": "spring"
+      },
+      "status": "discarded",
+      "motivos": [
+        "sem propósito"
+      ],
+      "reason": "",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-12-mercury",
+      "kind": "experiment",
+      "title": "Mercury switch",
+      "metaphor": "MERCURY: a mercury tilt switch for an alert setting. Tip the glass capsule and\n the bead of liquid metal rolls to the other end; when it bridges the contacts\n the alert is on, and it stays there when the capsule comes back to level.",
+      "tags": {
+        "input": "tilt",
+        "family": "fluid",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "status": "discarded",
+      "motivos": [],
+      "reason": "",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-11-point",
+      "kind": "experiment",
+      "title": "Point",
+      "metaphor": "POINT: a metal type sort riding in a recessed brass channel. Slide it along\n the channel and the engraved \"Aa\" grows or shrinks to the next point size,\n the same object a printer swapped to change the size of the text.",
+      "tags": {
+        "input": "drag",
+        "family": "typography",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "status": "kept",
+      "motivos": [
+        "lindo"
+      ],
+      "reason": "",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-06-drip",
+      "kind": "experiment",
+      "title": "Drip",
+      "metaphor": "DRIP: a drop of something thick hanging under a ledge you can tilt.",
+      "tags": {
+        "input": "tilt",
+        "family": "fluid",
+        "intensity": "medium",
+        "response": "spring"
+      },
+      "status": "discarded",
+      "motivos": [
+        "sem propósito"
+      ],
+      "reason": "slop, horrível",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-05-sway",
+      "kind": "experiment",
+      "title": "Hanging arms",
+      "metaphor": "SWAY: a hanging mobile in a room you can tilt.",
+      "tags": {
+        "input": "tilt",
+        "family": "other",
+        "intensity": "medium",
+        "response": "spring"
+      },
+      "status": "discarded",
+      "motivos": [
+        "sem propósito"
+      ],
+      "reason": "sl,op horrível",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-11-recibo",
+      "kind": "component",
+      "title": "Recibo",
+      "metaphor": "RECIBO: hold-to-pay as a hardware key over a receipt printer. While the key\n is held down in its well the slip feeds out of the slot; let go early and it\n rolls back in, hold to the end and the payment is sent with the receipt out.",
+      "tags": {
+        "input": "press",
+        "family": "material",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/256295889/Budgetly-Personal-Financial-App-Assistant-(UX-Case)",
+      "status": "kept",
+      "motivos": [],
+      "reason": "Esse ficou massa",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-12-trena",
+      "kind": "component",
+      "title": "Trena",
+      "metaphor": "TRENA: a size picker for a framed print, run by a steel tape measure. Pull the\n blade out and it clicks through the standard frame sizes, while the frame on\n the wall grows above a sofa drawn to scale, so you see how big it really is.",
+      "tags": {
+        "input": "drag",
+        "family": "mechanical",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/257145321/Chris-Williams-Art-Gallery",
+      "status": "discarded",
+      "motivos": [],
+      "reason": "Ficou quase bom, reescrever",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-14-tambor",
+      "kind": "component",
+      "title": "Tambor de agendamento",
+      "metaphor": "TAMBOR: a rotary appointment drum for clinical scheduling. Drag the machined cylinder\n sideways to click through available consultation slots; each detent locks in with a tactile\n snap, showing time, procedure duration and preparation without switching screens.",
+      "tags": {
+        "input": "drag",
+        "family": "mechanical",
+        "intensity": "medium",
+        "response": "snap"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/256915511/-NOVA-DENTAL-DENTAL-CLINIC-WEB-DESIGN",
+      "status": "discarded",
+      "motivos": [],
+      "reason": "tendi nada, mt coisa pra pouco espaço",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-30-frase",
+      "kind": "component",
+      "title": "Frase de agendamento",
+      "metaphor": "FRASE: a scheduling rule written as one sentence, with split-flap tiles set\n where the choices are. Swipe a tile and its flap falls to the next value, so\n what you read is exactly what will be saved, with no form to translate.",
+      "tags": {
+        "input": "scroll",
+        "family": "typography",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design",
+      "status": "kept",
+      "motivos": [],
+      "reason": "quase bom, reescreva pra ficar mais interativo",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-30-etiquetas",
+      "kind": "component",
+      "title": "Etiquetas de categoria",
+      "metaphor": "ETIQUETAS: store categories as paper hang tags on a twine. A hand passing over\n the line sets them swinging; the one you pull drops lower, tilts out of the\n row and turns the accent color, and the shelf above shows its name.",
+      "tags": {
+        "input": "pointer",
+        "family": "material",
+        "intensity": "medium",
+        "response": "spring"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app",
+      "status": "kept",
+      "motivos": [],
+      "reason": "",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-30-prioridade",
+      "kind": "experiment",
+      "title": "Prioridade",
+      "metaphor": "PRIORIDADE: a glass vial whose dose is the task's priority. Run the pointer up\n the glass and the liquid flows to the nearest mark, redder as it climbs, so\n urgency reads from across the room without a single badge.",
+      "tags": {
+        "input": "pointer",
+        "family": "fluid",
+        "intensity": "medium",
+        "response": "snap"
+      },
+      "status": "kept",
+      "motivos": [],
+      "reason": "dahora ein",
+      "at": "2026-11-30"
     }
   ],
   "board": {
     "input": {
       "drag": {
-        "kept": 5,
-        "discarded": 4,
-        "n": 9,
-        "rate": 0.5454545454545454
+        "kept": 6,
+        "discarded": 6,
+        "n": 12,
+        "rate": 0.5
       },
       "tilt": {
         "kept": 2,
-        "discarded": 0,
-        "n": 2,
-        "rate": 0.75
+        "discarded": 5,
+        "n": 7,
+        "rate": 0.3333333333333333
       },
       "scroll": {
-        "kept": 3,
+        "kept": 4,
         "discarded": 1,
-        "n": 4,
-        "rate": 0.6666666666666666
+        "n": 5,
+        "rate": 0.7142857142857143
       },
       "pointer": {
-        "kept": 3,
+        "kept": 5,
         "discarded": 2,
-        "n": 5,
-        "rate": 0.5714285714285714
+        "n": 7,
+        "rate": 0.6666666666666666
       },
       "press": {
-        "kept": 1,
+        "kept": 2,
         "discarded": 3,
-        "n": 4,
-        "rate": 0.3333333333333333
+        "n": 5,
+        "rate": 0.42857142857142855
       }
     },
     "family": {
       "mechanical": {
         "kept": 6,
-        "discarded": 2,
-        "n": 8,
-        "rate": 0.7
+        "discarded": 5,
+        "n": 11,
+        "rate": 0.5384615384615384
       },
       "ink-print": {
         "kept": 0,
@@ -455,10 +669,10 @@
         "rate": 0.3333333333333333
       },
       "fluid": {
-        "kept": 1,
-        "discarded": 0,
-        "n": 1,
-        "rate": 0.6666666666666666
+        "kept": 2,
+        "discarded": 2,
+        "n": 4,
+        "rate": 0.5
       },
       "optics": {
         "kept": 0,
@@ -467,10 +681,10 @@
         "rate": 0.25
       },
       "typography": {
-        "kept": 2,
+        "kept": 4,
         "discarded": 1,
-        "n": 3,
-        "rate": 0.6
+        "n": 5,
+        "rate": 0.7142857142857143
       },
       "light": {
         "kept": 3,
@@ -479,30 +693,30 @@
         "rate": 0.6666666666666666
       },
       "material": {
-        "kept": 2,
+        "kept": 4,
         "discarded": 3,
-        "n": 5,
-        "rate": 0.42857142857142855
+        "n": 7,
+        "rate": 0.5555555555555556
       },
       "other": {
         "kept": 0,
-        "discarded": 0,
-        "n": 0,
-        "rate": 0.5
+        "discarded": 2,
+        "n": 2,
+        "rate": 0.25
       }
     },
     "intensity": {
       "subtle": {
-        "kept": 9,
-        "discarded": 5,
-        "n": 14,
-        "rate": 0.625
+        "kept": 12,
+        "discarded": 8,
+        "n": 20,
+        "rate": 0.5909090909090909
       },
       "medium": {
-        "kept": 5,
-        "discarded": 3,
-        "n": 8,
-        "rate": 0.6
+        "kept": 7,
+        "discarded": 7,
+        "n": 14,
+        "rate": 0.5
       },
       "bold": {
         "kept": 0,
@@ -513,16 +727,16 @@
     },
     "response": {
       "snap": {
-        "kept": 8,
-        "discarded": 5,
-        "n": 13,
-        "rate": 0.6
+        "kept": 10,
+        "discarded": 6,
+        "n": 16,
+        "rate": 0.6111111111111112
       },
       "spring": {
-        "kept": 5,
-        "discarded": 3,
-        "n": 8,
-        "rate": 0.6
+        "kept": 8,
+        "discarded": 9,
+        "n": 17,
+        "rate": 0.47368421052631576
       },
       "inertia": {
         "kept": 1,
@@ -539,15 +753,21 @@
     }
   },
   "motivos": {
-    "kept": {},
-    "discarded": {}
+    "kept": {
+      "lindo": 1
+    },
+    "discarded": {
+      "sem propósito": 4,
+      "lento demais": 1,
+      "confuso": 1
+    }
   },
   "sources": {
     "behance/ui-ux": {
-      "kept": 6,
-      "discarded": 5,
-      "n": 11,
-      "rate": 0.5384615384615384
+      "kept": 9,
+      "discarded": 7,
+      "n": 16,
+      "rate": 0.5555555555555556
     },
     "behance/graphic-design": {
       "kept": 1,
@@ -556,10 +776,10 @@
       "rate": 0.6666666666666666
     },
     "lab": {
-      "kept": 7,
-      "discarded": 5,
-      "n": 12,
-      "rate": 0.5714285714285714
+      "kept": 9,
+      "discarded": 10,
+      "n": 19,
+      "rate": 0.47619047619047616
     }
   }
 }

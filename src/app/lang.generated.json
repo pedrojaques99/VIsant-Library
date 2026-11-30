@@ -105,6 +105,7 @@
   "expandable-card": "react",
   "expanding-search": "react",
   "gauge": "react",
+  "trend-chart": "react",
   "hold-to-confirm": "react",
   "icon-morph": "react",
   "morph-select": "react",
@@ -194,6 +195,8 @@
   "color-picker": "react",
   "sensor-dial": "react",
   "device-frame": "react",
+  "media-timeline": "react",
+  "inspector-controls": "react",
   "use-idle": "react",
   "use-tilt": "react",
   "compass": "react",
@@ -211,8 +214,15 @@
   "folder-tabs": "react",
   "ticket-stub": "react",
   "use-catalog": "react",
+  "software-glyph": "react",
+  "context-chip": "react",
   "prompt-composer": "react",
   "frame-markup": "react",
   "device-kit": "react",
-  "voice-recorder": "react"
+  "voice-recorder": "react",
+  "point": "react",
+  "priority-vial": "react",
+  "recibo": "react",
+  "hang-tags": "react",
+  "flap-sentence": "react"
 }

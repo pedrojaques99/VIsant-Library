@@ -542,9 +542,11 @@
   },
   "categories": [
     "controles",
-    "formulario",
-    "edicao",
-    "painel"
+    "inspetor",
+    "painel",
+    "slider",
+    "cor",
+    "edicao"
   ],
   "type": "registry:block"
 }

@@ -10203,6 +10203,91 @@
       ]
     }
   ],
+  "trend-chart": [
+    {
+      "nome": "TrendChart",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "data",
+          "tipo": "TrendPoint[]",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "compare",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": "Liga a série cinza do período anterior (o controle mora fora: dois gráficos comparam juntos)."
+        },
+        {
+          "nome": "emptyLabel",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": "Sem dados neste período",
+          "descricao": null
+        },
+        {
+          "nome": "formatAxis",
+          "tipo": "(v: number) => string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Formata o eixo (curto). Padrão: BRL compacto (\"R$ 25 mil\")."
+        },
+        {
+          "nome": "formatValue",
+          "tipo": "(v: number) => string",
+          "obrigatoria": false,
+          "padrao": "(v: number) => BRL.format(v)",
+          "descricao": "Formata o tooltip (exato). Padrão: BRL."
+        },
+        {
+          "nome": "isLoading",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        },
+        {
+          "nome": "onPointClick",
+          "tipo": "(month: number) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Clique num ponto (ignorado em ponteiro grosso)."
+        },
+        {
+          "nome": "previousName",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": "Anterior",
+          "descricao": null
+        },
+        {
+          "nome": "seriesName",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": "Atual",
+          "descricao": "Nome da série atual e da anterior no tooltip (\"2026\", \"2025\")."
+        },
+        {
+          "nome": "stroke",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": "var(--brand)",
+          "descricao": "Cor da série. Padrão: a cor da marca."
+        },
+        {
+          "nome": "yMax",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Teto do eixo Y. Dois gráficos lado a lado (receita e despesa) precisam do MESMO teto: com escalas próprias, R$ 6 mil de despesa desenha tão alto quanto R$ 46 mil de receita, e o olho compara a altura, não o rótulo do eixo."
+        }
+      ]
+    }
+  ],
   "hold-to-confirm": [
     {
       "nome": "HoldToConfirm",
@@ -17062,6 +17147,984 @@
       "nome": "View",
       "descricao": "O que está à vista: tempo em segundos e altura em px do conteúdo.",
       "props": []
+    }
+  ],
+  "inspector-controls": [
+    {
+      "nome": "parseNumber",
+      "descricao": "O inverso, tolerante: aceita vírgula ou ponto, e ignora unidade digitada junto (\"12 dB\").",
+      "props": []
+    },
+    {
+      "nome": "InspectorHint",
+      "descricao": "O nome e o atalho de um botão de ícone. O filho precisa repassar ref (um `<button>` repassa). Traz o próprio Provider: funciona solta em qualquer painel. No toque não aparece; lá o `aria-label` e o desenho bastam.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "shortcut",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "side",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": "top",
+          "descricao": null,
+          "valores": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "InspectorSection",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "title",
+          "tipo": "any",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "aside",
+          "tipo": "any",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Um resumo à direita do título: contagem, duração. Some quando há reset a mostrar."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "collapsible",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "true",
+          "descricao": "`false` vira cabeça fixa, sem seta: para a pasta que nunca deveria sumir."
+        },
+        {
+          "nome": "defaultOpen",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "true",
+          "descricao": null
+        },
+        {
+          "nome": "dirty",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "O reset só existe depois que algo aqui mudou: é sinal antes de ser ação."
+        },
+        {
+          "nome": "onReset",
+          "tipo": "() => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "resetLabel",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorRow",
+      "descricao": "Rótulo à esquerda, qualquer controle à direita. Para o que não é um slider inteiro.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "any",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorSlider",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "max",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "min",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onValueChange",
+          "tipo": "(v: number) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Mudança contínua: arrasto e setas. Chega muitas vezes por gesto."
+        },
+        {
+          "nome": "value",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "ariaLabel",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Nome para o leitor de tela quando o rótulo visível é curto demais (\"Entrada\" → \"Fade de entrada\")."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "decimals",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": "0",
+          "descricao": null
+        },
+        {
+          "nome": "defaultValue",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Marca na trilha, e destino do duplo clique."
+        },
+        {
+          "nome": "disabled",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "format",
+          "tipo": "(v: number) => string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Valor → texto. Para mostrar noutra escala (0,85 → \"85\" com unidade \"%\")."
+        },
+        {
+          "nome": "onValueCommit",
+          "tipo": "(v: number) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Mudança de uma vez: valor digitado e duplo clique de volta ao padrão. Sem ela, vai para `onValueChange`."
+        },
+        {
+          "nome": "parse",
+          "tipo": "(s: string) => number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Texto digitado → valor. Obrigatório quando `format` muda de escala."
+        },
+        {
+          "nome": "step",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": "1",
+          "descricao": null
+        },
+        {
+          "nome": "unit",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": "",
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorSegments",
+      "descricao": "De duas a quatro opções curtas. Valor fora das opções (seleção mista) apaga a luz.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onValueChange",
+          "tipo": "(v: T) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "options",
+          "tipo": "SegmentOption<T>[]",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "value",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorThumbs",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "columns",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": "3",
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorThumb",
+      "descricao": "Uma opção com desenho. O desenho é o filho; o nome vai embaixo e é também o nome acessível.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onSelect",
+          "tipo": "() => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "selected",
+          "tipo": "boolean",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "disabled",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorSwatches",
+      "descricao": "Fileira de amostras. Aceita hex solto ou opções com nome (a paleta da marca, cores por token).",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onValueChange",
+          "tipo": "(v: T) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "options",
+          "tipo": "(T | SwatchOption<T>)[]",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "value",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorColor",
+      "descricao": "Cor livre: hex digitável e o poço que abre o seletor do sistema. Com `swatches`, a paleta vem embaixo.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onValueChange",
+          "tipo": "(c: string) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "value",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "`#RRGGBB`."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "swatches",
+          "tipo": "(string | SwatchOption<string>)[]",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorVector",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "parts",
+          "tipo": "VectorPart[]",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorToggle",
+      "descricao": "A linha inteira é o interruptor: o rótulo diz o que acontece quando está ligado.",
+      "props": [
+        {
+          "nome": "checked",
+          "tipo": "boolean",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "`null` enquanto o valor ainda não chegou: mostra desligado e não deixa mexer."
+        },
+        {
+          "nome": "label",
+          "tipo": "any",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onCheckedChange",
+          "tipo": "(v: boolean) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "disabled",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "formatNumber",
+      "descricao": "Número com vírgula, como se lê em português: 0,85 e não 0.85.",
+      "props": []
+    },
+    {
+      "nome": "formatNumber",
+      "descricao": "Número com vírgula, como se lê em português: 0,85 e não 0.85.",
+      "props": []
+    },
+    {
+      "nome": "parseNumber",
+      "descricao": "O inverso, tolerante: aceita vírgula ou ponto, e ignora unidade digitada junto (\"12 dB\").",
+      "props": []
+    },
+    {
+      "nome": "InspectorColor",
+      "descricao": "Cor livre: hex digitável e o poço que abre o seletor do sistema. Com `swatches`, a paleta vem embaixo.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onValueChange",
+          "tipo": "(c: string) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "value",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "`#RRGGBB`."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "swatches",
+          "tipo": "(string | SwatchOption<string>)[]",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorHint",
+      "descricao": "O nome e o atalho de um botão de ícone. O filho precisa repassar ref (um `<button>` repassa). Traz o próprio Provider: funciona solta em qualquer painel. No toque não aparece; lá o `aria-label` e o desenho bastam.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "shortcut",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "side",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": "top",
+          "descricao": null,
+          "valores": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "InspectorRow",
+      "descricao": "Rótulo à esquerda, qualquer controle à direita. Para o que não é um slider inteiro.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "any",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorSection",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "title",
+          "tipo": "any",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "aside",
+          "tipo": "any",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Um resumo à direita do título: contagem, duração. Some quando há reset a mostrar."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "collapsible",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "true",
+          "descricao": "`false` vira cabeça fixa, sem seta: para a pasta que nunca deveria sumir."
+        },
+        {
+          "nome": "defaultOpen",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "true",
+          "descricao": null
+        },
+        {
+          "nome": "dirty",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "O reset só existe depois que algo aqui mudou: é sinal antes de ser ação."
+        },
+        {
+          "nome": "onReset",
+          "tipo": "() => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "resetLabel",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorSegments",
+      "descricao": "De duas a quatro opções curtas. Valor fora das opções (seleção mista) apaga a luz.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onValueChange",
+          "tipo": "(v: T) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "options",
+          "tipo": "SegmentOption<T>[]",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "value",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorSlider",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "max",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "min",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onValueChange",
+          "tipo": "(v: number) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Mudança contínua: arrasto e setas. Chega muitas vezes por gesto."
+        },
+        {
+          "nome": "value",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "ariaLabel",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Nome para o leitor de tela quando o rótulo visível é curto demais (\"Entrada\" → \"Fade de entrada\")."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "decimals",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": "0",
+          "descricao": null
+        },
+        {
+          "nome": "defaultValue",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Marca na trilha, e destino do duplo clique."
+        },
+        {
+          "nome": "disabled",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "format",
+          "tipo": "(v: number) => string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Valor → texto. Para mostrar noutra escala (0,85 → \"85\" com unidade \"%\")."
+        },
+        {
+          "nome": "onValueCommit",
+          "tipo": "(v: number) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Mudança de uma vez: valor digitado e duplo clique de volta ao padrão. Sem ela, vai para `onValueChange`."
+        },
+        {
+          "nome": "parse",
+          "tipo": "(s: string) => number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Texto digitado → valor. Obrigatório quando `format` muda de escala."
+        },
+        {
+          "nome": "step",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": "1",
+          "descricao": null
+        },
+        {
+          "nome": "unit",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": "",
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorSwatches",
+      "descricao": "Fileira de amostras. Aceita hex solto ou opções com nome (a paleta da marca, cores por token).",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onValueChange",
+          "tipo": "(v: T) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "options",
+          "tipo": "(T | SwatchOption<T>)[]",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "value",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorThumb",
+      "descricao": "Uma opção com desenho. O desenho é o filho; o nome vai embaixo e é também o nome acessível.",
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onSelect",
+          "tipo": "() => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "selected",
+          "tipo": "boolean",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "disabled",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorThumbs",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "columns",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": "3",
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorToggle",
+      "descricao": "A linha inteira é o interruptor: o rótulo diz o que acontece quando está ligado.",
+      "props": [
+        {
+          "nome": "checked",
+          "tipo": "boolean",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "`null` enquanto o valor ainda não chegou: mostra desligado e não deixa mexer."
+        },
+        {
+          "nome": "label",
+          "tipo": "any",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onCheckedChange",
+          "tipo": "(v: boolean) => void",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "disabled",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
+    },
+    {
+      "nome": "InspectorVector",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "label",
+          "tipo": "string",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "parts",
+          "tipo": "VectorPart[]",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        }
+      ]
     }
   ],
   "use-idle": [

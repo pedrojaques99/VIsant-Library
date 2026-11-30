@@ -24,34 +24,37 @@ locally. The taste block below is generated from the numbers; write by hand only
 ## What the taste looks like so far
 
 <!-- lab:taste (written by pnpm lab:sync; edits here are overwritten) -->
-- 14 de 24 aprovados até aqui.
-- Gosta de tilt (input, 2/2) e mechanical (family, 6/8).
-- Rejeita optics (family, 0/2) e bold (intensity, 0/2).
+- 19 de 36 aprovados até aqui.
+- Gosta de scroll (input, 4/5) e typography (family, 4/5).
+- Rejeita optics (family, 0/2) e other (family, 0/2).
+- O que mais aprova: "lindo" (1×).
+- O que mais derruba: "sem propósito" (4×).
 
 | dimensão | valor | kept | discarded | taxa (Beta 1,1) |
 |---|---|---|---|---|
-| input | tilt | 2 | 0 | 75% |
-| input | scroll | 3 | 1 | 67% |
-| input | pointer | 3 | 2 | 57% |
-| input | drag | 5 | 4 | 55% |
-| input | press | 1 | 3 | 33% |
-| family | mechanical | 6 | 2 | 70% |
-| family | fluid | 1 | 0 | 67% |
+| input | scroll | 4 | 1 | 71% |
+| input | pointer | 5 | 2 | 67% |
+| input | drag | 6 | 6 | 50% |
+| input | press | 2 | 3 | 43% |
+| input | tilt | 2 | 5 | 33% |
+| family | typography | 4 | 1 | 71% |
 | family | light | 3 | 1 | 67% |
-| family | typography | 2 | 1 | 60% |
-| family | material | 2 | 3 | 43% |
+| family | material | 4 | 3 | 56% |
+| family | mechanical | 6 | 5 | 54% |
+| family | fluid | 2 | 2 | 50% |
 | family | ink-print | 0 | 1 | 33% |
 | family | optics | 0 | 2 | 25% |
-| intensity | subtle | 9 | 5 | 63% |
-| intensity | medium | 5 | 3 | 60% |
+| family | other | 0 | 2 | 25% |
+| intensity | subtle | 12 | 8 | 59% |
+| intensity | medium | 7 | 7 | 50% |
 | intensity | bold | 0 | 2 | 25% |
-| response | snap | 8 | 5 | 60% |
-| response | spring | 5 | 3 | 60% |
+| response | snap | 10 | 6 | 61% |
 | response | inertia | 1 | 1 | 50% |
+| response | spring | 8 | 9 | 47% |
 | response | direct | 0 | 1 | 33% |
 
-Motivos ao aprovar: nenhum. Ao descartar: nenhum.
-Fontes: behance/graphic-design 1/1 (67%), lab 7/12 (57%), behance/ui-ux 6/11 (54%).
+Motivos ao aprovar: lindo 1. Ao descartar: sem propósito 4, confuso 1, lento demais 1.
+Fontes: behance/graphic-design 1/1 (67%), behance/ui-ux 9/16 (56%), lab 9/19 (48%).
 <!-- /lab:taste -->
 
 ## Prontos pra colher
@@ -67,6 +70,9 @@ one into `registry/` with `lab:promote` (one file per piece, lab/RULES.md).
 - `2026-11-05-fuso` · Leitor de fuso · @visant/zone-reader · https://www.behance.net/gallery/257630935/Artemii-Lebedev-Portfolio-26
 - `2026-11-06-teclas-modo` · Teclas de modo · @visant/mode-keys · https://www.behance.net/gallery/230911983/Solithic-Energy-SaaS-Dashboard-UX-UI-Design
 - `2026-11-08-canhoto` · Canhoto · @visant/ticket-stub · https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026
+- `2026-11-11-recibo` · Recibo · lab/components/2026-11-11-recibo.tsx (a promover) · https://www.behance.net/gallery/256295889/Budgetly-Personal-Financial-App-Assistant-(UX-Case)
+- `2026-11-30-frase` · Frase de agendamento · lab/components/2026-11-30-frase.tsx (a promover) · https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design
+- `2026-11-30-etiquetas` · Etiquetas de categoria · lab/components/2026-11-30-etiquetas.tsx (a promover) · https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app
 <!-- /lab:colher -->
 
 ## Log
@@ -104,3 +110,21 @@ one into `registry/` with `lab:promote` (one file per piece, lab/RULES.md).
 - 2026-11-11 · promoted · `2026-11-07-pastas` → registry `folder-tabs`
 - 2026-11-11 · promoted · `2026-11-08-canhoto` → registry `ticket-stub`
 - 2026-11-11 · dedup · os 7 aprovados de 04/11 (compass, level, ratchet, raking, arranjo, fechar-posicao, perfil-rota) saem de lab/: a versão do registry é a única (estilo lab no catálogo)
+- 2026-11-30 · discarded · `2026-11-30-triagem` · sem propósito, lento demais, confuso · slop · via /lab
+- 2026-11-30 · discarded · `2026-11-14-prumo` · sem propósito · via /lab
+- 2026-11-30 · discarded · `2026-11-12-mercury` · (sem motivo) · via /lab
+- 2026-11-30 · kept · `2026-11-11-point` · lindo · via /lab
+- 2026-11-30 · discarded · `2026-11-06-drip` · sem propósito · slop, horrível · via /lab
+- 2026-11-30 · discarded · `2026-11-05-sway` · sem propósito · sl,op horrível · via /lab
+- 2026-11-30 · kept · `2026-11-11-recibo` · Esse ficou massa · via /lab
+- 2026-11-30 · discarded · `2026-11-12-trena` · Ficou quase bom, reescrever · via /lab
+- 2026-11-30 · discarded · `2026-11-14-tambor` · tendi nada, mt coisa pra pouco espaço · via /lab
+- 2026-11-30 · kept · `2026-11-30-frase` · quase bom, reescreva pra ficar mais interativo · via /lab
+- 2026-11-30 · kept · `2026-11-30-etiquetas` · (sem motivo) · via /lab
+- 2026-11-30 · kept · `2026-11-30-prioridade` · dahora ein · via /lab
+- 2026-11-30 · promoted · `2026-11-11-point` → registry `point`
+- 2026-11-30 · promoted · `2026-11-30-prioridade` → registry `priority-vial`
+- 2026-11-30 · promoted · `2026-11-11-recibo` → registry `recibo`
+- 2026-11-30 · promoted · `2026-11-30-etiquetas` → registry `hang-tags`
+- 2026-11-30 · promoted · `2026-11-30-frase` → registry `flap-sentence`
+- 2026-11-30 · lição · pedidos repetidos em 2+ peças: "mais profundidade/vida/textura" (compass, louver, ratchet, raking) e "limpar/menos label/mais minimal" (perfil-rota, toggle, fechar-posicao). Peça nova já nasce com profundidade que reage ao gesto e no máximo um rótulo; nada de cor decorativa.

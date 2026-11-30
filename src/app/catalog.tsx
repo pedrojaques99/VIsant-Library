@@ -613,6 +613,11 @@ const ZoneReaderLabDemo = React.lazy(() => import("./demos/zone-reader-demo"));
 const ModeKeysLabDemo = React.lazy(() => import("./demos/mode-keys-demo"));
 const FolderTabsLabDemo = React.lazy(() => import("./demos/folder-tabs-demo"));
 const TicketStubLabDemo = React.lazy(() => import("./demos/ticket-stub-demo"));
+const PointLabDemo = React.lazy(() => import("./demos/point-demo"));
+const PriorityVialLabDemo = React.lazy(() => import("./demos/priority-vial-demo"));
+const ReciboLabDemo = React.lazy(() => import("./demos/recibo-demo"));
+const HangTagsLabDemo = React.lazy(() => import("./demos/hang-tags-demo"));
+const FlapSentenceLabDemo = React.lazy(() => import("./demos/flap-sentence-demo"));
 const ColorPickerDemo = React.lazy(() => import("./demos/color-picker-demo"));
 const MediaTimelineDemo = React.lazy(() => import("./demos/media-timeline-demo"));
 const InspectorControlsDemo = React.lazy(() => import("./demos/inspector-controls-demo"));
@@ -3303,6 +3308,71 @@ export const CATALOG: CatalogItem[] = [
     demo: TicketStubLabDemo,
     preview: { w: 420, h: 220 },
     lab: {"id":"2026-11-08-canhoto","kind":"component","input":"drag","label":"STUB","hint":"drag the stub off to confirm · enter works too","hintTouch":"arraste o canhoto para o lado","formula":"p = clamp(Δx / w, 0, 1) · θ = 9p° · p > 0.55 ? tear : back · k 420 c 32","source":{"title":"Chande Bootcamp 2026","url":"https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026","studio":"Lumen Studio"}},
+  },
+  {
+    name: "point",
+    title: "Point",
+    type: "ui",
+    family: "texto",
+    estilo: ["lab"],
+    description:
+      "A metal type sort riding in a recessed brass channel.",
+    tags: ["point","drag"],
+    demo: PointLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-11-11-point","kind":"experiment","input":"drag","label":"POINT","hint":"drag sideways to set the text size","hintTouch":"arraste pro lado pra mudar o tamanho do texto","formula":"i = clamp(i₀ + Δx/30, 0, 5) · pt = [12 14 16 18 20 24][round i] · tilt ∝ di/dt · k 260 c 18"},
+  },
+  {
+    name: "priority-vial",
+    title: "Frasco de prioridade",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Prioridade de tarefa como a dose de um frasco de vidro: o líquido sobe até a marca e fica mais vermelho quanto mais urgente.",
+    tags: ["prioridade","urgência","tarefa","nível","líquido","seletor"],
+    demo: PriorityVialLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-11-30-prioridade","kind":"experiment","input":"pointer","label":"PRIORIDADE","hint":"move up the vial to set priority","hintTouch":"arraste no frasco pra cima ou pra baixo","formula":"i = round((1 − y/h)·3) · fill = .2 + .25i · slosh v = Δi·260 · k 120 c 14"},
+  },
+  {
+    name: "recibo",
+    title: "Recibo",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Hold-to-pay as a hardware key over a receipt printer.",
+    tags: ["recibo","press"],
+    demo: ReciboLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-11-11-recibo","kind":"component","input":"press","label":"RECIBO","hint":"hold the key to pay","hintTouch":"segure a tecla pra pagar","formula":"p = t/1.1s while held · release p<1 → spring to 0.34 · key y = 4·held · k 420 c 32","source":{"title":"Budgetly — Personal Financial App Assistant (UX Case)","url":"https://www.behance.net/gallery/256295889/Budgetly-Personal-Financial-App-Assistant-(UX-Case)","studio":"Dmytro Kalyta, Deep Digital Co — Worldwide +1"}},
+  },
+  {
+    name: "hang-tags",
+    title: "Etiquetas de categoria",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Filtro de categorias como etiquetas de papel num barbante: elas balançam com o gesto e a escolhida desce, inclina e ganha a cor de destaque.",
+    tags: ["categoria","filtro","etiqueta","loja","e-commerce","seletor"],
+    demo: HangTagsLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-11-30-etiquetas","kind":"component","input":"pointer","label":"ETIQUETAS","hint":"sweep across the tags · click one to filter","hintTouch":"passe o dedo nas etiquetas e solte numa","formula":"ω₀ = Δx·38·e^(−(d/56)²) · k 120 c 5 · pick = argmin |x − cᵢ|","source":{"title":"Freshmart Grocery Shopping | Orbix Studio | Web app","url":"https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app","studio":"Orbix Studio UI/UX Agency"}},
+  },
+  {
+    name: "flap-sentence",
+    title: "Frase de agendamento",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Regra escrita como frase, com plaquetas split-flap no lugar das escolhas: deslize uma plaqueta e a frase se reescreve.",
+    tags: ["frase","agendamento","split-flap","seletor","automação","relatório"],
+    demo: FlapSentenceLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-11-30-frase","kind":"component","input":"scroll","label":"FRASE","hint":"scroll a flap to rewrite the rule","hintTouch":"deslize uma plaqueta pra cima","formula":"p = scrollTop / 24 · θ = p<½ ? -180p : 180(1-p)","source":{"title":"Zello | Real Estate Website Design","url":"https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design","studio":"Wolf Pixel, Maniruzzaman Jubayer +2"}},
   },
 ];
 

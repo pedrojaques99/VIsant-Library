@@ -5549,6 +5549,58 @@
       ]
     }
   },
+  "trend-chart": {
+    "componentes": {
+      "TrendChart": [
+        {
+          "prop": "compare",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Liga a série cinza do período anterior (o controle mora fora: dois gráficos comparam juntos)."
+        },
+        {
+          "prop": "isLoading",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        },
+        {
+          "prop": "yMax",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Teto do eixo Y. Dois gráficos lado a lado (receita e despesa) precisam do MESMO teto: com escalas próprias, R$ 6 mil de despesa desenha tão alto quanto R$ 46 mil de receita, e o olho compara a altura, não o rótulo do eixo."
+        },
+        {
+          "prop": "emptyLabel",
+          "tipo": "texto",
+          "padrao": "Sem dados neste período",
+          "resumo": null
+        },
+        {
+          "prop": "previousName",
+          "tipo": "texto",
+          "padrao": "Anterior",
+          "resumo": null
+        },
+        {
+          "prop": "seriesName",
+          "tipo": "texto",
+          "padrao": "Atual",
+          "resumo": "Nome da série atual e da anterior no tooltip (\"2026\", \"2025\")."
+        },
+        {
+          "prop": "stroke",
+          "tipo": "texto",
+          "padrao": "var(--brand)",
+          "resumo": "Cor da série. Padrão: a cor da marca.",
+          "secundario": true
+        }
+      ]
+    }
+  },
   "hold-to-confirm": {
     "componentes": {
       "HoldToConfirm": [
@@ -9480,6 +9532,247 @@
           "prop": "src",
           "tipo": "texto",
           "padrao": null,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "inspector-controls": {
+    "componentes": {
+      "InspectorHint": [
+        {
+          "prop": "side",
+          "tipo": "escolha",
+          "valores": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ],
+          "padrao": "top",
+          "resumo": null
+        },
+        {
+          "prop": "label",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        },
+        {
+          "prop": "shortcut",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        }
+      ],
+      "InspectorSection": [
+        {
+          "prop": "collapsible",
+          "tipo": "chave",
+          "padrao": true,
+          "resumo": "`false` vira cabeça fixa, sem seta: para a pasta que nunca deveria sumir."
+        },
+        {
+          "prop": "defaultOpen",
+          "tipo": "chave",
+          "padrao": true,
+          "resumo": null
+        },
+        {
+          "prop": "dirty",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "O reset só existe depois que algo aqui mudou: é sinal antes de ser ação."
+        },
+        {
+          "prop": "resetLabel",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        }
+      ],
+      "InspectorSlider": [
+        {
+          "prop": "disabled",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        },
+        {
+          "prop": "decimals",
+          "tipo": "numero",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "padrao": 0,
+          "resumo": null
+        },
+        {
+          "prop": "defaultValue",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Marca na trilha, e destino do duplo clique."
+        },
+        {
+          "prop": "max",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": null
+        },
+        {
+          "prop": "min",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": null
+        },
+        {
+          "prop": "step",
+          "tipo": "numero",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "padrao": 1,
+          "resumo": null
+        },
+        {
+          "prop": "value",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": null,
+          "secundario": true
+        },
+        {
+          "prop": "ariaLabel",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": "Nome para o leitor de tela quando o rótulo visível é curto demais (\"Entrada\" → \"Fade de entrada\").",
+          "secundario": true
+        },
+        {
+          "prop": "label",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null,
+          "secundario": true
+        },
+        {
+          "prop": "unit",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null,
+          "secundario": true
+        }
+      ],
+      "InspectorSegments": [
+        {
+          "prop": "label",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        },
+        {
+          "prop": "value",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        }
+      ],
+      "InspectorThumbs": [
+        {
+          "prop": "columns",
+          "tipo": "numero",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "padrao": 3,
+          "resumo": null
+        },
+        {
+          "prop": "label",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        }
+      ],
+      "InspectorThumb": [
+        {
+          "prop": "disabled",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        },
+        {
+          "prop": "selected",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        },
+        {
+          "prop": "label",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        }
+      ],
+      "InspectorSwatches": [
+        {
+          "prop": "label",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        },
+        {
+          "prop": "value",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        }
+      ],
+      "InspectorColor": [
+        {
+          "prop": "label",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        },
+        {
+          "prop": "value",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": "`#RRGGBB`."
+        }
+      ],
+      "InspectorVector": [
+        {
+          "prop": "label",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": null
+        }
+      ],
+      "InspectorToggle": [
+        {
+          "prop": "checked",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "`null` enquanto o valor ainda não chegou: mostra desligado e não deixa mexer."
+        },
+        {
+          "prop": "disabled",
+          "tipo": "chave",
+          "padrao": false,
           "resumo": null
         }
       ]

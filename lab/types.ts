@@ -34,6 +34,10 @@ export interface LabMeta {
   rationale: string;
   /** How the piece enters the catalog once approved (`pnpm lab:promote`). In Portuguese. */
   catalogo?: LabCatalogo;
+  /** A revision of an earlier piece (its id), made from the owner's comment on it. */
+  revisionOf?: string;
+  /** One sentence: how the run read the owner's comment and what changed. */
+  revisionNote?: string;
 }
 
 /**

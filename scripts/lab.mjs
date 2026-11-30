@@ -246,7 +246,8 @@ function cmdCheck() {
     // Anti-repeat, for candidates only, and only against what came BEFORE them
     // (older experiments, discards decided before the candidate was made), so a
     // later verdict never retro-fails a candidate that was fine on its day.
-    if (field(src, "status") === "candidate" && tags) {
+    // A revision (meta.revisionOf) keeps its original's tags and metaphor on purpose.
+    if (field(src, "status") === "candidate" && tags && !field(src, "revisionOf")) {
       const before = discarded.filter((d) => d.id !== id && (d.at ?? d.id.slice(0, 10)) <= id.slice(0, 10));
       const twin = before.find((d) => sameCombo(d.tags, tags));
       if (twin) err(`same tag combo as discarded ${twin.id}; pick another (pnpm lab:next)`);
