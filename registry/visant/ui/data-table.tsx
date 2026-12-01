@@ -38,6 +38,7 @@ import {
   type ColumnDef,
   type VisibilityState,
   type ColumnPinningState,
+  type ColumnSizingState,
   type RowSelectionState,
   flexRender,
   getCoreRowModel,
@@ -92,8 +93,13 @@ export interface DataTableProps<TData, TValue> {
   className?: string;
   /** Compact style (px-3 py-2) for admin tables. Default true. */
   compact?: boolean;
-  /** Optional footer (e.g. <TableRow>...</TableRow>) */
-  footer?: React.ReactNode;
+  /**
+   * Optional footer (e.g. <TableRow>...</TableRow>). Como função, recebe o
+   * número de colunas VISÍVEIS — use pra `colSpan`. Um `colSpan={100}` fixo
+   * cria 100 colunas: com `resizeKey` (table-fixed) as fantasmas dividem a
+   * sobra com a coluna primária, que encolhe até quase sumir.
+   */
+  footer?: React.ReactNode | ((visibleColumnCount: number) => React.ReactNode);
   /** Optional callback for deleting a row via context menu */
   onDeleteRow?: (row: TData) => void;
   onDuplicateRow?: (row: TData) => void;
@@ -143,7 +149,8 @@ export interface DataTableProps<TData, TValue> {
    */
   pageSize?: number;
   /**
-   * Hide pagination controls. Default false.
+   * Sem paginação: mostra TODAS as linhas e esconde os controles. Default false.
+   * (Antes só escondia os botões e a tabela seguia cortando em `pageSize`.)
    */
   hidePagination?: boolean;
   /**
@@ -159,6 +166,27 @@ export interface DataTableProps<TData, TValue> {
    * Default false (absolute overlay).
    */
   batchBarInFlow?: boolean;
+  /**
+   * Liga o redimensionamento de coluna (alça no cabeçalho; duplo clique volta
+   * ao padrão) e guarda as larguras no navegador sob esta chave. A tabela passa
+   * a `table-fixed`: a largura é de quem usa, não do conteúdo — e por isso
+   * editar uma célula não empurra a coluna nem refaz o layout da tabela. A
+   * coluna `primaryColumnId` fica com a sobra do contêiner.
+   */
+  resizeKey?: string;
+}
+
+const SIZE_STORE_PREFIX = 'dt-col-size:';
+
+function lerLarguras(key?: string): ColumnSizingState {
+  if (!key || typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(SIZE_STORE_PREFIX + key);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
 }
 
 export function DataTable<TData, TValue>({
@@ -189,7 +217,10 @@ export function DataTable<TData, TValue>({
   hidePagination = false,
   hideToolbarSearch = false,
   batchBarInFlow = false,
+  resizeKey,
 }: DataTableProps<TData, TValue>) {
+  const resizable = !!resizeKey;
+  const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>(() => lerLarguras(resizeKey));
   const [sorting, setSorting] = React.useState<SortingState>(initialSorting);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>(initialColumnVisibility);
   const [columnPinning, setColumnPinning] = React.useState<ColumnPinningState>(initialColumnPinning ?? {});
@@ -300,6 +331,7 @@ export function DataTable<TData, TValue>({
       enableSorting: false,
       enableHiding: false,
       size: 36,
+      enableResizing: false,
       header: ({ table }) => (
         <div className="px-1" onClick={(e) => e.stopPropagation()}>
           <Checkbox
@@ -349,6 +381,54 @@ export function DataTable<TData, TValue>({
     return { ...columnVisibility, ...forced };
   }, [isNarrow, columnVisibility, tableColumns]);
 
+  /*
+   * Largura da coluna primária no modo fixo: a SOBRA do contêiner (medido),
+   * nunca menos que o `size` dela, até alguém arrastá-la. Entra no estado do
+   * tanstack porque o arrasto parte de `getSize()`: com a sobra só no CSS, o
+   * arrasto partia do `size` padrão e não da largura na tela, e a coluna pulava.
+   */
+  const [larguraUtil, setLarguraUtil] = React.useState(0);
+  React.useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!resizable || !el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setLarguraUtil(Math.floor(e!.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [resizable]);
+  const sizingEfetivo = React.useMemo<ColumnSizingState>(() => {
+    if (!resizable || !primaryColumnId || columnSizing[primaryColumnId] != null) return columnSizing;
+    const idDe = (c: ColumnDef<TData, TValue>) => c.id ?? ((c as any).accessorKey as string | undefined);
+    let outras = 0;
+    let base = 150;
+    for (const c of tableColumns) {
+      const id = idDe(c);
+      if (!id || effectiveColumnVisibility[id] === false) continue;
+      const tam = columnSizing[id] ?? c.size ?? 150;
+      if (id === primaryColumnId) base = c.size ?? 150;
+      else outras += tam;
+    }
+    return { ...columnSizing, [primaryColumnId]: Math.max(base, larguraUtil - outras) };
+  }, [resizable, primaryColumnId, columnSizing, tableColumns, effectiveColumnVisibility, larguraUtil]);
+  const onColumnSizingChange = React.useCallback(
+    (updater: ColumnSizingState | ((old: ColumnSizingState) => ColumnSizingState)) => {
+      setColumnSizing((userAtual) => {
+        const proximo = typeof updater === 'function' ? updater(sizingEfetivo) : updater;
+        // A primária calculada não vira escolha do usuário só porque OUTRA
+        // coluna foi arrastada; senão ela congelaria e pararia de seguir a tela.
+        if (
+          primaryColumnId &&
+          userAtual[primaryColumnId] == null &&
+          proximo[primaryColumnId] === sizingEfetivo[primaryColumnId]
+        ) {
+          const { [primaryColumnId]: _calc, ...resto } = proximo;
+          return resto;
+        }
+        return proximo;
+      });
+    },
+    [sizingEfetivo, primaryColumnId]
+  );
+
   const table = useReactTable({
     data,
     columns: tableColumns,
@@ -359,13 +439,19 @@ export function DataTable<TData, TValue>({
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    enableColumnResizing: false,
+    // `manualPagination` (relido a cada render) e não tirar o
+    // `getPaginationRowModel`: o tanstack guarda esse na 1ª chamada.
+    manualPagination: hidePagination,
+    enableColumnResizing: resizable,
+    columnResizeMode: 'onChange',
+    onColumnSizingChange,
     state: {
       sorting,
       columnVisibility: effectiveColumnVisibility,
       globalFilter,
       columnPinning,
       rowSelection,
+      columnSizing: sizingEfetivo,
     },
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
@@ -378,6 +464,17 @@ export function DataTable<TData, TValue>({
       },
     },
   });
+
+  // Grava as larguras só quando o arrasto TERMINA (localStorage é síncrono).
+  const resizingNow = table.getState().columnSizingInfo.isResizingColumn;
+  React.useEffect(() => {
+    if (!resizeKey || resizingNow) return;
+    try {
+      window.localStorage.setItem(SIZE_STORE_PREFIX + resizeKey, JSON.stringify(columnSizing));
+    } catch {
+      /* sem storage: a largura só não sobrevive ao recarregar */
+    }
+  }, [resizeKey, resizingNow, columnSizing]);
 
   const cellClass = compact ? 'px-3 py-2' : 'p-4';
   const headClass = compact ? 'px-3 py-2' : 'p-4';
@@ -444,15 +541,23 @@ export function DataTable<TData, TValue>({
       <div
         ref={scrollContainerRef}
         className={cn(
-          'group relative w-full max-w-full min-w-0 overflow-x-auto overflow-y-auto max-h-[calc(100vh-10rem)] rounded-md border touch-pan-x touch-pan-y',
+          // SEM `group` aqui: `group-hover` sem nome casa com QUALQUER
+          // ancestral `.group`, e com o contêiner sendo um, entrar na tabela
+          // acendia a seta de TODAS as colunas e a ação escondida de TODAS as
+          // linhas. O `group` mora na linha do corpo.
+          'relative w-full max-w-full min-w-0 overflow-x-auto overflow-y-auto max-h-[calc(100vh-10rem)] rounded-md border touch-pan-x touch-pan-y',
           // Custom Scrollbar for better UX
           'scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent'
         )}
       >
         <table
           className={cn(
-            "w-full caption-bottom text-sm table-auto min-w-full w-max"
+            'w-full caption-bottom text-sm',
+            resizable ? 'table-fixed' : 'table-auto min-w-full w-max'
           )}
+          // Largura EXATA da soma: com `w-full`, tabela mais estreita que a
+          // tela esticava as colunas e a largura escolhida não ficava.
+          style={resizable ? { width: table.getTotalSize() } : undefined}
         >
           <TableHeader className="sticky top-0 z-20">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -475,7 +580,7 @@ export function DataTable<TData, TValue>({
                   */
                   const canSort = header.column.getCanSort();
                   const triggerClass = cn(
-                    'group relative flex w-full items-center gap-1 text-xs font-medium text-muted-foreground transition-colors',
+                    'group/sort relative flex w-full min-w-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors',
                     canSort && 'cursor-pointer hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.5'
                   );
                   const headerBody = (
@@ -489,7 +594,7 @@ export function DataTable<TData, TValue>({
                             'ml-1 inline-flex h-3.5 w-3.5 items-center justify-center text-xs transition-[color,opacity]',
                             header.column.getIsSorted()
                               ? 'text-foreground opacity-100'
-                              : 'text-muted-foreground/40 opacity-0 group-hover:opacity-100'
+                              : 'text-muted-foreground/40 opacity-0 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100'
                           )}
                         >
                           {header.column.getIsSorted() === 'asc' && <ArrowUp className="h-3 w-3" />}
@@ -520,10 +625,30 @@ export function DataTable<TData, TValue>({
                     style={{
                       left: header.column.getIsPinned() === 'left' ? header.column.getStart('left') : undefined,
                       right: header.column.getIsPinned() === 'right' ? header.column.getAfter('right') : undefined,
-                      width: header.column.columnDef.size !== 150 ? header.column.getSize() : undefined,
+                      width: resizable
+                        ? header.column.getSize()
+                        : header.column.columnDef.size !== 150 ? header.column.getSize() : undefined,
                       minWidth: header.column.columnDef.minSize
                     }}
                   >
+                    {resizable && header.column.getCanResize() && (
+                      <div
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label="Redimensionar coluna"
+                        title="Arraste para redimensionar · duplo clique volta ao padrão"
+                        onMouseDown={header.getResizeHandler()}
+                        onTouchStart={header.getResizeHandler()}
+                        onClick={(e) => e.stopPropagation()}
+                        onDoubleClick={() => header.column.resetSize()}
+                        className={cn(
+                          'absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize select-none touch-none',
+                          'after:absolute after:right-0 after:top-1/4 after:h-1/2 after:w-px after:bg-border after:transition-colors',
+                          'hover:after:bg-foreground/50',
+                          header.column.getIsResizing() && 'after:bg-primary hover:after:bg-primary'
+                        )}
+                      />
+                    )}
                     {header.isPlaceholder ? null : (
                       <ContextMenu>
                         <ContextMenuTrigger asChild>
@@ -627,7 +752,7 @@ export function DataTable<TData, TValue>({
             ) : !table.getRowModel().rows?.length ? (
               <TableRow>
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={table.getVisibleLeafColumns().length}
                   className={cn('h-24 text-center text-muted-foreground', cellClass)}
                 >
                   {emptyMessage}
@@ -641,7 +766,7 @@ export function DataTable<TData, TValue>({
                       data-state={row.getIsSelected() && 'selected'}
                       className={cn(
                         onRowClick && 'cursor-pointer',
-                        'hover:bg-muted/30 transition-colors'
+                        'group hover:bg-muted/30 transition-colors'
                       )}
                       onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                       onKeyDown={
@@ -802,7 +927,11 @@ export function DataTable<TData, TValue>({
               ))
             )}
           </TableBody>
-          {footer && <TableFooter>{footer}</TableFooter>}
+          {footer && (
+            <TableFooter>
+              {typeof footer === 'function' ? footer(table.getVisibleLeafColumns().length) : footer}
+            </TableFooter>
+          )}
         </table>
       </div>
 
