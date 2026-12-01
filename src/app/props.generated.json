@@ -18500,7 +18500,7 @@
           "nome": "altitudes",
           "tipo": "number[]",
           "obrigatoria": false,
-          "padrao": "Array.from({ length: 121 }, (_, i) => {\r\n  const t = i / 120;\r\n  return 620 + 1040 * (0.72 * Math.sin(Math.PI * t) ** 1.4 + (0.16 * (1 + Math.sin(t * 13))) / 2 + (0.1 * (1 + Math.sin(t * 29 + 1))) / 2);\r\n})",
+          "padrao": "Array.from({ length: 121 }, (_, i) => {\n  const t = i / 120;\n  return 620 + 1040 * (0.72 * Math.sin(Math.PI * t) ** 1.4 + (0.16 * (1 + Math.sin(t * 13))) / 2 + (0.1 * (1 + Math.sin(t * 29 + 1))) / 2);\n})",
           "descricao": "As altitudes da rota, em metros, igualmente espaçadas."
         },
         {
@@ -19832,6 +19832,36 @@
           "obrigatoria": false,
           "padrao": "false",
           "descricao": "Só o núcleo: uma plaqueta split-flap sozinha (o horário), sem a frase, o estojo nem o botão de salvar."
+        }
+      ]
+    }
+  ],
+  "swatch-fan": [
+    {
+      "nome": "SwatchFan",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "folder-stack": [
+    {
+      "nome": "FolderStack",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
         }
       ]
     }

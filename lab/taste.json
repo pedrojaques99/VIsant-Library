@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-30",
-  "n": 36,
-  "kept": 19,
+  "updated": "2026-12-01",
+  "n": 39,
+  "kept": 21,
   "decisions": [
     {
       "id": "2026-11-01-herbario",
@@ -620,14 +620,66 @@
       "motivos": [],
       "reason": "dahora ein",
       "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-30-leque",
+      "kind": "experiment",
+      "title": "Leque",
+      "metaphor": "LEQUE: a printer's swatch fan riveted at the base. Run the pointer across it and\n the strips part around the one under your hand; let go on one and the calendar\n event beside it takes that color, so you pick a color by seeing it on paper.",
+      "tags": {
+        "input": "pointer",
+        "family": "material",
+        "intensity": "subtle",
+        "response": "inertia"
+      },
+      "status": "kept",
+      "motivos": [],
+      "reason": "precisa de movimento, abrir e fechar o leque, click and drop",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-30-dinamometro",
+      "kind": "component",
+      "title": "Dinamômetro de adiantamento",
+      "metaphor": "DINAMÔMETRO: an advance request as a spring scale. Pull the hook down and the\n spring stretches over an enamel scale; the needle crosses into the red band\n when the advance would leave too little of the limit, and the side reads what\n changes (the free limit after) before anyone confirms.",
+      "tags": {
+        "input": "drag",
+        "family": "material",
+        "intensity": "medium",
+        "response": "inertia"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/258003737/Hyperstable-Blockchain-financial-system",
+      "status": "discarded",
+      "motivos": [],
+      "reason": "ficou slop",
+      "at": "2026-11-30"
+    },
+    {
+      "id": "2026-11-30-pastas-v2",
+      "kind": "component",
+      "title": "Pastas v2",
+      "metaphor": "PASTAS v2: section tabs as hanging folders in a drawer, now cut as one soft\n shape each. The tab grows out of the folder through a rounded fillet instead\n of a square seam, and the stack breathes: taller gaps, bigger tabs, one number\n and one line inside the open folder.",
+      "tags": {
+        "input": "drag",
+        "family": "material",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/257301831/Mosbys-Files",
+      "status": "kept",
+      "motivos": [],
+      "reason": "precisa refinar a animacao e diminuir drop shadow",
+      "at": "2026-11-30"
     }
   ],
   "board": {
     "input": {
       "drag": {
-        "kept": 6,
-        "discarded": 6,
-        "n": 12,
+        "kept": 7,
+        "discarded": 7,
+        "n": 14,
         "rate": 0.5
       },
       "tilt": {
@@ -643,10 +695,10 @@
         "rate": 0.7142857142857143
       },
       "pointer": {
-        "kept": 5,
+        "kept": 6,
         "discarded": 2,
-        "n": 7,
-        "rate": 0.6666666666666666
+        "n": 8,
+        "rate": 0.7
       },
       "press": {
         "kept": 2,
@@ -693,10 +745,10 @@
         "rate": 0.6666666666666666
       },
       "material": {
-        "kept": 4,
-        "discarded": 3,
-        "n": 7,
-        "rate": 0.5555555555555556
+        "kept": 6,
+        "discarded": 4,
+        "n": 10,
+        "rate": 0.5833333333333334
       },
       "other": {
         "kept": 0,
@@ -707,16 +759,16 @@
     },
     "intensity": {
       "subtle": {
-        "kept": 12,
+        "kept": 14,
         "discarded": 8,
-        "n": 20,
-        "rate": 0.5909090909090909
+        "n": 22,
+        "rate": 0.625
       },
       "medium": {
         "kept": 7,
-        "discarded": 7,
-        "n": 14,
-        "rate": 0.5
+        "discarded": 8,
+        "n": 15,
+        "rate": 0.47058823529411764
       },
       "bold": {
         "kept": 0,
@@ -727,10 +779,10 @@
     },
     "response": {
       "snap": {
-        "kept": 10,
+        "kept": 11,
         "discarded": 6,
-        "n": 16,
-        "rate": 0.6111111111111112
+        "n": 17,
+        "rate": 0.631578947368421
       },
       "spring": {
         "kept": 8,
@@ -739,9 +791,9 @@
         "rate": 0.47368421052631576
       },
       "inertia": {
-        "kept": 1,
-        "discarded": 1,
-        "n": 2,
+        "kept": 2,
+        "discarded": 2,
+        "n": 4,
         "rate": 0.5
       },
       "direct": {
@@ -764,10 +816,10 @@
   },
   "sources": {
     "behance/ui-ux": {
-      "kept": 9,
-      "discarded": 7,
-      "n": 16,
-      "rate": 0.5555555555555556
+      "kept": 10,
+      "discarded": 8,
+      "n": 18,
+      "rate": 0.55
     },
     "behance/graphic-design": {
       "kept": 1,
@@ -776,10 +828,10 @@
       "rate": 0.6666666666666666
     },
     "lab": {
-      "kept": 9,
+      "kept": 10,
       "discarded": 10,
-      "n": 19,
-      "rate": 0.47619047619047616
+      "n": 20,
+      "rate": 0.5
     }
   }
 }

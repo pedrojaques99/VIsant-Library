@@ -10771,5 +10771,29 @@
         }
       ]
     }
+  },
+  "swatch-fan": {
+    "componentes": {
+      "SwatchFan": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "folder-stack": {
+    "componentes": {
+      "FolderStack": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
   }
 }

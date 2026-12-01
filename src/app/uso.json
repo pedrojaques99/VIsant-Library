@@ -838,5 +838,13 @@
   "flap-sentence": {
     "quando": "Configurar uma regra curta com poucas escolhas, como envio de relatório ou lembrete.",
     "evite": "Regras com muitas condições ou listas de opções longas."
+  },
+  "swatch-fan": {
+    "quando": "Escolher a cor de uma agenda, projeto ou etiqueta entre até seis opções, vendo o resultado ao lado.",
+    "evite": "Escolha livre de cor (use um color picker) ou listas com mais de seis cores."
+  },
+  "folder-stack": {
+    "quando": "Trocar entre três a cinco seções de um projeto ou cliente, mostrando um número-chave de cada uma.",
+    "evite": "Mais de cinco seções ou nomes longos, que não cabem na aba."
   }
 }

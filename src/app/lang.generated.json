@@ -224,5 +224,7 @@
   "priority-vial": "react",
   "recibo": "react",
   "hang-tags": "react",
-  "flap-sentence": "react"
+  "flap-sentence": "react",
+  "swatch-fan": "react",
+  "folder-stack": "react"
 }

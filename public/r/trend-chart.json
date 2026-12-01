@@ -26,10 +26,13 @@
   },
   "categories": [
     "conteudo",
-    "dados",
     "grafico",
-    "chart",
-    "financeiro"
+    "dados",
+    "serie-temporal",
+    "financeiro",
+    "receita",
+    "comparar",
+    "dashboard"
   ],
   "type": "registry:ui"
 }

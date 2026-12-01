@@ -24,7 +24,7 @@ locally. The taste block below is generated from the numbers; write by hand only
 ## What the taste looks like so far
 
 <!-- lab:taste (written by pnpm lab:sync; edits here are overwritten) -->
-- 19 de 36 aprovados até aqui.
+- 21 de 39 aprovados até aqui.
 - Gosta de scroll (input, 4/5) e typography (family, 4/5).
 - Rejeita optics (family, 0/2) e other (family, 0/2).
 - O que mais aprova: "lindo" (1×).
@@ -33,28 +33,28 @@ locally. The taste block below is generated from the numbers; write by hand only
 | dimensão | valor | kept | discarded | taxa (Beta 1,1) |
 |---|---|---|---|---|
 | input | scroll | 4 | 1 | 71% |
-| input | pointer | 5 | 2 | 67% |
-| input | drag | 6 | 6 | 50% |
+| input | pointer | 6 | 2 | 70% |
+| input | drag | 7 | 7 | 50% |
 | input | press | 2 | 3 | 43% |
 | input | tilt | 2 | 5 | 33% |
 | family | typography | 4 | 1 | 71% |
 | family | light | 3 | 1 | 67% |
-| family | material | 4 | 3 | 56% |
+| family | material | 6 | 4 | 58% |
 | family | mechanical | 6 | 5 | 54% |
 | family | fluid | 2 | 2 | 50% |
 | family | ink-print | 0 | 1 | 33% |
 | family | optics | 0 | 2 | 25% |
 | family | other | 0 | 2 | 25% |
-| intensity | subtle | 12 | 8 | 59% |
-| intensity | medium | 7 | 7 | 50% |
+| intensity | subtle | 14 | 8 | 63% |
+| intensity | medium | 7 | 8 | 47% |
 | intensity | bold | 0 | 2 | 25% |
-| response | snap | 10 | 6 | 61% |
-| response | inertia | 1 | 1 | 50% |
+| response | snap | 11 | 6 | 63% |
+| response | inertia | 2 | 2 | 50% |
 | response | spring | 8 | 9 | 47% |
 | response | direct | 0 | 1 | 33% |
 
 Motivos ao aprovar: lindo 1. Ao descartar: sem propósito 4, confuso 1, lento demais 1.
-Fontes: behance/graphic-design 1/1 (67%), behance/ui-ux 9/16 (56%), lab 9/19 (48%).
+Fontes: behance/graphic-design 1/1 (67%), behance/ui-ux 10/18 (55%), lab 10/20 (50%).
 <!-- /lab:taste -->
 
 ## Prontos pra colher
@@ -70,9 +70,10 @@ one into `registry/` with `lab:promote` (one file per piece, lab/RULES.md).
 - `2026-11-05-fuso` · Leitor de fuso · @visant/zone-reader · https://www.behance.net/gallery/257630935/Artemii-Lebedev-Portfolio-26
 - `2026-11-06-teclas-modo` · Teclas de modo · @visant/mode-keys · https://www.behance.net/gallery/230911983/Solithic-Energy-SaaS-Dashboard-UX-UI-Design
 - `2026-11-08-canhoto` · Canhoto · @visant/ticket-stub · https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026
-- `2026-11-11-recibo` · Recibo · lab/components/2026-11-11-recibo.tsx (a promover) · https://www.behance.net/gallery/256295889/Budgetly-Personal-Financial-App-Assistant-(UX-Case)
-- `2026-11-30-frase` · Frase de agendamento · lab/components/2026-11-30-frase.tsx (a promover) · https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design
-- `2026-11-30-etiquetas` · Etiquetas de categoria · lab/components/2026-11-30-etiquetas.tsx (a promover) · https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app
+- `2026-11-11-recibo` · Recibo · @visant/recibo · https://www.behance.net/gallery/256295889/Budgetly-Personal-Financial-App-Assistant-(UX-Case)
+- `2026-11-30-frase` · Frase de agendamento · @visant/flap-sentence · https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design
+- `2026-11-30-etiquetas` · Etiquetas de categoria · @visant/hang-tags · https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app
+- `2026-11-30-pastas-v2` · Pastas v2 · lab/components/2026-11-30-pastas-v2.tsx (a promover) · https://www.behance.net/gallery/257301831/Mosbys-Files
 <!-- /lab:colher -->
 
 ## Log
@@ -128,3 +129,9 @@ one into `registry/` with `lab:promote` (one file per piece, lab/RULES.md).
 - 2026-11-30 · promoted · `2026-11-30-etiquetas` → registry `hang-tags`
 - 2026-11-30 · promoted · `2026-11-30-frase` → registry `flap-sentence`
 - 2026-11-30 · lição · pedidos repetidos em 2+ peças: "mais profundidade/vida/textura" (compass, louver, ratchet, raking) e "limpar/menos label/mais minimal" (perfil-rota, toggle, fechar-posicao). Peça nova já nasce com profundidade que reage ao gesto e no máximo um rótulo; nada de cor decorativa.
+- 2026-11-30 · kept · `2026-11-30-leque` · precisa de movimento, abrir e fechar o leque, click and drop · via /lab
+- 2026-11-30 · discarded · `2026-11-30-dinamometro` · ficou slop · via /lab
+- 2026-11-30 · kept · `2026-11-30-pastas-v2` · precisa refinar a animacao e diminuir drop shadow · via /lab
+- 2026-12-01 · promoted · `2026-11-30-leque` → registry `swatch-fan`
+- 2026-12-01 · promoted · `2026-11-30-pastas-v2` → registry `folder-stack`
+- 2026-12-01 · lição · "refinar/melhorar a animação" se repete em 3 peças (canhoto, detent, pastas-v2), e "precisa de movimento" no leque: peça nova já nasce com o movimento de abrir/fechar respondendo ao gesto, transições com mola e sombra contida, não estática nem com animação de enfeite.

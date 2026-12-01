@@ -625,6 +625,8 @@ const PriorityVialLabDemo = React.lazy(() => import("./demos/priority-vial-demo"
 const ReciboLabDemo = React.lazy(() => import("./demos/recibo-demo"));
 const HangTagsLabDemo = React.lazy(() => import("./demos/hang-tags-demo"));
 const FlapSentenceLabDemo = React.lazy(() => import("./demos/flap-sentence-demo"));
+const SwatchFanLabDemo = React.lazy(() => import("./demos/swatch-fan-demo"));
+const FolderStackLabDemo = React.lazy(() => import("./demos/folder-stack-demo"));
 const ColorPickerDemo = React.lazy(() => import("./demos/color-picker-demo"));
 const MediaTimelineDemo = React.lazy(() => import("./demos/media-timeline-demo"));
 const InspectorControlsDemo = React.lazy(() => import("./demos/inspector-controls-demo"));
@@ -3391,6 +3393,32 @@ export const CATALOG: CatalogItem[] = [
     demo: FlapSentenceLabDemo,
     preview: { w: 420, h: 420 },
     lab: {"id":"2026-11-30-frase","kind":"component","input":"scroll","label":"FRASE","hint":"scroll a flap to rewrite the rule","hintTouch":"deslize uma plaqueta pra cima","formula":"p = scrollTop / 24 · θ = p<½ ? -180p : 180(1-p)","source":{"title":"Zello | Real Estate Website Design","url":"https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design","studio":"Wolf Pixel, Maniruzzaman Jubayer +2"}},
+  },
+  {
+    name: "swatch-fan",
+    title: "Leque de cores",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Seletor de cor como um leque de amostras de gráfica: as tiras se abrem em volta da que está sob o dedo, e o evento ao lado já aparece na cor escolhida.",
+    tags: ["cor","seletor","agenda","etiqueta","amostra","leque"],
+    demo: SwatchFanLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-11-30-leque","kind":"experiment","input":"pointer","label":"LEQUE","hint":"move across the fan · click a strip to pick it","hintTouch":"passe o dedo no leque e solte numa cor","formula":"f = (atan2(Δx, −Δy) + 44°) / 22° · θₖ = −44° + 22k + 8·clamp(k − f, −1, 1) · lift 12·(1 − |k − f|) · k 140 c 15"},
+  },
+  {
+    name: "folder-stack",
+    title: "Pastas suspensas",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Abas de seção como pastas suspensas num arquivo, cada uma num contorno só, com a aba saindo do corpo por uma curva suave; arrastar folheia a pilha.",
+    tags: ["abas","tabs","seções","pasta","arquivo","navegação"],
+    demo: FolderStackLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-11-30-pastas-v2","kind":"component","input":"drag","label":"FILES","hint":"drag through the folders · arrows work too","hintTouch":"arraste pelas pastas","formula":"p = p₀ − Δy / 40 · drop = clamp(k − p, 0, 1) · fillet r 14 · snap round(p) · k 380 c 34","source":{"title":"Mosby’s Files","url":"https://www.behance.net/gallery/257301831/Mosbys-Files","studio":"tubik studio"}},
   },
 ];
 

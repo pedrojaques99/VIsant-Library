@@ -1,3 +1,5 @@
+"use client";
+
 /*
  * PASTAS v2: section tabs as hanging folders in a drawer, now cut as one soft
  * shape each. The tab grows out of the folder through a rounded fillet instead
@@ -10,49 +12,6 @@
  */
 import * as React from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
-import type { LabComponentMeta } from "../types";
-
-export const meta: LabComponentMeta = {
-  kind: "component",
-  id: "2026-11-30-pastas-v2",
-  date: "2026-11-30",
-  title: "Pastas v2",
-  label: "FILES",
-  hint: "drag through the folders · arrows work too",
-  hintTouch: "arraste pelas pastas",
-  formula: "p = p₀ − Δy / 40 · drop = clamp(k − p, 0, 1) · fillet r 14 · snap round(p) · k 380 c 34",
-  rules: ["one-metaphor", "mono-labels", "formula", "born-in-best-state", "no-new-deps", "tokens", "reduced-motion", "touch", "only-transform", "mobile-hint", "mobile-no-hover", "mobile-perf"],
-  status: "candidate",
-  tags: { input: "drag", family: "material", intensity: "subtle", response: "snap" },
-  rationale: "revisão de 2026-11-07-pastas (aprovada) a pedido do dono: mais respiro e emenda arredondada. mantém o estilo físico da original.",
-  revisionOf: "2026-11-07-pastas",
-  revisionNote: "“mais respiro” = abas maiores com texto de 13px, mais espaço entre as pastas e só um número e uma linha na aberta; “emenda mais arredondada e suave” = cada pasta vira um único contorno, com a aba saindo do corpo por uma curva côncava em vez do canto reto de duas caixas coladas.",
-  source: {
-    title: "Mosby’s Files",
-    url: "https://www.behance.net/gallery/257301831/Mosbys-Files",
-    studio: "tubik studio",
-    gallery: "ui-ux",
-    refs: [
-      "lab/.refs/2026-11-07-mosby-s-files/ref-1.png",
-      "lab/.refs/2026-11-07-mosby-s-files/ref-2.png",
-      "lab/.refs/2026-11-07-mosby-s-files/ref-3.png",
-    ],
-  },
-  inspiration: "A navegação vira objeto: cada seção é uma pasta física com aba, e escolher uma é tirá-la da pilha, não clicar num menu.",
-  sketches: [
-    "abas de pasta que você aperta pra abrir: pressionar tem 0 de 3 aprovados e uma aba que só troca é um tabs comum com fantasia",
-    "dossiê que você rola e as folhas descolam uma a uma: rolar já é do Leitor de fuso e da LOUVER, e folha descolando pede textura de papel que vira slop",
-  ],
-  catalogo: {
-    nome: "folder-stack",
-    titulo: "Pastas suspensas",
-    descricao: "Abas de seção como pastas suspensas num arquivo, cada uma num contorno só, com a aba saindo do corpo por uma curva suave; arrastar folheia a pilha.",
-    tags: ["abas", "tabs", "seções", "pasta", "arquivo", "navegação"],
-    familia: "controles",
-    quando: "Trocar entre três a cinco seções de um projeto ou cliente, mostrando um número-chave de cada uma.",
-    evite: "Mais de cinco seções ou nomes longos, que não cabem na aba.",
-  },
-};
 
 const FOLDERS = [
   { tab: "Briefing", line: "Site novo, lançamento em março.", n: "6", unit: "páginas" },
@@ -86,11 +45,11 @@ function Folder({ k, p, drop, on, w, h, onPick }: { k: number; p: MotionValue<nu
   const y = useTransform(p, (v) => k * GAP + clamp(k - v, 0, 1) * drop);
   return (
     <motion.div style={{ y, zIndex: k }} className="absolute inset-x-0 top-0 h-full">
-      <svg aria-hidden width={w} height={h} className="absolute inset-0 overflow-visible [filter:drop-shadow(0_-6px_14px_color-mix(in_srgb,var(--casa-bg)_55%,transparent))]">
+      <svg aria-hidden width={w} height={h} className="absolute inset-0 overflow-visible [filter:drop-shadow(0_-6px_14px_color-mix(in_srgb,var(--background)_55%,transparent))]">
         <path
           d={outline(w, h, a, tw)}
-          fill={on ? mix("--casa-fg", 9, "var(--casa-tile-2)") : mix("--casa-tile-2", 70, "var(--casa-tile)")}
-          stroke={mix("--casa-fg", on ? 16 : 9)}
+          fill={on ? mix("--foreground", 9, "var(--muted)") : mix("--muted", 70, "var(--card)")}
+          stroke={mix("--foreground", on ? 16 : 9)}
           className="transition-[fill] duration-[var(--dur-base)]"
         />
       </svg>
@@ -104,7 +63,7 @@ function Folder({ k, p, drop, on, w, h, onPick }: { k: number; p: MotionValue<nu
         data-k={k}
         onClick={() => onPick(k)}
         style={{ left: a, width: tw, height: TH }}
-        className={`absolute top-0 truncate rounded-t-[12px] px-2 text-center text-[13px] font-medium outline-none transition-colors duration-[var(--dur-base)] focus-visible:[box-shadow:var(--focus)] ${on ? "text-casa-fg" : "text-casa-fg-3"}`}
+        className={`absolute top-0 truncate rounded-t-[12px] px-2 text-center text-[13px] font-medium outline-none transition-colors duration-[var(--dur-base)] focus-visible:[box-shadow:var(--focus)] ${on ? "text-foreground" : "text-muted-foreground"}`}
       >
         {FOLDERS[k].tab}
       </button>
@@ -112,7 +71,7 @@ function Folder({ k, p, drop, on, w, h, onPick }: { k: number; p: MotionValue<nu
   );
 }
 
-export default function PastasV2({ core = false }: { /** Só o núcleo: sem leitura nem texto, pro card do catálogo. */ core?: boolean } = {}) {
+export function FolderStack({ core = false }: { /** Só o núcleo: sem leitura nem texto, pro card do catálogo. */ core?: boolean } = {}) {
   const reduce = useReducedMotion();
   const box = React.useRef<HTMLDivElement>(null);
   const list = React.useRef<HTMLDivElement>(null);
@@ -168,7 +127,7 @@ export default function PastasV2({ core = false }: { /** Só o núcleo: sem leit
   };
 
   return (
-    <div className="flex h-full w-full items-center justify-center rounded-tile bg-casa-tile px-5 py-6">
+    <div className="flex h-full w-full items-center justify-center rounded-[var(--r-surface)] bg-card px-5 py-6">
       <div
         ref={box}
         data-lab-target
@@ -200,10 +159,10 @@ export default function PastasV2({ core = false }: { /** Só o núcleo: sem leit
             className="pointer-events-none absolute inset-x-6 z-10 flex flex-col gap-2.5"
           >
             <div className="flex items-baseline gap-2">
-              <span className="text-[48px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-casa-fg">{f.n}</span>
-              <span className="text-[14px] text-casa-fg-2">{f.unit}</span>
+              <span className="text-[48px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-foreground">{f.n}</span>
+              <span className="text-[14px] text-muted-foreground">{f.unit}</span>
             </div>
-            <span className="text-[14px] text-casa-fg-2">{f.line}</span>
+            <span className="text-[14px] text-muted-foreground">{f.line}</span>
           </motion.div>
         )}
       </div>
