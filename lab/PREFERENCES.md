@@ -73,7 +73,7 @@ one into `registry/` with `lab:promote` (one file per piece, lab/RULES.md).
 - `2026-11-11-recibo` · Recibo · @visant/recibo · https://www.behance.net/gallery/256295889/Budgetly-Personal-Financial-App-Assistant-(UX-Case)
 - `2026-11-30-frase` · Frase de agendamento · @visant/flap-sentence · https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design
 - `2026-11-30-etiquetas` · Etiquetas de categoria · @visant/hang-tags · https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app
-- `2026-11-30-pastas-v2` · Pastas v2 · lab/components/2026-11-30-pastas-v2.tsx (a promover) · https://www.behance.net/gallery/257301831/Mosbys-Files
+- `2026-11-30-pastas-v2` · Pastas v2 · @visant/folder-stack · https://www.behance.net/gallery/257301831/Mosbys-Files
 <!-- /lab:colher -->
 
 ## Log

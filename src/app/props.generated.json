@@ -2239,7 +2239,7 @@
           "tipo": "any",
           "obrigatoria": false,
           "padrao": null,
-          "descricao": "Optional footer (e.g. <TableRow>...</TableRow>)"
+          "descricao": "Optional footer (e.g. <TableRow>...</TableRow>). Como função, recebe o número de colunas VISÍVEIS — use pra `colSpan`. Um `colSpan={100}` fixo cria 100 colunas: com `resizeKey` (table-fixed) as fantasmas dividem a sobra com a coluna primária, que encolhe até quase sumir."
         },
         {
           "nome": "getRowId",
@@ -2253,7 +2253,7 @@
           "tipo": "boolean",
           "obrigatoria": false,
           "padrao": "false",
-          "descricao": "Hide pagination controls. Default false."
+          "descricao": "Sem paginação: mostra TODAS as linhas e esconde os controles. Default false. (Antes só escondia os botões e a tabela seguia cortando em `pageSize`.)"
         },
         {
           "nome": "hideToolbarSearch",
@@ -2352,6 +2352,13 @@
           "obrigatoria": false,
           "padrao": null,
           "descricao": "Optional extra context-menu items rendered at the top of the row menu."
+        },
+        {
+          "nome": "resizeKey",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Liga o redimensionamento de coluna (alça no cabeçalho; duplo clique volta ao padrão) e guarda as larguras no navegador sob esta chave. A tabela passa a `table-fixed`: a largura é de quem usa, não do conteúdo — e por isso editar uma célula não empurra a coluna nem refaz o layout da tabela. A coluna `primaryColumnId` fica com a sobra do contêiner."
         },
         {
           "nome": "title",

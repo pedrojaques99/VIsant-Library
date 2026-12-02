@@ -1547,7 +1547,7 @@
           "prop": "hidePagination",
           "tipo": "chave",
           "padrao": false,
-          "resumo": "Hide pagination controls. Default false."
+          "resumo": "Sem paginação: mostra TODAS as linhas e esconde os controles. Default false. (Antes só escondia os botões e a tabela seguia cortando em `pageSize`.)"
         },
         {
           "prop": "hideToolbarSearch",
@@ -1585,6 +1585,13 @@
           "tipo": "texto",
           "padrao": null,
           "resumo": "The ID of the column that should be treated as \"primary\". This column will have width: auto (hug content/fill) and take remaining space.",
+          "secundario": true
+        },
+        {
+          "prop": "resizeKey",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": "Liga o redimensionamento de coluna (alça no cabeçalho; duplo clique volta ao padrão) e guarda as larguras no navegador sob esta chave. A tabela passa a `table-fixed`: a largura é de quem usa, não do conteúdo — e por isso editar uma célula não empurra a coluna nem refaz o layout da tabela. A coluna `primaryColumnId` fica com a sobra do contêiner.",
           "secundario": true
         },
         {
