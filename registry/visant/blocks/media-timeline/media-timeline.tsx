@@ -35,6 +35,9 @@ export interface MediaClip {
   /** Limites de arrasto (s). */
   min?: number;
   max?: number;
+  /** Limites só do aparar (s), separados do arrasto: a borda para onde o material acaba (o começo e o
+   *  fim do arquivo de um vídeo), como no Premiere, e o clipe continua livre para andar. */
+  trim?: { min?: number; max?: number };
 }
 
 export interface MediaTrack extends Omit<TrackHeader, "height"> {
@@ -436,7 +439,13 @@ export function MediaTimeline(props: MediaTimelineProps) {
       if (!(e.target as HTMLElement).closest(".mt-clip")) onEmptyClick?.(e);
     },
     moving: (action: TimelineAction, row: TimelineRow, start: number, end: number) => { showHud(action, row.id, start, end); },
-    resizing: (action: TimelineAction, row: TimelineRow, start: number, end: number, dir: "left" | "right") => { showHud(action, row.id, start, end, dir); },
+    resizing: (action: TimelineAction, row: TimelineRow, start: number, end: number, dir: "left" | "right") => {
+      // Passou da borda do material: a lib segura a borda no último passo válido (`false`).
+      const b = clipIndex.get(action.id)?.clip.trim;
+      if (b && ((dir === "left" && b.min !== undefined && start < b.min - 1e-6) || (dir === "right" && b.max !== undefined && end > b.max + 1e-6))) return false;
+      showHud(action, row.id, start, end, dir);
+      return true;
+    },
     moveEnd: (action: TimelineAction, row: TimelineRow, start: number, end: number) => {
       overlay.current?.set({ hud: null });
       const hit = clipIndex.get(action.id);
@@ -480,7 +489,7 @@ export function MediaTimeline(props: MediaTimelineProps) {
         onClickActionOnly={(e, { action, row }) => liveRef.current.clickAction(e, action, row)}
         onClickRow={(e) => liveRef.current.clickRow(e)}
         onActionMoving={({ action, row, start, end }) => { liveRef.current.moving(action, row, start, end); }}
-        onActionResizing={({ action, row, start, end, dir }) => { liveRef.current.resizing(action, row, start, end, dir); }}
+        onActionResizing={({ action, row, start, end, dir }) => liveRef.current.resizing(action, row, start, end, dir)}
         onActionMoveEnd={({ action, row, start, end }) => liveRef.current.moveEnd(action, row, start, end)}
         onActionResizeEnd={({ action, row, start, end, dir }) => liveRef.current.resizeEnd(action, row, start, end, dir)}
         onScroll={({ scrollTop, scrollLeft }) => liveRef.current.scroll(scrollTop, scrollLeft)} />

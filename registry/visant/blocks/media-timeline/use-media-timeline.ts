@@ -14,9 +14,14 @@ export interface UseMediaTimelineOptions {
   clock: Clock;
   /** Folga à esquerda do tempo zero (px). */
   startLeft?: number;
-  /** Mínimo de px por segundo, mesmo com o zoom de caber. */
+  /** Mínimo de px por segundo, mesmo com o zoom de caber (piso de segurança, não de uso). */
   minPxPerSecond?: number;
+  /** Zoom 1 = o filme inteiro cabe; abaixo de 1 o filme encolhe além da tela, como no Premiere. */
+  minZoom?: number;
+  /** Teto do zoom em vezes; o de verdade é o maior entre ele e o que chega a `maxPxPerSecond` (filme longo). */
   maxZoom?: number;
+  /** Quanto mais perto se chega, em px por segundo (600 = 20 px por quadro a 30 fps). */
+  maxPxPerSecond?: number;
   fps?: number;
   /** Quanto o gesto espera depois do último passo para aplicar a escala (ms). */
   settleMs?: number;
@@ -24,7 +29,7 @@ export interface UseMediaTimelineOptions {
 
 export type MediaTimelineController = ReturnType<typeof useMediaTimeline>;
 
-export function useMediaTimeline({ duration, clock, startLeft = 12, minPxPerSecond = 24, maxZoom = 48, fps = 30, settleMs = 140 }: UseMediaTimelineOptions) {
+export function useMediaTimeline({ duration, clock, startLeft = 12, minPxPerSecond = 0.02, minZoom = 0.25, maxZoom: tetoDoZoom = 48, maxPxPerSecond = 600, fps = 30, settleMs = 140 }: UseMediaTimelineOptions) {
   const total = duration || 1;
   const timeline = React.useRef<TimelineState>(null);
   const box = React.useRef<HTMLDivElement>(null);
@@ -33,6 +38,7 @@ export function useMediaTimeline({ duration, clock, startLeft = 12, minPxPerSeco
   const anchor = React.useRef<{ t: number; x: number } | null>(null);
   const [width, setWidth] = React.useState(1200);
   const [zoom, setZoom] = React.useState(1);
+  const maxZoom = Math.max(tetoDoZoom, maxPxPerSecond / ((width - 40) / total));
   const pxPerSecond = Math.max(minPxPerSecond, ((width - 40) / total) * zoom);
   const ppsRef = React.useRef(pxPerSecond);
   ppsRef.current = pxPerSecond;
@@ -70,7 +76,7 @@ export function useMediaTimeline({ duration, clock, startLeft = 12, minPxPerSeco
   };
   const gestureZoom = (z: number, at: { t: number; x: number }) => {
     const g = gesture.current ?? { target: zoomRef.current, ...at, timer: 0 };
-    g.target = Math.max(1, Math.min(maxZoom, z));
+    g.target = Math.max(minZoom, Math.min(maxZoom, z));
     gesture.current = g;
     stretch(ppsAt(g.target) / ppsRef.current, g.x);
     window.clearTimeout(g.timer);
@@ -131,7 +137,7 @@ export function useMediaTimeline({ duration, clock, startLeft = 12, minPxPerSeco
   const timeAtX = (x: number) => Math.max(0, Math.min(total, (x + scrollLeft.current - startLeft) / ppsRef.current));
 
   return {
-    duration: total, startLeft, fps, maxZoom,
+    duration: total, startLeft, fps, minZoom, maxZoom,
     zoom, zoomTo, zoomTarget, fit, pxPerSecond, ruler, width,
     reveal, follow, timeAtX, setScroll,
     /** Refs que a timeline preenche: quem usa lê, não escreve. */

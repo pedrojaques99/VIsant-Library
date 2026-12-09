@@ -5,11 +5,11 @@
 const LABEL_SPACE = 64;
 
 /** Os intervalos possíveis entre dois números da régua (s): quadros, depois segundos. */
-const stepsFor = (fps: number) => [1, 2, 5, 10, 15].map((q) => q / fps).concat([1, 2, 5, 10, 15, 30, 60]);
+const stepsFor = (fps: number) => [1, 2, 5, 10, 15].map((q) => q / fps).concat([1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600]);
 
 /** O passo da régua (s), quantas marcas cabem entre dois números e quantos números há. */
 export function rulerScale(pxPerSecond: number, duration: number, fps = 30) {
-  const step = stepsFor(fps).find((p) => p * pxPerSecond >= LABEL_SPACE) ?? 60;
+  const step = stepsFor(fps).find((p) => p * pxPerSecond >= LABEL_SPACE) ?? 3600;
   const frames = Math.round(step * fps);
   // Marcas pequenas com pelo menos 6 px entre si: cada quadro quando cabe, senão menos.
   const divisions = step < 1
