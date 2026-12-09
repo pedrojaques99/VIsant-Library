@@ -47,9 +47,17 @@ export interface MediaTrack extends Omit<TrackHeader, "height"> {
   clips: MediaClip[];
   /** Travada: não arrasta, não apara, a área e a navalha passam por cima. */
   locked?: boolean;
+  /** Calada (mudo, ou fora do solo): os clipes ficam apagados, ainda editáveis. */
+  muted?: boolean;
 }
 
-export interface ClipChange { clip: MediaClip; track: string; start: number; end: number }
+export interface ClipChange {
+  clip: MediaClip; track: string; start: number; end: number;
+  /** Arrasto (onMove): solto abaixo da última faixa, pede uma faixa nova (`track` é a de origem). */
+  newTrack?: boolean;
+  /** Arrasto (onMove) com Alt: copiar em vez de mover. */
+  copy?: boolean;
+}
 
 export interface MediaTimelineProps {
   /** O estado de vista, de `useMediaTimeline`. */
@@ -61,7 +69,9 @@ export interface MediaTimelineProps {
   selected?: ReadonlySet<string>;
   /** Mantenha a mesma função enquanto o desenho não muda (`useCallback`): uma função nova
    *  redesenha todos os clipes. */
-  renderClip: (clip: MediaClip, track: string, info: { px: number }) => React.ReactNode;
+  /** `px`: largura do clipe agora; `pps`: px por segundo. Desenhe o conteúdo com largura fixa
+   *  (duração × pps) e deslocado por `var(--mt-trim)`: aparar só recorta, não estica. */
+  renderClip: (clip: MediaClip, track: string, info: { px: number; pps: number }) => React.ReactNode;
   /** Altura padrão de uma faixa (px). */
   trackHeight?: number;
   tool?: "select" | "razor";
@@ -84,6 +94,9 @@ export interface MediaTimelineProps {
   onTrackSolo?: (id: string) => void;
   onTrackCollapse?: (id: string) => void;
   onTrackHide?: (id: string) => void;
+  /** Itens a mais no menu de botão direito da linha (ver `TrackMenuItem`). */
+  trackMenuExtra?: (id: string) => React.ReactNode;
+  onTrackDelete?: (id: string) => void;
   onMove?: (c: ClipChange) => void;
   onResize?: (c: ClipChange & { edge: "left" | "right" }) => void;
   onClipClick?: (clip: MediaClip, track: string, e: React.MouseEvent) => void;
@@ -104,7 +117,18 @@ export interface MediaTimelineProps {
   /** Atalhos próprios: = e − (zoom), Shift+Z (caber), V e C (ferramenta). Desligue se a tela já
    *  tem um teclado. */
   keyboard?: boolean;
+  /** A tela está à vista? (app com abas vivas por trás: o teclado é só da aba à vista). Sem ele, sempre. */
+  isActive?: () => boolean;
   onToolChange?: (tool: "select" | "razor") => void;
+  /** Região de ciclo (s), desenhada no topo da régua; `active` acende o trecho. */
+  loop?: { start: number; end: number; active: boolean } | null;
+  /** Arrastar no topo da régua (ou Shift+arrastar nela) marca o trecho; arrastar a faixa move e as
+   *  pontas esticam. Sai uma vez, ao soltar. Sem ele, não há faixa de ciclo. */
+  onLoopChange?: (r: { start: number; end: number }) => void;
+  /** Clique (sem arrastar) na faixa do ciclo: liga e desliga. */
+  onLoopToggle?: () => void;
+  /** Onde o tempo do ciclo gruda (ex.: no tempo da música). Alt solta. */
+  snapTime?: (t: number) => number;
   /** Envolve os cabeçalhos e a área (menu de contexto, por exemplo). */
   wrapHeaders?: (node: React.ReactElement) => React.ReactNode;
   wrapArea?: (node: React.ReactElement) => React.ReactNode;
@@ -121,7 +145,8 @@ export function MediaTimeline(props: MediaTimelineProps) {
     controller: tl, tracks, clock, selected, renderClip, trackHeight = 34, tool = "select", snap = true, snapPoints = [], snapPx = 8,
     formatTime: fmt, trackState = () => STATE_OFF, selectedTracks, editingTrack = null, headerLabels,
     onMove, onResize, onClipClick, onEmptyClick, onAreaSelect, expandArea, onCut, onScrubStart, onScrub, onScrubEnd, onScroll,
-    emptyHints, keyboard = true, onToolChange, wrapHeaders, wrapArea, className, headersClassName, areaClassName,
+    emptyHints, keyboard = true, isActive, onToolChange, wrapHeaders, wrapArea, className, headersClassName, areaClassName,
+    loop = null, onLoopChange, onLoopToggle, snapTime,
   } = props;
   const { startLeft, fps, pxPerSecond, ruler, width, duration } = tl;
   const formatTime = React.useMemo(() => fmt ?? ((t: number) => timecode(t, fps)), [fmt, fps]);
@@ -210,6 +235,47 @@ export function MediaTimeline(props: MediaTimelineProps) {
   };
   const clearHover = () => { overlay.current?.set({ ghost: null, hoverTrack: null, razor: null, tip: null }); markHeader(null); };
 
+  // ── Arrasto de clipe entre faixas ──────────────────────────────────────────
+  // A lib só arrasta na horizontal e não passa o evento: o ponteiro e o Alt vêm da janela, e a
+  // faixa de destino sai da altura do ponteiro ao soltar (abaixo da última = faixa nova).
+  const ptr = React.useRef({ x: 0, y: 0, alt: false });
+  const arrasto = React.useRef<(() => void) | null>(null);
+  const elDoClipe = (id: string) => tl.box.current?.querySelector<HTMLElement>(`[data-mt-clip="${CSS.escape(id)}"]`) ?? null;
+  React.useEffect(() => {
+    const mv = (e: PointerEvent) => { ptr.current = { x: e.clientX, y: e.clientY, alt: e.altKey }; };
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== "Alt") return;
+      ptr.current.alt = e.type === "keydown";
+      // Alt apertado ou solto no meio do arrasto: o feedback muda sem mexer o mouse
+      if (arrasto.current) { e.preventDefault(); arrasto.current(); }
+    };
+    window.addEventListener("pointermove", mv, true);
+    window.addEventListener("pointerdown", mv, true);
+    window.addEventListener("keydown", k);
+    window.addEventListener("keyup", k);
+    // Alt+Tab perde o keyup: sem isso o próximo arrasto copiaria
+    const solta = () => { ptr.current.alt = false; };
+    window.addEventListener("blur", solta);
+    return () => {
+      window.removeEventListener("blur", solta);
+      window.removeEventListener("pointermove", mv, true);
+      window.removeEventListener("pointerdown", mv, true);
+      window.removeEventListener("keydown", k);
+      window.removeEventListener("keyup", k);
+    };
+  }, []);
+  const dropAt = (from: string): { track: string | null; copy: boolean } => {
+    const copy = ptr.current.alt;
+    if (!tl.box.current) return { track: from, copy };
+    const y = local({ clientX: ptr.current.x, clientY: ptr.current.y }).y;
+    const last = geometry[geometry.length - 1];
+    if (last && y - TRACKS_TOP + tl.scrollTop.current >= last.top + last.h) return { track: null, copy };
+    const g = trackAtY(y);
+    const alvo = g ? tracks.find((t) => t.id === g.id) : null;
+    // faixa travada, ou sem clipes próprios (cabeçalho de grupo), não recebe
+    return { track: alvo && !alvo.locked && !alvo.group ? alvo.id : from, copy };
+  };
+
   // ── Agulha: arrastar na régua é scrub contínuo; Alt solta do ímã ─────────────
   const dragPlayhead = (e: React.PointerEvent) => {
     // Sem preventDefault: o clique na régua precisa tirar o foco de um campo, senão o Ctrl+Z
@@ -219,15 +285,37 @@ export function MediaTimeline(props: MediaTimelineProps) {
     onScrubStart?.();
     let last = clock.get();
     overlay.current?.set({ ghost: null });
-    const move = (ev: PointerEvent | React.PointerEvent) => {
-      const g = snapped(tl.timeAtX(local(ev).x), ev.altKey);
+    // A tela acompanha o arrasto: perto da borda (ou além dela), a timeline rola sozinha, mais rápido
+    // quanto mais perto do fim, e a agulha continua presa ao ponteiro enquanto a vista anda.
+    let px = 0, alt = false, rolando = 0;
+    const aplicar = () => {
+      const g = snapped(tl.timeAtX(Math.max(0, Math.min(larguraDaArea(), px))), alt);
       // Só o relógio anda: quem usa re-renderiza uma vez, ao soltar.
       last = Math.max(0, Math.min(duration, g.t));
       clock.set(last);
       overlay.current?.set({ scrub: { snapped: g.snapped } });
       onScrub?.(last);
     };
+    const BORDA = 64, MAX = 28;
+    // A largura é a da área da timeline (onde o ponteiro é medido), não a da caixa com os nomes das
+    // trilhas: com a da caixa, a "borda" ficava além do fim da área e nunca era alcançada.
+    const larguraDaArea = () => (tl.timeline.current as unknown as { target?: HTMLElement } | null)?.target?.clientWidth || tl.width;
+    const rolar = () => {
+      const w = larguraDaArea();
+      const f = px < BORDA ? -Math.min(1, (BORDA - px) / BORDA) : px > w - BORDA ? Math.min(1, (px - (w - BORDA)) / BORDA) : 0;
+      if (f !== 0) {
+        const antes = tl.scrollLeft.current;
+        tl.setScroll(antes + Math.sign(f) * MAX * f * f);
+        aplicar();
+      }
+      rolando = requestAnimationFrame(rolar);
+    };
+    const move = (ev: PointerEvent | React.PointerEvent) => {
+      px = local(ev).x; alt = ev.altKey;
+      aplicar();
+    };
     const up = () => {
+      cancelAnimationFrame(rolando);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
@@ -235,6 +323,40 @@ export function MediaTimeline(props: MediaTimelineProps) {
       onScrubEnd?.(last);
     };
     move(e);
+    rolando = requestAnimationFrame(rolar);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+
+  // ── Ciclo: a faixa no topo da régua. Durante o gesto só a camada redesenha; quem usa recebe ao soltar.
+  const dragLoop = (e: React.PointerEvent, part: "new" | "body" | "start" | "end") => {
+    e.preventDefault();
+    e.stopPropagation();
+    const r0 = loop ?? { start: 0, end: 0 };
+    const t0 = tl.timeAtX(local(e).x);
+    const MIN = 0.1;
+    let moved = false;
+    let draft = { start: r0.start, end: r0.end };
+    const move = (ev: PointerEvent) => {
+      const t = tl.timeAtX(local(ev).x);
+      if (!moved && Math.abs(t - t0) * pxPerSecond < 3) return;
+      moved = true;
+      const q = (x: number) => (snapTime && !ev.altKey ? snapTime(x) : x);
+      if (part === "new") { const a = q(t0), b = q(t); draft = { start: Math.min(a, b), end: Math.max(a, b) }; }
+      else if (part === "body") { const s = Math.max(0, q(r0.start + t - t0)); draft = { start: s, end: s + r0.end - r0.start }; }
+      else if (part === "start") draft = { start: Math.max(0, Math.min(q(t), r0.end - MIN)), end: r0.end };
+      else draft = { start: r0.start, end: Math.max(q(t), r0.start + MIN) };
+      overlay.current?.set({ loopDraft: { ...draft } });
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      overlay.current?.set({ loopDraft: null });
+      if (!moved) { if (part !== "new") onLoopToggle?.(); return; }
+      if (draft.end - draft.start >= MIN) onLoopChange?.(draft);
+    };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
@@ -372,7 +494,12 @@ export function MediaTimeline(props: MediaTimelineProps) {
     onPointerDown: (e: React.PointerEvent) => {
       if (e.button !== 0) return;
       const el = e.target as HTMLElement;
-      if (el.closest(".timeline-editor-time-area")) { dragPlayhead(e); return; }
+      const naFaixa = el.closest<HTMLElement>("[data-mt-loop]");
+      if (naFaixa && onLoopChange) { dragLoop(e, (naFaixa.dataset.mtLoop as "new" | "body" | "start" | "end") || "body"); return; }
+      if (el.closest(".timeline-editor-time-area")) {
+        if (e.shiftKey && onLoopChange) dragLoop(e, "new"); else dragPlayhead(e);
+        return;
+      }
       const hit = clipUnder(el);
       if (tool === "razor") {
         if (hit && !hit.track.locked && hit.clip.selectable !== false) onCut?.(hit.clip, hit.track.id, snapped(onFrame(tl.timeAtX(local(e).x)), e.altKey, [clock.get()]).t);
@@ -410,13 +537,23 @@ export function MediaTimeline(props: MediaTimelineProps) {
     const o = clipIndex.get(action.id)?.clip;
     if (!o) return;
     const delta = edge === "right" ? (end - start) - (o.end - o.start) : start - o.start;
-    overlay.current?.set({ hud: { track, start, duration: end - start, delta }, ghost: null, razor: null });
+    // ímã: a borda que caiu numa borda de outro clipe, na agulha ou num ponto de ímã
+    let snapAt: number | null = null;
+    if (snap) {
+      const tol = 0.75 / pxPerSecond;
+      const bordas = edge === "left" ? [start] : edge === "right" ? [end] : [start, end];
+      const alvos = [clock.get(), ...snapPoints];
+      for (const t of tracks) for (const c of t.clips) if (c.id !== action.id) alvos.push(c.start, c.end);
+      snapAt = bordas.find((b) => alvos.some((a) => Math.abs(a - b) < tol)) ?? null;
+    }
+    overlay.current?.set({ hud: { track, start, duration: end - start, delta, snapAt }, ghost: null, razor: null });
   };
 
   // ── Teclado próprio (opcional) ──────────────────────────────────────────────
   React.useEffect(() => {
     if (!keyboard) return;
     const key = (e: KeyboardEvent) => {
+      if (isActive && !isActive()) return;
       if ((e.target as HTMLElement).closest("input, textarea, [contenteditable=\"true\"], [role=dialog]") || e.ctrlKey || e.metaKey) return;
       const k = e.key.toLowerCase();
       if (e.key === "=" || e.key === "+") tl.zoomTo(tl.zoomTarget() * 1.5);
@@ -438,21 +575,41 @@ export function MediaTimeline(props: MediaTimelineProps) {
       if (performance.now() - marqueeAt.current < 300) return;
       if (!(e.target as HTMLElement).closest(".mt-clip")) onEmptyClick?.(e);
     },
-    moving: (action: TimelineAction, row: TimelineRow, start: number, end: number) => { showHud(action, row.id, start, end); },
+    moving: (action: TimelineAction, row: TimelineRow, start: number, end: number) => {
+      arrasto.current = () => liveRef.current.moving(action, row, start, end);
+      showHud(action, row.id, start, end);
+      const d = dropAt(row.id);
+      const o = clipIndex.get(action.id)?.clip;
+      const fora = d.track !== row.id;
+      // o clipe que a lib arrasta fica na faixa de origem: apagado quando vai pra outra, e um
+      // fantasma mostra onde ele cai; na cópia, outro fantasma mostra o original que fica
+      elDoClipe(action.id)?.toggleAttribute("data-arrastando-fora", fora);
+      document.body.dataset.mtArrasto = d.copy ? "copia" : "move";
+      overlay.current?.set({ drop: fora || d.copy ? { ...d, from: row.id, start, end, o0: o?.start ?? start, o1: o?.end ?? end } : null });
+    },
     resizing: (action: TimelineAction, row: TimelineRow, start: number, end: number, dir: "left" | "right") => {
       // Passou da borda do material: a lib segura a borda no último passo válido (`false`).
-      const b = clipIndex.get(action.id)?.clip.trim;
+      const o = clipIndex.get(action.id)?.clip;
+      const b = o?.trim;
       if (b && ((dir === "left" && b.min !== undefined && start < b.min - 1e-6) || (dir === "right" && b.max !== undefined && end > b.max + 1e-6))) return false;
       showHud(action, row.id, start, end, dir);
+      // conteúdo de largura fixa: pela esquerda ele volta o que a borda andou, e só recorta
+      if (o) elDoClipe(action.id)?.style.setProperty("--mt-trim", `${dir === "left" ? (start - o.start) * pxPerSecond : 0}px`);
       return true;
     },
     moveEnd: (action: TimelineAction, row: TimelineRow, start: number, end: number) => {
-      overlay.current?.set({ hud: null });
+      const d = dropAt(row.id);
+      arrasto.current = null;
+      elDoClipe(action.id)?.removeAttribute("data-arrastando-fora");
+      delete document.body.dataset.mtArrasto;
+      overlay.current?.set({ hud: null, drop: null });
       const hit = clipIndex.get(action.id);
-      if (hit) onMove?.({ clip: hit.clip, track: row.id, start, end });
+      if (hit) onMove?.({ clip: hit.clip, track: d.track ?? row.id, start, end, newTrack: d.track === null, copy: d.copy });
     },
     resizeEnd: (action: TimelineAction, row: TimelineRow, start: number, end: number, dir: "left" | "right") => {
       overlay.current?.set({ hud: null });
+      // o dado novo chega no próximo render; tira o desvio depois dele pra não piscar
+      requestAnimationFrame(() => elDoClipe(action.id)?.style.removeProperty("--mt-trim"));
       const hit = clipIndex.get(action.id);
       if (hit) onResize?.({ clip: hit.clip, track: row.id, start, end, edge: dir });
     },
@@ -481,8 +638,8 @@ export function MediaTimeline(props: MediaTimelineProps) {
           if (!hit) return null;
           return (
             <span className="mt-clip" data-mt-clip={a.id} data-selected={selectedNow.current.has(a.id) ? "" : undefined}
-              data-in-marquee={inMarquee.current.has(a.id) ? "" : undefined}>
-              {renderClip(hit.clip, row.id, { px: (a.end - a.start) * pxPerSecond })}
+              data-in-marquee={inMarquee.current.has(a.id) ? "" : undefined} data-muted={hit.track.muted ? "" : undefined}>
+              {renderClip(hit.clip, row.id, { px: (a.end - a.start) * pxPerSecond, pps: pxPerSecond })}
             </span>
           );
         }}
@@ -503,13 +660,13 @@ export function MediaTimeline(props: MediaTimelineProps) {
       selected={selectedTracks ?? new Set()} editing={editingTrack}
       onEdit={props.onTrackEdit ?? nada} onRename={props.onTrackRename ?? nada} onSelect={props.onTrackSelect ?? nada}
       onLock={props.onTrackLock ?? nada} onMute={props.onTrackMute ?? nada} onSolo={props.onTrackSolo ?? nada}
-      onCollapse={props.onTrackCollapse ?? nada} onHide={props.onTrackHide} />
+      onCollapse={props.onTrackCollapse ?? nada} onHide={props.onTrackHide} onDelete={props.onTrackDelete} menuExtra={props.trackMenuExtra} />
   );
   const area = (
-    <div ref={tl.box} className={cn("mt-viewport", tool === "razor" && "is-razor", areaClassName)} {...pointer}>
+    <div ref={tl.ligarBox} className={cn("mt-viewport", tool === "razor" && "is-razor", areaClassName)} {...pointer}>
       {lib}
       <Overlay ref={overlay} startLeft={startLeft} pxPerSecond={pxPerSecond} clock={clock} duration={duration} width={width} geometry={geometry}
-        step={ruler.step} fps={fps} formatTime={formatTime} hints={emptyHints} />
+        step={ruler.step} fps={fps} formatTime={formatTime} hints={emptyHints} loop={loop} loopLane={!!onLoopChange} />
     </div>
   );
   return (

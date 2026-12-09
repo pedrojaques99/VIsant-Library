@@ -20,13 +20,17 @@ export interface OverlayState {
   hoverTrack: string | null;
   scrub: { snapped: boolean } | null;
   razor: { t: number; track: string } | null;
-  hud: { track: string; start: number; duration: number; delta: number } | null;
+  hud: { track: string; start: number; duration: number; delta: number; snapAt?: number | null } | null;
   /** Dica do clipe estreito sob o mouse (nome, início, duração), presa no topo dele. */
   tip: { x: number; y: number; name: string; start: number; duration: number } | null;
+  /** Onde o clipe arrastado cai: outra faixa, ou `null` = uma faixa nova abaixo da última; `copy` com Alt. */
+  drop: { track: string | null; copy: boolean; from: string; start: number; end: number; o0: number; o1: number } | null;
+  /** O ciclo no meio do arrasto (antes de quem usa saber). */
+  loopDraft: { start: number; end: number } | null;
 }
 export interface OverlayHandle { set: (p: Partial<OverlayState>) => void; get: () => OverlayState }
 export interface TrackGeometry { id: string; top: number; h: number }
-const EMPTY: OverlayState = { left: 0, top: 0, ghost: null, hoverTrack: null, scrub: null, razor: null, hud: null, tip: null };
+const EMPTY: OverlayState = { left: 0, top: 0, ghost: null, hoverTrack: null, scrub: null, razor: null, hud: null, tip: null, drop: null, loopDraft: null };
 
 export const Overlay = React.forwardRef<OverlayHandle, {
   startLeft: number; pxPerSecond: number; duration: number; width: number; geometry: TrackGeometry[];
@@ -37,7 +41,10 @@ export const Overlay = React.forwardRef<OverlayHandle, {
   formatTime: (t: number) => string;
   /** Frase das faixas vazias, no começo da área visível. */
   hints?: { track: string; text: string }[];
-}>(function Overlay({ startLeft, pxPerSecond, clock, duration, width, geometry, step, fps, formatTime, hints = [] }, ref) {
+  loop?: { start: number; end: number; active: boolean } | null;
+  /** Desenha a pista do ciclo no topo da régua (arrastar nela marca o trecho). */
+  loopLane?: boolean;
+}>(function Overlay({ startLeft, pxPerSecond, clock, duration, width, geometry, step, fps, formatTime, hints = [], loop = null, loopLane = false }, ref) {
   const [s, setS] = React.useState<OverlayState>(EMPTY);
   const current = React.useRef(s);
   current.current = s;
@@ -72,8 +79,21 @@ export const Overlay = React.forwardRef<OverlayHandle, {
   const labels = marks.filter((m) => context === null || m.x > LABEL_PX + 4).map((m) => (
     <span key={m.k} className={cn("mt-ruler-label mt-num", m.whole && "is-whole")} style={{ transform: `translateX(${m.x}px)` }}>{rulerLabel(m.t, fps)}</span>
   ));
+  const ciclo = s.loopDraft ? { ...s.loopDraft, active: true } : loop;
+  const cx0 = ciclo ? xOf(ciclo.start) : 0, cx1 = ciclo ? xOf(ciclo.end) : 0;
+  const cicloVisivel = !!ciclo && cx1 > 0 && cx0 < width;
   return (
     <div aria-hidden className="mt-overlay">
+      {cicloVisivel && ciclo!.active ? <div className="mt-loop-area" style={{ transform: `translateX(${cx0}px)`, width: cx1 - cx0 }} /> : null}
+      {loopLane ? <div className="mt-loop-lane" data-mt-loop="new" title="Arraste aqui pra marcar o trecho do ciclo" /> : null}
+      {cicloVisivel ? (
+        <div className="mt-loop" data-mt-loop="body" data-ativo={ciclo!.active || undefined} data-arrastando={s.loopDraft ? "" : undefined}
+          title={ciclo!.active ? "Ciclo ligado: clique pra desligar, arraste pra mover" : "Ciclo desligado: clique pra ligar"}
+          style={{ transform: `translateX(${cx0}px)`, width: Math.max(4, cx1 - cx0) }}>
+          <span className="mt-loop-borda" data-mt-loop="start" data-lado="start" />
+          <span className="mt-loop-borda" data-mt-loop="end" data-lado="end" />
+        </div>
+      ) : null}
       <div className="mt-ruler-labels">
         {labels}
         {context !== null ? <span className="mt-ruler-context mt-num">{rulerLabel(context, fps)}</span> : null}
@@ -81,6 +101,32 @@ export const Overlay = React.forwardRef<OverlayHandle, {
       {hints.map((h) => { const l = g(h.track); return l ? <span key={h.track} className="mt-empty-hint" style={{ transform: `translateY(${topOf(l)}px)`, height: l.h, lineHeight: `${l.h}px` }}>{h.text}</span> : null; })}
       <div className="mt-overlay-tracks">
         {hover ? <div className="mt-hover-track" style={{ transform: `translateY(${hover.top - s.top}px)`, height: hover.h }} /> : null}
+        {s.drop ? (() => {
+          const d = s.drop;
+          const l = d.track ? g(d.track) : null;
+          const de = g(d.from);
+          const fim = geometry.reduce((m, x) => Math.max(m, x.top + x.h), 0);
+          const outra = d.track !== d.from;
+          const caixa = (t0: number, t1: number) => ({ left: xOf(t0), width: Math.max(6, (t1 - t0) * pxPerSecond) });
+          return (
+            <>
+              {outra ? (
+                <div className={cn("mt-drop", !l && "is-new")} style={{ transform: `translateY(${(l ? l.top : fim) - s.top}px)`, height: l ? l.h : 44 }}>
+                  {!l ? <span className="mt-drop-label">{d.copy ? "Nova trilha · cópia" : "Nova trilha"}</span> : null}
+                  <div className="mt-drop-clip" data-copia={d.copy || undefined} style={{ ...caixa(d.start, d.end), top: 3, bottom: 3 }}>
+                    {d.copy ? <span className="mt-drop-badge">+</span> : null}
+                  </div>
+                </div>
+              ) : null}
+              {d.copy && de ? (
+                // o original fica onde estava
+                <div className="mt-drop-fica" style={{ ...caixa(d.o0, d.o1), top: de.top - s.top + 3, height: de.h - 6 }}>
+                  <span className="mt-drop-badge">original</span>
+                </div>
+              ) : null}
+            </>
+          );
+        })() : null}
       </div>
       {s.ghost !== null && !s.scrub && inView(xOf(s.ghost)) ? (
         <div className="mt-ghost" style={{ transform: `translateX(${xOf(s.ghost)}px)` }}>
@@ -99,12 +145,14 @@ export const Overlay = React.forwardRef<OverlayHandle, {
           <span className="mt-num">{formatTime(s.tip.start)} · {formatSeconds(s.tip.duration)}</span>
         </div>
       ) : null}
+      {s.hud?.snapAt != null && inView(xOf(s.hud.snapAt)) ? <div className="mt-snap-line" style={{ transform: `translateX(${xOf(s.hud.snapAt)}px)` }} /> : null}
       {s.hud && hudTrack ? (
         <div className="mt-hud mt-num" style={{ transform: `translate(${Math.max(4, xOf(s.hud.start))}px, ${below ? topOf(hudTrack) + hudTrack.h + 4 : hudY}px)` }}>
           <span>{formatTime(s.hud.start)}</span>
           <span className="mt-hud-sep" />
           <span>{formatSeconds(s.hud.duration)}</span>
           {Math.abs(s.hud.delta) > 0.0005 ? <><span className="mt-hud-sep" /><span className="mt-hud-delta">{formatSeconds(s.hud.delta, true)}</span></> : null}
+          {s.hud.snapAt != null ? <><span className="mt-hud-sep" /><span className="mt-hud-ima">ímã</span></> : null}
         </div>
       ) : null}
     </div>

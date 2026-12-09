@@ -6,13 +6,16 @@
  * delas — e foi assim que o fold-motion virou bug reportado como "muito
  * simples" quando na verdade não animava nada.
  *
- * 36 itens: book-shelf, device-frame, device-kit, fold-motion, glass-board, glass-button, glass-panel, glass-slider, glass-switch, glass-tabs, gleam, inspector-controls, line-reveal, magnetic-cta, marquee, measure-bar, measure-picker, media-timeline, mist-dialog, nav-drawer, photo-compare, photo-flip, photo-frame, prompt-composer, sensor-dial, sfx-toggle, sim-slider, spine-card, testimonial-wall, theme-grao-editora, theme-norte-verde, theme-vega-noturno, theme-visant, vintage-base, vintage-theme, voice-recorder
+ * 37 itens: book-shelf, context-chip, device-frame, device-kit, fold-motion, glass-board, glass-button, glass-panel, glass-slider, glass-switch, glass-tabs, gleam, inspector-controls, line-reveal, magnetic-cta, marquee, measure-bar, measure-picker, media-timeline, mist-dialog, nav-drawer, photo-compare, photo-flip, photo-frame, prompt-composer, sensor-dial, sfx-toggle, sim-slider, spine-card, testimonial-wall, theme-grao-editora, theme-norte-verde, theme-vega-noturno, theme-visant, vintage-base, vintage-theme, voice-recorder
  */
 
 @layer components {
   .book-shelf-label {
     background: linear-gradient(to top, color-mix(in oklch, var(--background) 94%, transparent) 38%, transparent);
     transition: opacity var(--dur-fast, 160ms) var(--ease-out);
+  }
+  .visant-context-chip {
+    animation: visant-context-chip var(--dur-fast, 160ms) var(--ease-out, ease-out) both;
   }
   .dk-lcd, .dk-key, .dk-switch {
     --dk-ink: color-mix(in oklch, var(--brand) 88%, white);
@@ -617,6 +620,90 @@
     border: 3px solid var(--foreground);
     background: var(--background);
   }
+  .mt-menu {
+    z-index: 60;
+    min-width: 11rem;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-surface, 0.625rem);
+    background: var(--popover, var(--background));
+    color: var(--popover-foreground, var(--foreground));
+    box-shadow: var(--e-overlay, 0 12px 32px -12px rgb(0 0 0 / 0.35));
+    font-size: 12px;
+    transform-origin: var(--radix-context-menu-content-transform-origin);
+    animation: mt-menu-in var(--dur-fast, 160ms) var(--ease-out, ease-out);
+  }
+  .mt-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: calc(var(--r-control, 6px) - 2px);
+    outline: none;
+    cursor: default;
+    user-select: none;
+  }
+  .mt-menu-item[data-highlighted] {
+    background: var(--muted);
+  }
+  .mt-menu-item[data-marcado] .mt-menu-icon {
+    color: var(--brand);
+  }
+  .mt-menu-item.is-danger {
+    color: var(--destructive);
+  }
+  .mt-menu-item.is-danger[data-highlighted] {
+    background: color-mix(in oklab, var(--destructive) 12%, transparent);
+  }
+  .mt-menu-icon {
+    display: grid;
+    place-items: center;
+    width: 14px;
+    color: var(--muted-foreground);
+  }
+  .mt-menu-item.is-danger .mt-menu-icon {
+    color: currentColor;
+  }
+  .mt-menu-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+  .mt-menu-kbd {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10px;
+    color: var(--muted-foreground);
+  }
+  .mt-menu-sep {
+    height: 1px;
+    margin: 4px;
+    background: var(--border);
+  }
+  .mt-track-header[data-state="open"] {
+    --mt-bg: var(--muted);
+  }
+  .mt-clip[data-selected] > * {
+    outline: 1px solid var(--brand);
+    outline-offset: -1px;
+  }
+  .mt-clip[data-selected] i:not([aria-hidden]) {
+    background: var(--brand) !important;
+  }
+  .mt-clip[data-selected] path {
+    fill: var(--brand);
+    stroke: var(--brand);
+  }
+  .mt-clip[data-muted] {
+    opacity: 0.32;
+    transition: opacity var(--dur-fast, 120ms) ease;
+  }
+  .mt-clip[data-muted][data-selected] {
+    opacity: 0.6;
+  }
+  .rl-editor .mt-headers, .rl-editor .mt-headers * {
+    user-select: none;
+    -webkit-user-select: none;
+  }
   .mist-dialog {
     opacity: 0;
     filter: blur(14px);
@@ -912,6 +999,9 @@
   .book-shelf-label {
     transition: none;
   }
+  .visant-context-chip {
+    animation: none;
+  }
   .dk-key, .dk-knurl, .dk-knob-cap, .dk-led, .dk-lcd-in, .dk-lcd-screen, .dk-switch-thumb, .dk-switch-lit {
     transition: none;
   }
@@ -977,6 +1067,9 @@
   .mt-playhead-head, .mt-track-header, .mt-track-chevron svg, .mt-track-button, .mt .timeline-editor-action-left-stretch, .mt .timeline-editor-action-right-stretch {
     transition: none;
   }
+  .mt-menu {
+    animation: none;
+  }
   .mist-dialog, .mist-dialog[open] {
     filter: none;
     transform: none;
@@ -1012,6 +1105,16 @@
   }
   .vr-body[data-state="recording"] .vr-status-dot {
     animation: none;
+  }
+}
+@keyframes visant-context-chip {
+  from {
+    opacity: 0;
+    transform: translateY(2px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 .device-frame {
@@ -2343,8 +2446,7 @@ h3.ic-section-title {
   font-size: 0.75rem;
 }
 .mt .timeline-editor-edit-row {
-  background-image: linear-gradient(var(--background), var(--background)),
-    linear-gradient(90deg, color-mix(in oklab, var(--border) 38%, transparent) 1px, transparent 0);
+  background-image: linear-gradient(var(--background), var(--background)), linear-gradient(90deg, color-mix(in oklab, var(--border) 38%, transparent) 1px, transparent 0);
   border-bottom: 1px solid color-mix(in oklab, var(--border) 35%, transparent);
 }
 .mt .timeline-editor-time-area {
@@ -2384,34 +2486,8 @@ h3.ic-section-title {
 .mt .timeline-editor-action:active {
   cursor: grabbing;
 }
-.mt .timeline-editor-action-left-stretch::after,
-.mt .timeline-editor-action-right-stretch::after {
-  border-left-color: transparent;
-  border-right-color: transparent;
-}
-.mt .timeline-editor-action-left-stretch,
-.mt .timeline-editor-action-right-stretch {
-  width: 5px;
-  opacity: 0;
-  cursor: ew-resize;
-  z-index: 2;
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-.mt .timeline-editor-action:hover .timeline-editor-action-left-stretch,
-.mt .timeline-editor-action:hover .timeline-editor-action-right-stretch {
-  opacity: 1;
-  background: color-mix(in oklab, var(--brand) 55%, transparent);
-}
 .mt-clip {
   display: contents;
-}
-.mt-viewport.is-razor .timeline-editor-action,
-.mt-viewport.is-razor .timeline-editor-action:active {
-  cursor: crosshair;
-}
-.mt-viewport.is-razor .timeline-editor-action-left-stretch,
-.mt-viewport.is-razor .timeline-editor-action-right-stretch {
-  display: none;
 }
 .mt-overlay {
   position: absolute;
@@ -2673,7 +2749,7 @@ h3.ic-section-title {
   font-weight: 500;
 }
 .mt-track-header[aria-selected="true"] {
-  --mt-bg: color-mix(in oklab, var(--brand) 14%, var(--background));
+  --mt-bg: color-mix(in oklab, var(--foreground) 7%, var(--background));
   color: var(--foreground);
 }
 .mt-track-header:focus-visible {
@@ -2779,6 +2855,191 @@ h3.ic-section-title {
 .mt-track-button[aria-pressed="true"] {
   opacity: 1;
   color: var(--foreground);
+}
+.mt .timeline-editor-action-left-stretch::before {
+  left: 2px;
+}
+.mt .timeline-editor-action-right-stretch::before {
+  right: 2px;
+}
+.mt-drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: color-mix(in oklab, var(--brand) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, transparent);
+}
+.mt-drop.is-new {
+  border-top: 1px dashed color-mix(in oklab, var(--brand) 70%, transparent);
+  box-shadow: none;
+}
+.mt-drop-clip, .mt-drop-fica {
+  position: absolute;
+  border-radius: 4px;
+}
+.mt-drop-clip {
+  background: color-mix(in oklab, var(--brand) 22%, transparent);
+  border: 1px solid var(--brand);
+}
+.mt-drop-clip[data-copia] {
+  border-style: dashed;
+}
+.mt-drop-fica {
+  border: 1px solid color-mix(in oklab, var(--foreground) 55%, transparent);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+.mt-drop-badge {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 15px;
+  font-weight: 600;
+  color: var(--background);
+  background: var(--brand);
+}
+.mt-drop-fica .mt-drop-badge {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 14%, var(--background));
+  font-weight: 500;
+}
+.mt-snap-line {
+  position: absolute;
+  top: 32px;
+  bottom: 0;
+  left: -0.5px;
+  width: 1px;
+  background: var(--brand);
+  box-shadow: 0 0 6px color-mix(in oklab, var(--brand) 60%, transparent);
+}
+.mt-hud-ima {
+  font-weight: 600;
+  color: var(--brand);
+}
+.mt-loop-lane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9px;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.mt-loop-lane:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 12%, transparent);
+}
+.mt-loop {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  height: 8px;
+  border-radius: 3px;
+  pointer-events: auto;
+  cursor: grab;
+  background: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  transition: background-color var(--dur-fast, 160ms) var(--ease-out, ease-out);
+}
+.mt-loop[data-ativo] {
+  background: var(--brand);
+}
+.mt-loop[data-arrastando] {
+  cursor: grabbing;
+}
+.mt-loop-borda {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 7px;
+  cursor: ew-resize;
+}
+.mt-loop-borda[data-lado="start"] {
+  left: -3px;
+}
+.mt-loop-borda[data-lado="end"] {
+  right: -3px;
+}
+.mt-loop-area {
+  position: absolute;
+  top: 32px;
+  bottom: 0;
+  left: 0;
+  background: color-mix(in oklab, var(--brand) 5%, transparent);
+  border-inline: 1px solid color-mix(in oklab, var(--brand) 35%, transparent);
+}
+.mt-clip[data-arrastando-fora] {
+  opacity: 0.35;
+}
+.mt-drop-label {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 11px;
+  color: var(--brand);
+}
+.mt-track-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mt-track-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.625rem;
+  line-height: 0.8rem;
+  color: var(--muted-foreground);
+}
+@keyframes mt-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.mt-headers [data-track][data-alvo-arraste] {
+  box-shadow: inset 3px 0 0 var(--brand);
+  background: color-mix(in oklab, var(--brand) 14%, transparent);
+}
+.mt .timeline-editor-action-left-stretch::after,
+.mt .timeline-editor-action-right-stretch::after {
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.mt .timeline-editor-action-left-stretch,
+.mt .timeline-editor-action-right-stretch {
+  width: 6px;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 2;
+  background: transparent !important;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.mt .timeline-editor-action:hover .timeline-editor-action-left-stretch,
+.mt .timeline-editor-action:hover .timeline-editor-action-right-stretch {
+  opacity: 1;
+}
+.mt-viewport.is-razor .timeline-editor-action,
+.mt-viewport.is-razor .timeline-editor-action:active {
+  cursor: crosshair;
+}
+.mt-viewport.is-razor .timeline-editor-action-left-stretch,
+.mt-viewport.is-razor .timeline-editor-action-right-stretch {
+  display: none;
+}
+.mt .timeline-editor-action-left-stretch::before,
+.mt .timeline-editor-action-right-stretch::before {
+  content: "";
+  position: absolute;
+  top: 30%;
+  bottom: 30%;
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--foreground) 55%, transparent);
 }
 @starting-style {
   .mist-dialog[open] {
