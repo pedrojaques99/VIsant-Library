@@ -26,10 +26,12 @@ export function rulerLabel(t: number, fps = 30) {
   return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`;
 }
 
-/** mm:ss:ff. */
+/** hh:mm:ss:ff, o timecode SMPTE do Premiere (sem drop frame). */
 export function timecode(t: number, fps = 30) {
-  const m = Math.floor(t / 60), s = Math.floor(t % 60), q = Math.floor((t % 1) * fps);
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}:${String(q).padStart(2, "0")}`;
+  const q = Math.max(0, Math.floor(t * fps + 1e-6));
+  const f = q % fps, total = Math.floor(q / fps);
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  return [h, m, s, f].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
 /** Segundos com vírgula e sinal: "+0,42s". */
