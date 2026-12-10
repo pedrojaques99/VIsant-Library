@@ -1,0 +1,17 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>visant-segmented: HTML puro</title>
+<script type="module" src="../registry/visant/vanilla/segmented.js"></script>
+<style>
+  :root { --background:#0f0f0f; --foreground:#f5f5f5; --muted:#262626; --muted-foreground:#9a9a9a; --border:#ffffff17;
+    --dur-base:200ms; --dur-fast:160ms; --ease-out:cubic-bezier(.23,1,.32,1); color-scheme: dark; }
+  body { margin:0; min-height:100vh; display:grid; place-content:center; gap:28px; background:#0a0a0a; color:var(--foreground); font:14px/1.4 Manrope, system-ui, sans-serif; }
+  p { margin:0 0 8px; color:var(--muted-foreground); font-size:12px; }
+</style></head><body>
+<div><p>slide</p><visant-segmented id="a" value="constelacao" aria-label="Visão">
+  <option value="constelacao">Constelação</option><option value="camadas">Camadas</option>
+  <option value="quadro">Quadro</option><button value="demandas">Demandas <b style="background:#ff5c5c;color:#fff;border-radius:6px;padding:0 5px;font-size:11px">11</b></button></visant-segmented></div>
+<div><p>spring, sm</p><visant-segmented animation="spring" size="sm" aria-label="Idioma"><option value="en">EN</option><option value="pt">PT</option></visant-segmented></div>
+<div><p>stretch</p><visant-segmented animation="stretch" aria-label="Período"><option value="d">Dia</option><option value="s">Semana</option><option value="m">Com os meses todos</option></visant-segmented></div>
+<div><p>fade</p><visant-segmented animation="fade" aria-label="Aba"><option value="marcas">Marcas</option><option value="legenda">Legenda</option></visant-segmented></div>
+<output id="saida">constelacao</output>
+<script type="module">document.getElementById("a").addEventListener("change", (e) => (document.getElementById("saida").textContent = e.detail.value));</script>
+</body></html>
