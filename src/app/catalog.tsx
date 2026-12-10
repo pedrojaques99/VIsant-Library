@@ -119,6 +119,8 @@ const InlineEditFileDemo = React.lazy(() => import("./demos/inline-edit-demo"));
 const SegmentedControlDemo = React.lazy(() => import("./demos/segmented-control-demo"));
 const ScrubInputDemo = React.lazy(() => import("./demos/scrub-input-demo"));
 const FaderDemo = React.lazy(() => import("./demos/fader-demo"));
+const VanillaSegmentedDemo = React.lazy(() => import("./demos/vanilla-segmented-demo"));
+const VanillaKanbanDemo = React.lazy(() => import("./demos/vanilla-kanban-demo"));
 const TempoBarDemo = React.lazy(() => import("./demos/tempo-bar-demo"));
 const TempoClockDemo = React.lazy(() => import("./demos/tempo-clock-demo"));
 const NavDrawerDemo = React.lazy(() => import("./demos/nav-drawer-demo"));
@@ -783,6 +785,28 @@ export const CATALOG: CatalogItem[] = [
     tags: ["slider", "vanilla", "web component", "gesto"],
     demo: () => <FaderDemo />,
     preview: { w: 380, h: 280 },
+  },
+  {
+    name: "vanilla-segmented",
+    title: "Segmented (vanilla)",
+    type: "lib",
+    family: "controles",
+    description:
+      "Segmented control em web component, sem framework: veste os botões que a página já desenhou (ícone, contador, i18n ficam), com polegar medido que anda por transform e setas no teclado.",
+    tags: ["abas", "vanilla", "web component"],
+    demo: () => <VanillaSegmentedDemo />,
+    preview: { w: 420, h: 220 },
+  },
+  {
+    name: "vanilla-kanban",
+    title: "Kanban (vanilla)",
+    type: "lib",
+    family: "conteudo",
+    description:
+      "Gesto de quadro em web component, sem framework: veste colunas que a página já desenhou. Arrastar com pouso animado, coluna que recusa avisa, Alt+setas no teclado e leitor de tela.",
+    tags: ["board", "dnd", "vanilla", "web component"],
+    demo: () => <VanillaKanbanDemo />,
+    preview: { w: 640, h: 400 },
   },
   {
     name: "tempo-bar",
