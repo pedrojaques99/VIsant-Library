@@ -16,12 +16,17 @@
  *   el.addEventListener("change", (e) => e.detail.value)   // ou el.value = "grade"
  *
  * Atalho: <option value="x">Rótulo</option> vira <button value="x">Rótulo</button>.
+ *
+ * App que redesenha os botões (innerHTML) e controla o estado sozinho: mande `aria-pressed="true"`
+ * no botão ativo e ele vale depois de cada redesenho; as setas disparam `click()` no botão, então o
+ * handler do próprio app roda igual ao clique do mouse.
  * React 19: <visant-segmented value={v} onchange={(e) => setV(e.detail.value)}>…</visant-segmented>
  *
  * Atributos: value, size="sm", animation="slide|spring|stretch|fade".
  * Estilo: tudo em :where(), especificidade zero; o app sobrescreve sem !important.
  * Tokens: --muted, --background, --foreground, --muted-foreground, --border, --ring,
- * --dur-base, --dur-fast, --ease-out; e --seg-track/--seg-thumb/--seg-radius por cima.
+ * --dur-base, --dur-fast, --ease-out; e por cima --seg-track, --seg-thumb, --seg-radius, --seg-line,
+ * --seg-inset (folga do polegar até a borda), --seg-thumb-radius, --seg-thumb-shadow.
  */
 const ATRASO_ESTICA = 70; // ms: no stretch, a borda de trás espera a da frente
 const CSS = `
@@ -39,9 +44,9 @@ const CSS = `
 :where(visant-segmented) > :where(button:active) { transform: scale(.97); }
 :where(visant-segmented) > :where(button:focus-visible) { outline: 2px solid var(--ring, color-mix(in srgb, var(--foreground, #fff) 45%, transparent)); outline-offset: 0; }
 :where(visant-segmented) > :where(button.vs-fio)::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 0; width: 1px; background: var(--_line); }
-:where(visant-segmented) > :where(.vs-polegar) { position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 0; pointer-events: none;
-  width: var(--vs-w, 0); transform: translateX(var(--vs-x, 0)); border-radius: calc(var(--_r) - 4px); background: var(--_thumb);
-  box-shadow: 0 1px 2px #0000001f, 0 0 0 1px var(--_line); }
+:where(visant-segmented) > :where(.vs-polegar) { position: absolute; z-index: -1; top: var(--seg-inset, 4px); bottom: var(--seg-inset, 4px); left: 0; pointer-events: none;
+  width: var(--vs-w, 0); transform: translateX(var(--vs-x, 0)); border-radius: var(--seg-thumb-radius, calc(var(--_r) - 4px)); background: var(--_thumb);
+  box-shadow: var(--seg-thumb-shadow, 0 1px 2px #0000001f, 0 0 0 1px var(--_line)); }
 :where(visant-segmented.vs-viva) > :where(.vs-polegar) { transition: transform var(--_dur) var(--_ease), width var(--_dur) var(--_ease); }
 :where(visant-segmented.vs-viva[animation="spring"]) > :where(.vs-polegar) { transition-duration: 280ms; transition-timing-function: cubic-bezier(.34,1.36,.64,1); } /* EXCEÇÃO a motion/hardcoded-curve: espelho do EASE_MOLA_CSS de lib/motion */
 :where(visant-segmented[animation="stretch"]) > :where(.vs-polegar) { width: auto; transform: none; left: var(--vs-l, 0); right: var(--vs-r, 0); }
@@ -88,8 +93,9 @@ export class VisantSegmented extends HTMLElement {
       if (b && b.parentElement === this && !b.disabled) this._escolher(b);
     });
     this.addEventListener("keydown", (e) => this._tecla(e));
-    // botão adicionado ou removido depois (lista dinâmica, i18n que troca o conteúdo)
-    new MutationObserver(() => this._pintar()).observe(this, { childList: true });
+    // botões redesenhados pelo app: o aria-pressed que veio no HTML diz quem é o ativo
+    // e o app que marca aria-pressed por conta própria (depois de iniciar, ou sem redesenhar) também vale
+    new MutationObserver(() => this._redesenhou()).observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
     this._ro = new ResizeObserver(() => this._medir());
     this._ro.observe(this);
     this._pintar();
@@ -98,6 +104,14 @@ export class VisantSegmented extends HTMLElement {
   }
 
   disconnectedCallback() { this._ro?.disconnect(); }
+
+  _redesenhou() {
+    if (!this._polegar.isConnected) this.prepend(this._polegar); // innerHTML do app levou o polegar junto
+    for (const b of this._botoes()) b.type = "button";
+    const marcado = this._botoes().find((b) => b.getAttribute("aria-pressed") === "true");
+    if (marcado && this._val(marcado) !== this.value) this.setAttribute("value", this._val(marcado)); // attributeChanged repinta
+    else this._pintar();
+  }
 
   attributeChangedCallback(_n, antes, agora) { if (this._pronto && antes !== agora) this._pintar(); }
 
@@ -111,7 +125,8 @@ export class VisantSegmented extends HTMLElement {
   _pintar() {
     const bs = this._botoes(), i = this._ativo();
     bs.forEach((b, k) => {
-      b.setAttribute("aria-pressed", String(k === i));
+      // só escreve se mudou: o observador de aria-pressed ouviria a própria escrita e entraria em laço
+      if (b.getAttribute("aria-pressed") !== String(k === i)) b.setAttribute("aria-pressed", String(k === i));
       b.tabIndex = k === i ? 0 : -1; // compara índice: valor que não bate cai no 0 e o grupo segue tabulável
       b.classList.toggle("vs-fio", k > 0 && k !== i && k - 1 !== i);
       this._ro?.observe(b);
@@ -148,7 +163,9 @@ export class VisantSegmented extends HTMLElement {
     const alvo = { ArrowLeft: i - 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowDown: i + 1, Home: 0, End: n - 1 }[e.key];
     if (alvo === undefined || !n) return;
     e.preventDefault();
-    this._escolher(bs[(alvo + n) % n], true);
+    const b = bs[(alvo + n) % n];
+    b.click(); // o mesmo caminho do mouse: o handler do app roda e o nosso também
+    (this._botoes().find((x) => this._val(x) === this._val(b)) || b).focus(); // o app pode ter redesenhado
   }
 }
 
