@@ -3027,6 +3027,101 @@
       ]
     }
   ],
+  "id-card": [
+    {
+      "nome": "IdCard",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "title",
+          "tipo": "any",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "O nome, em destaque. Texto/nó (só leitura) ou campo editável."
+        },
+        {
+          "nome": "action",
+          "tipo": "any",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Ação no canto (link, botão, menu) — vem do app."
+        },
+        {
+          "nome": "as",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": "article",
+          "descricao": "Elemento raiz. `article` por padrão.",
+          "valores": [
+            "article",
+            "section",
+            "div",
+            "li"
+          ]
+        },
+        {
+          "nome": "density",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": "default",
+          "descricao": null,
+          "valores": [
+            "default",
+            "compact"
+          ]
+        },
+        {
+          "nome": "description",
+          "tipo": "any",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Uma linha abaixo do nome: tagline, papel, frase do dia."
+        },
+        {
+          "nome": "fields",
+          "tipo": "IdCardField[]",
+          "obrigatoria": false,
+          "padrao": "[]",
+          "descricao": "Campos de texto livres abaixo do cabeçalho."
+        },
+        {
+          "nome": "kicker",
+          "tipo": "any",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Linha pequena acima do nome (o tipo, o nível, o status)."
+        },
+        {
+          "nome": "labels",
+          "tipo": "{ edit?: (label: string) => string; empty?: string; }",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "media",
+          "tipo": "any",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Rosto, logo ou avatar."
+        },
+        {
+          "nome": "meta",
+          "tipo": "IdCardMeta[]",
+          "obrigatoria": false,
+          "padrao": "[]",
+          "descricao": "Fatos só de leitura no rodapé, separados por uma linha fina."
+        },
+        {
+          "nome": "onSave",
+          "tipo": "(name: string, value: string) => Promise<void>",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Grava UM campo. Sem ela, o crachá é só leitura."
+        }
+      ]
+    }
+  ],
   "auth-button": [
     {
       "nome": "AuthButton",

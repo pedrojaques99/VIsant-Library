@@ -2004,6 +2004,34 @@
       ]
     }
   },
+  "id-card": {
+    "componentes": {
+      "IdCard": [
+        {
+          "prop": "as",
+          "tipo": "escolha",
+          "valores": [
+            "article",
+            "section",
+            "div",
+            "li"
+          ],
+          "padrao": "article",
+          "resumo": "Elemento raiz. `article` por padrão."
+        },
+        {
+          "prop": "density",
+          "tipo": "escolha",
+          "valores": [
+            "default",
+            "compact"
+          ],
+          "padrao": "default",
+          "resumo": null
+        }
+      ]
+    }
+  },
   "auth-button": {
     "componentes": {
       "AuthButton": [
