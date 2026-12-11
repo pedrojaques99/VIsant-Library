@@ -86,6 +86,9 @@
   "paper-shuttle": [
     "framer-motion"
   ],
+  "vanilla-kanban": [
+    "sortablejs"
+  ],
   "drop-overlay": [
     "lucide-react"
   ],

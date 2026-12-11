@@ -1674,6 +1674,60 @@
       }
     },
     {
+      "name": "vanilla-segmented",
+      "type": "registry:lib",
+      "title": "Segmented (vanilla)",
+      "description": "Segmented control em web component, sem framework: veste os botões que a página já desenhou (ícone, contador, i18n ficam), com polegar medido que anda por transform e setas no teclado.",
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "files": [
+        {
+          "path": "registry/visant/vanilla/segmented.js",
+          "type": "registry:lib"
+        }
+      ],
+      "categories": [
+        "controles",
+        "vanilla",
+        "web-component",
+        "abas"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Abas e troca de visão em página sem React, ou em React quando os botões já vêm prontos do app",
+          "evite": "Componente React novo do zero: segmented-control"
+        }
+      }
+    },
+    {
+      "name": "vanilla-kanban",
+      "type": "registry:lib",
+      "title": "Kanban (vanilla)",
+      "description": "Gesto de quadro em web component, sem framework: veste colunas que a página já desenhou. Arrastar com pouso animado, coluna que recusa avisa, Alt+setas no teclado e leitor de tela.",
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "files": [
+        {
+          "path": "registry/visant/vanilla/kanban.js",
+          "type": "registry:lib"
+        }
+      ],
+      "dependencies": [
+        "sortablejs"
+      ],
+      "categories": [
+        "conteudo",
+        "vanilla",
+        "web-component",
+        "board",
+        "dnd"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Quadro em app sem React (HTML do servidor, vanilla, Atlas), quando o app já desenha os cards e só falta o gesto",
+          "evite": "Quadro React com dados: kanban"
+        }
+      }
+    },
+    {
       "name": "tempo-bar",
       "type": "registry:lib",
       "title": "Tempo Bar",
