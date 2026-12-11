@@ -1238,6 +1238,36 @@
       }
     },
     {
+      "name": "id-card",
+      "type": "registry:ui",
+      "title": "ID Card",
+      "description": "O crachá de uma marca, cliente ou perfil: rosto, nome, uma linha e os fatos no rodapé, numa caixa só, editável no lugar se quiser.",
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/visant/ui/id-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "conteudo",
+        "card",
+        "perfil",
+        "identidade",
+        "cracha",
+        "marca"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Cabeçalho de uma entidade (marca, cliente, agente) com nome, uma linha e poucos fatos; lista de clientes na versão compact",
+          "evite": "Card de produto com foto grande: plate ou tilt-card; formulário de cadastro inteiro: use os campos do app"
+        }
+      }
+    },
+    {
       "name": "auth-button",
       "type": "registry:ui",
       "title": "Auth Button",
