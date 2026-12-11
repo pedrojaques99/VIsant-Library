@@ -43,7 +43,7 @@
   },
   "meta": {
     "uso": {
-      "quando": "Campo de chat ou agente de IA, com anexos, ferramentas e parar",
+      "quando": "Campo de chat ou agente de IA, com anexos, menções, fila e parar",
       "evite": "Texto comum de formulário: textarea; comando curto: command-search"
     }
   },

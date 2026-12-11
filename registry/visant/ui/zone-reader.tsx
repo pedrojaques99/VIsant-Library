@@ -68,7 +68,12 @@ function Rows({ now, R, on, selected, onPick }: { now: Date; R: number; on?: boo
   );
 }
 
-export function ZoneReader() {
+export interface ZoneReaderProps {
+  /** Só o núcleo: o filme de cidades com a janela em negativo, sem o relógio grande em cima. */
+  core?: boolean;
+}
+
+export function ZoneReader({ core = false }: ZoneReaderProps = {}) {
   const reduce = useReducedMotion();
   const coarse = useMediaQuery("(pointer: coarse)");
   const R = coarse ? 44 : 32; // a finger needs the taller row; same window height either way
@@ -121,8 +126,8 @@ export function ZoneReader() {
   const [hm, sec] = [zone.clock.format(now).slice(0, 5), zone.clock.format(now).slice(5)];
 
   return (
-    <div ref={tile} className="flex h-full flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-3 px-1">
+    <div ref={tile} className={`${core ? "flex h-full flex-col justify-center gap-4" : "flex h-full flex-col gap-4"}`}>
+      {!core && (<div className="flex items-baseline justify-between gap-3 px-1">
         <motion.span
           key={zone.city}
           initial={reduce ? false : { y: 6, opacity: 0.4 }}
@@ -134,7 +139,7 @@ export function ZoneReader() {
           <span className="text-muted-foreground">{sec}</span>
         </motion.span>
         <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{diffLabel(zone, now)}</span>
-      </div>
+      </div>)}
       <span className="sr-only" aria-live="polite">{`${zone.city}, ${hm}`}</span>
 
       <div className="relative overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]" style={{ height: H }}>

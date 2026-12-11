@@ -3273,7 +3273,7 @@
       "name": "photo-flip",
       "type": "registry:ui",
       "title": "Photo Flip",
-      "description": "A foto atravessa da grade para a tela cheia — mesmo nó do DOM, reparentado e animado por GSAP Flip com ease-in-out. A vaga segura a proporção pra grade não desabar, e o foco volta pra foto que abriu.",
+      "description": "A foto atravessa da grade para a tela cheia — mesmo nó do DOM, reparentado e animado por GSAP Flip com ease-in-out. A vaga segura a proporção pra grade não desabar, e o foco volta pra foto que abriu. Cada item pode ter proporção e classe próprias (mosaico), e a legenda do item aberto aparece sob a foto.",
       "author": "Visant Labs <visantsupply@gmail.com>",
       "dependencies": [
         "gsap"
@@ -3368,6 +3368,13 @@
             "height": "100%",
             "object-fit": "cover",
             "display": "block"
+          },
+          ".photo-flip-caption": {
+            "position": "absolute",
+            "left": "clamp(1rem, 3vw, 2rem)",
+            "bottom": "clamp(1rem, 3vw, 2rem)",
+            "max-width": "min(60ch, calc(100vw - 2rem))",
+            "cursor": "auto"
           }
         },
         "@keyframes photo-flip-veu": {
@@ -4441,6 +4448,42 @@
         "uso": {
           "quando": "Medidor de cota ou uso em dashboard, com o nome da faixa trocando ao cruzar o limite",
           "evite": "Métrica com régua e evidência: measure-bar; nível de áudio ao vivo, vintage-meter"
+        }
+      }
+    },
+    {
+      "name": "trend-chart",
+      "type": "registry:ui",
+      "title": "Trend Chart",
+      "description": "Uma série no tempo, mês a mês ou dia a dia, com o período anterior em cinza por trás e tooltip com o valor exato.",
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "dependencies": [
+        "recharts@^2.15.2",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/visant/ui/trend-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "conteudo",
+        "grafico",
+        "dados",
+        "serie-temporal",
+        "financeiro",
+        "receita",
+        "comparar",
+        "dashboard"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Receita, despesa ou qualquer total por mês/dia, comparando com o ano anterior",
+          "evite": "Várias partes de um todo no tempo: use streamgraph; um número contra um teto: gauge"
         }
       }
     },
@@ -8364,12 +8407,13 @@
         "edicao",
         "video",
         "audio",
-        "timeline"
+        "timeline",
+        "navalha"
       ],
       "meta": {
         "uso": {
-          "quando": "Editor de vídeo, som ou legenda no navegador: arrastar, aparar, cortar e selecionar clipes em faixas",
-          "evite": "Linha do tempo de conteúdo amarrada ao scroll (história, changelog): timeline"
+          "quando": "Editor de vídeo ou som no navegador: arrastar, aparar, cortar e selecionar clipes em faixas",
+          "evite": "Linha do tempo de conteúdo no scroll: timeline"
         }
       },
       "css": {
@@ -8876,9 +8920,11 @@
       ],
       "categories": [
         "controles",
-        "formulario",
-        "edicao",
-        "painel"
+        "inspetor",
+        "painel",
+        "slider",
+        "cor",
+        "edicao"
       ],
       "meta": {
         "uso": {
@@ -9977,6 +10023,7 @@
         }
       ],
       "categories": [
+        "controles",
         "agente",
         "ia",
         "logo",
@@ -10031,6 +10078,7 @@
         }
       },
       "categories": [
+        "controles",
         "chat",
         "agente",
         "anexo",
@@ -10098,7 +10146,7 @@
       ],
       "meta": {
         "uso": {
-          "quando": "Campo de chat ou agente de IA, com anexos, ferramentas e parar",
+          "quando": "Campo de chat ou agente de IA, com anexos, menções, fila e parar",
           "evite": "Texto comum de formulário: textarea; comando curto: command-search"
         }
       }
@@ -10827,6 +10875,216 @@
         "uso": {
           "quando": "Gravar, pausar e ouvir notas de voz curtas, com a transcrição ao lado",
           "evite": "Nota de voz em chat: voice-note; editor de áudio com corte"
+        }
+      }
+    },
+    {
+      "name": "point",
+      "type": "registry:ui",
+      "title": "Point",
+      "description": "A metal type sort riding in a recessed brass channel.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/visant/ui/point.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "categories": [
+        "texto",
+        "point",
+        "drag"
+      ]
+    },
+    {
+      "name": "priority-vial",
+      "type": "registry:ui",
+      "title": "Frasco de prioridade",
+      "description": "Prioridade de tarefa como a dose de um frasco de vidro: o líquido sobe até a marca e fica mais vermelho quanto mais urgente.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "@visant/use-idle"
+      ],
+      "files": [
+        {
+          "path": "registry/visant/ui/priority-vial.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "categories": [
+        "controles",
+        "prioridade",
+        "urgencia",
+        "tarefa",
+        "nivel",
+        "liquido",
+        "seletor"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Definir a prioridade de uma tarefa ou chamado com quatro níveis, num detalhe ou num painel lateral.",
+          "evite": "Listas densas, onde a prioridade precisa caber numa linha."
+        }
+      }
+    },
+    {
+      "name": "recibo",
+      "type": "registry:ui",
+      "title": "Recibo",
+      "description": "Hold-to-pay as a hardware key over a receipt printer.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/visant/ui/recibo.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "categories": [
+        "controles",
+        "recibo",
+        "press"
+      ]
+    },
+    {
+      "name": "hang-tags",
+      "type": "registry:ui",
+      "title": "Etiquetas de categoria",
+      "description": "Filtro de categorias como etiquetas de papel num barbante: elas balançam com o gesto e a escolhida desce, inclina e ganha a cor de destaque.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "@visant/use-idle"
+      ],
+      "files": [
+        {
+          "path": "registry/visant/ui/hang-tags.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "categories": [
+        "controles",
+        "categoria",
+        "filtro",
+        "etiqueta",
+        "loja",
+        "e-commerce",
+        "seletor"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Escolher uma entre até cinco categorias no topo de uma loja ou vitrine.",
+          "evite": "Mais de cinco opções ou nomes longos, que não cabem na etiqueta."
+        }
+      }
+    },
+    {
+      "name": "flap-sentence",
+      "type": "registry:ui",
+      "title": "Frase de agendamento",
+      "description": "Regra escrita como frase, com plaquetas split-flap no lugar das escolhas: deslize uma plaqueta e a frase se reescreve.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/visant/ui/flap-sentence.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "categories": [
+        "controles",
+        "frase",
+        "agendamento",
+        "split-flap",
+        "seletor",
+        "automacao",
+        "relatorio"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Configurar uma regra curta com poucas escolhas, como envio de relatório ou lembrete.",
+          "evite": "Regras com muitas condições ou listas de opções longas."
+        }
+      }
+    },
+    {
+      "name": "swatch-fan",
+      "type": "registry:ui",
+      "title": "Leque de cores",
+      "description": "Seletor de cor como um leque de amostras de gráfica: as tiras se abrem em volta da que está sob o dedo, e o evento ao lado já aparece na cor escolhida.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "@visant/use-idle"
+      ],
+      "files": [
+        {
+          "path": "registry/visant/ui/swatch-fan.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "categories": [
+        "controles",
+        "cor",
+        "seletor",
+        "agenda",
+        "etiqueta",
+        "amostra",
+        "leque"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Escolher a cor de uma agenda, projeto ou etiqueta entre até seis opções, vendo o resultado ao lado.",
+          "evite": "Escolha livre de cor (use um color picker) ou listas com mais de seis cores."
+        }
+      }
+    },
+    {
+      "name": "folder-stack",
+      "type": "registry:ui",
+      "title": "Pastas suspensas",
+      "description": "Abas de seção como pastas suspensas num arquivo, cada uma num contorno só, com a aba saindo do corpo por uma curva suave; arrastar folheia a pilha.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/visant/ui/folder-stack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "author": "Visant Labs <visantsupply@gmail.com>",
+      "categories": [
+        "controles",
+        "abas",
+        "tabs",
+        "secoes",
+        "pasta",
+        "arquivo",
+        "navegacao"
+      ],
+      "meta": {
+        "uso": {
+          "quando": "Trocar entre três a cinco seções de um projeto ou cliente, mostrando um número-chave de cada uma.",
+          "evite": "Mais de cinco seções ou nomes longos, que não cabem na aba."
         }
       }
     }

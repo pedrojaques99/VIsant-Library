@@ -1,0 +1,100 @@
+[
+  {
+    "id": "2026-11-01-fechar-posicao",
+    "pedido": "bom mas o fundo ficou ruim, e ta um colorido feio, conseguimos melhorar e limpar?",
+    "leitura": "já atendido na promoção ao registry (detent-slider, af2a1ae/3b3e26a): saíram o brilho iridescente e o verde/vermelho, sem cor própria",
+    "novoId": "registry:detent-slider",
+    "data": "2026-11-30"
+  },
+  {
+    "id": "2026-11-01-arranjo",
+    "pedido": "a ideia é legla, mas as cores são slop, e poderia ter uma forma menos blocada pra apenas 4 caracters? tenta escrever visant e faça ser nível visant",
+    "leitura": "já atendido na promoção (word-dial): serve pra qualquer palavra e usa só a tinta do tema, sem foil",
+    "novoId": "registry:word-dial",
+    "data": "2026-11-30"
+  },
+  {
+    "id": "2026-11-04-perfil-rota",
+    "pedido": "tem mt label aparecendo , limpar",
+    "leitura": "já atendido na promoção (route-profile): saíram as paradas nomeadas, o relevo é a interface",
+    "novoId": "registry:route-profile",
+    "data": "2026-11-30"
+  },
+  {
+    "id": "2026-10-29-compass",
+    "pedido": "poderia ser com efeitos de profundidado ou perspectiva interativar com hover, pra dar um movimento e profundidade pro componente",
+    "leitura": "já atendido na promoção (compass): camadas em preserve-3d que inclinam com o gesto",
+    "novoId": "registry:compass",
+    "data": "2026-11-30"
+  },
+  {
+    "id": "2026-10-29-level",
+    "pedido": "cópia descancarada, pense numa forma mais shader fluida drip de fazer isso, minimal e elegante",
+    "leitura": "já atendido na promoção: virou drip-word, letra que escorre",
+    "novoId": "registry:drip-word",
+    "data": "2026-11-30"
+  },
+  {
+    "id": "2026-10-30-ratchet",
+    "pedido": "dahora, mas faltou ivda, tem como ser mais metálico a saw? ou dar mais vida ao vetor",
+    "leitura": "já atendido na promoção (ratchet): aço torneado com reflexo parado e clique em três partes",
+    "novoId": "registry:ratchet",
+    "data": "2026-11-30"
+  },
+  {
+    "id": "2026-11-04-raking",
+    "pedido": "esse ficou foda, add mais textura, grain etc, pra dar mais vida e organicidade",
+    "leitura": "já atendido na promoção (raking-light): fibra de papel em quatro camadas de ruído e borda roída",
+    "novoId": "registry:raking-light",
+    "data": "2026-11-30"
+  },
+  {
+    "id": "2026-11-07-pastas",
+    "pedido": "dahora, poderia ter mais respiro visual e melhorar a emenda dos shapes pra ficar mais arredondado e suave",
+    "leitura": "mais respiro = abas maiores com texto de 13px, mais espaço entre as pastas e só um número e uma linha na aberta; emenda suave = cada pasta num contorno só, com a aba saindo do corpo por curva côncava em vez do canto reto de duas caixas",
+    "novoId": "2026-11-30-pastas-v2",
+    "data": "2026-11-30"
+  },
+  {
+    "id": "2026-11-05-fuso",
+    "pedido": "tá massa, poderia ter mais umas opcoes de layout tipo numero / list - e ux de dragg vertical scroll",
+    "leitura": "mais opções de layout = um seletor Lista / Número que troca o corte do filme (Lista é a original, Número dá a cada linha o próprio relógio em numeral grande); drag vertical = o mouse agarra o filme e arrasta, encaixando na cidade ao soltar, como o dedo já fazia",
+    "novoId": "2026-12-01-fuso-v2",
+    "data": "2026-12-01"
+  },
+  {
+    "id": "2026-11-06-teclas-modo",
+    "pedido": "seria massa se mudasse o tema levemente conforme a opcao",
+    "leitura": "Mudar o tema levemente conforme a opção = cada modo tem a própria cor e, ao travar a tecla, essa cor se espalha a partir dela e tinge de leve o painel, o traço e as outras teclas.",
+    "novoId": "2026-12-02-teclas-modo-v2",
+    "data": "2026-12-02"
+  },
+  {
+    "id": "2026-11-07-louver",
+    "pedido": "meio inutil, mas ta dahora o conceito, poderia ter mais profundidade",
+    "leitura": "\"Meio inútil\" + \"mais profundidade\" = a persiana ganha um trabalho real (quem pode ver o documento: fechada é só você, aberta é público) e as lâminas viram peças de verdade que giram em perspectiva, com face clara e sombra, e a luz que passa cai no peitoril.",
+    "novoId": "2026-12-03-louver-v2",
+    "data": "2026-12-03"
+  },
+  {
+    "id": "2026-11-08-canhoto",
+    "pedido": "precisa melhorar a animacao de rasgando, e ter feedback visual depois de rasgar - deixe mais burilado e refinado no design end to end",
+    "leitura": "\"Melhorar a animação de rasgando\" = o canhoto descola de cima pra baixo em volta do último ponto preso, sobe do papel com sombra e a fibra rasgada corre pelo picote até onde o rasgo chegou; \"feedback depois de rasgar\" = o canhoto cai, o ingresso fica com a borda rasgada e leva um carimbo de tinta; \"burilado\" = papel creme com fibra, faixa de cor e numeração, em vez da caixa cinza.",
+    "novoId": "2026-12-04-canhoto-v2",
+    "data": "2026-12-04"
+  },
+  {
+    "id": "2026-11-08-detent",
+    "pedido": "dahora a ideia, mas precisa melhorar a animacao e birular o design end to end, principalemnte da bolinha de metal q ta mt cru e nao ˜gira~ ainda, mt fake e nao fliuido",
+    "leitura": "\"Melhorar a animação\" e \"não gira, fake, não fluido\" = a esfera deixa de ser uma mola até um alvo e passa a ser simulada (gravidade, poço em cada cavidade, atrito), então hesita na borda, cai, balança e assenta, e gira de verdade enquanto rola; \"burilar end to end, bolinha crua\" = esfera de aço cromado em camadas numa bandeja de alumínio usinado, e a bandeja ganha uma função real: a velocidade de reprodução.",
+    "novoId": "2026-12-09-detent-v2",
+    "data": "2026-12-09"
+  },
+  {
+    "id": "2026-11-09-toggle",
+    "pedido": "precisa ser mais minimal, suave, tem mt linha e ta meio tosco",
+    "leitura": "\"Mais minimal, suave, tem muita linha, meio tosco\" = sai todo contorno (parafusos, porca sextavada, trilho, anéis serrilhados, traço em volta de tudo) e a chave vira três volumes só de luz e sombra (placa, poço oval, alavanca com ponta redonda) feitos em camadas e não em SVG riscado, com uma mola mais macia e uma luz que acende devagar no lugar do brilho seco.",
+    "novoId": "2026-12-10-toggle-v2",
+    "data": "2026-12-10"
+  }
+]

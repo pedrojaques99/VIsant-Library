@@ -187,13 +187,13 @@ function promoteOne(id, { name: forced } = {}) {
   });
   writeJson(p("registry.json"), registry);
 
-  // 3. Demo: a peça sozinha. Experimento enche o palco (nasceu num card quadrado);
+  // 3. Demo: a peça sozinha; com `core` (grade do catálogo e /lab) só o núcleo, ver RULES.md core-in-grid. Experimento enche o palco (nasceu num card quadrado);
   //    componente tem altura própria e fica centrado.
   const [outer, inner] =
     kind === "component" ? ["flex h-full w-full flex-col justify-center", "w-full"] : ["grid h-full w-full place-items-center", "h-full w-full"];
   fs.writeFileSync(
     p("src", "app", "demos", `${name}-demo.tsx`),
-    `"use client";\n\n/** ${meta.label}, aprovada no lab (${id}): a peça sozinha, como nasceu lá. */\n\nimport { ${Name} } from "../../../registry/visant/ui/${name}";\n\nexport default function ${Name}Demo() {\n  return (\n    <div className="${outer}">\n      <div className="${inner}">\n        <${Name} />\n      </div>\n    </div>\n  );\n}\n`,
+    `"use client";\n\n/** ${meta.label}, aprovada no lab (${id}): a peça sozinha, como nasceu lá. */\n\nimport { ${Name} } from "../../../registry/visant/ui/${name}";\nimport type { DemoProps } from "../catalog";\n\nexport default function ${Name}Demo({ core }: DemoProps) {\n  return (\n    <div className="${outer}">\n      <div className="${inner}">\n        <${Name} core={core} />\n      </div>\n    </div>\n  );\n}\n`,
   );
 
   // 4. Catálogo: demo preguiçosa + item com estilo lab e o carimbo.

@@ -8,6 +8,8 @@ import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert, X } from "luci
 
 import { DUR, EASE_OUT, INSTANT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+/** `inert` presente nas duas versões: o React 19 quer boolean (e trata "" como false, avisando no console); o 18 não conhece a prop e só repassa string, onde "" é presente. */
+const INERTE = (Number(React.version.split(".")[0]) >= 19 ? true : "") as unknown as boolean;
 
 /**
  * Toast Stack: os avisos se empilham no canto e abrem em leque quando alguém
@@ -241,8 +243,8 @@ function ToastItem({ t, index, y, altura, aberto, visivel, pausado, reduce, stor
       }}
       exit={reduce ? { opacity: 0, transition: curto } : { opacity: 0, scale: 0.96, transition: { duration: DUR.fast } }}
       transition={reduce ? parado : mola}
-      // `inert` como atributo cru: o React 18 não conhece a prop e só repassa string.
-      {...({ inert: !visivel || (!aberto && !frente) ? "" : undefined } as object)}
+      // `inert` via INERTE: certo no React 18 e no 19 (ver a constante no topo).
+      {...({ inert: !visivel || (!aberto && !frente) ? INERTE : undefined } as object)}
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
         e.stopPropagation();

@@ -154,5 +154,11 @@
     "comentario": "precisa refinar o design pra manter os controles mas ficar mais util pra webapps no geral, hoje ficou igual a ref q mandei, precisa ter uma finalidade mais pro dia a dia de webapps",
     "excluir": false,
     "data": "2026-11-08T14:55:50.93466+00:00"
+  },
+  "toggle-lever": {
+    "nota": 3,
+    "comentario": "tenta dar uma limpada na ilustração, deixa mais elegante e menos infantil",
+    "excluir": false,
+    "data": "2026-11-30T14:52:57.079076+00:00"
   }
 }

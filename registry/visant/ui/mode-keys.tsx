@@ -58,7 +58,12 @@ function Key({ i, on, focus, onPick }: { i: number; on: boolean; focus: boolean;
   );
 }
 
-export function ModeKeys() {
+export interface ModeKeysProps {
+  /** Só o núcleo: as teclas de modo, sem o percentual e a barra de reserva. */
+  core?: boolean;
+}
+
+export function ModeKeys({ core = false }: ModeKeysProps = {}) {
   const reduce = useReducedMotion();
   const [i, setI] = React.useState(START);
   const group = React.useRef<HTMLDivElement>(null);
@@ -85,8 +90,8 @@ export function ModeKeys() {
   };
 
   return (
-    <div className="flex h-full flex-col justify-between gap-6">
-      <div className="flex flex-col gap-3 px-1">
+    <div className={`${core ? "flex h-full flex-col justify-center gap-6 px-5" : "flex h-full flex-col justify-between gap-6"}`}>
+      {!core && (<div className="flex flex-col gap-3 px-1">
         <div className="flex items-baseline gap-1.5">
           <motion.span className="[font-family:var(--font-display,inherit)] text-[clamp(2.75rem,13vw,3.75rem)] font-medium leading-none tracking-[-0.03em] tabular-nums text-foreground">
             {shown}
@@ -100,7 +105,7 @@ export function ModeKeys() {
           <span aria-hidden className="absolute -top-1 h-3 w-px bg-muted-foreground" style={{ left: `${NORMAL}%` }} />
         </div>
         <span className="sr-only" aria-live="polite">{`${m.name}: reserva de ${m.reserve}%, cerca de ${m.hours} horas`}</span>
-      </div>
+      </div>)}
 
       <div ref={group} role="radiogroup" aria-label="Modo da bateria" onKeyDown={onKey} className="flex gap-1.5">
         {MODES.map((_, n) => (

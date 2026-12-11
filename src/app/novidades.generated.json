@@ -103,6 +103,7 @@
   "expandable-card": "2026-10-19",
   "expanding-search": "2026-10-19",
   "gauge": "2026-10-19",
+  "trend-chart": "2026-11-30",
   "hold-to-confirm": "2026-10-19",
   "icon-morph": "2026-10-19",
   "morph-select": "2026-10-19",
@@ -193,6 +194,7 @@
   "sensor-dial": "2026-11-04",
   "device-frame": "2026-11-04",
   "media-timeline": "2026-11-11",
+  "inspector-controls": "2026-11-12",
   "use-idle": "2026-11-04",
   "use-tilt": "2026-11-04",
   "compass": "2026-11-04",
@@ -215,5 +217,12 @@
   "prompt-composer": "2026-11-11",
   "frame-markup": "2026-11-11",
   "device-kit": "2026-11-11",
-  "voice-recorder": "2026-11-11"
+  "voice-recorder": "2026-11-11",
+  "point": "2026-11-11",
+  "priority-vial": "2026-11-30",
+  "recibo": "2026-11-11",
+  "hang-tags": "2026-11-30",
+  "flap-sentence": "2026-11-30",
+  "swatch-fan": "2026-11-30",
+  "folder-stack": "2026-11-30"
 }

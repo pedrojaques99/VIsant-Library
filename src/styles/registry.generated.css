@@ -6,13 +6,16 @@
  * delas — e foi assim que o fold-motion virou bug reportado como "muito
  * simples" quando na verdade não animava nada.
  *
- * 36 itens: book-shelf, device-frame, device-kit, fold-motion, glass-board, glass-button, glass-panel, glass-slider, glass-switch, glass-tabs, gleam, inspector-controls, line-reveal, magnetic-cta, marquee, measure-bar, measure-picker, media-timeline, mist-dialog, nav-drawer, photo-compare, photo-flip, photo-frame, prompt-composer, sensor-dial, sfx-toggle, sim-slider, spine-card, testimonial-wall, theme-grao-editora, theme-norte-verde, theme-vega-noturno, theme-visant, vintage-base, vintage-theme, voice-recorder
+ * 37 itens: book-shelf, context-chip, device-frame, device-kit, fold-motion, glass-board, glass-button, glass-panel, glass-slider, glass-switch, glass-tabs, gleam, inspector-controls, line-reveal, magnetic-cta, marquee, measure-bar, measure-picker, media-timeline, mist-dialog, nav-drawer, photo-compare, photo-flip, photo-frame, prompt-composer, sensor-dial, sfx-toggle, sim-slider, spine-card, testimonial-wall, theme-grao-editora, theme-norte-verde, theme-vega-noturno, theme-visant, vintage-base, vintage-theme, voice-recorder
  */
 
 @layer components {
   .book-shelf-label {
     background: linear-gradient(to top, color-mix(in oklch, var(--background) 94%, transparent) 38%, transparent);
     transition: opacity var(--dur-fast, 160ms) var(--ease-out);
+  }
+  .visant-context-chip {
+    animation: visant-context-chip var(--dur-fast, 160ms) var(--ease-out, ease-out) both;
   }
   .dk-lcd, .dk-key, .dk-switch {
     --dk-ink: color-mix(in oklch, var(--brand) 88%, white);
@@ -805,6 +808,13 @@
     object-fit: cover;
     display: block;
   }
+  .photo-flip-caption {
+    position: absolute;
+    left: clamp(1rem, 3vw, 2rem);
+    bottom: clamp(1rem, 3vw, 2rem);
+    max-width: min(60ch, calc(100vw - 2rem));
+    cursor: auto;
+  }
   .photo-frame {
     display: block;
     margin: 0;
@@ -912,6 +922,9 @@
   .book-shelf-label {
     transition: none;
   }
+  .visant-context-chip {
+    animation: none;
+  }
   .dk-key, .dk-knurl, .dk-knob-cap, .dk-led, .dk-lcd-in, .dk-lcd-screen, .dk-switch-thumb, .dk-switch-lit {
     transition: none;
   }
@@ -1012,6 +1025,16 @@
   }
   .vr-body[data-state="recording"] .vr-status-dot {
     animation: none;
+  }
+}
+@keyframes visant-context-chip {
+  from {
+    opacity: 0;
+    transform: translateY(2px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 .device-frame {
