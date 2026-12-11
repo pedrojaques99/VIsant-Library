@@ -116,6 +116,7 @@ const TimelineDemo = React.lazy(() => import("./demos/timeline-demo"));
 const TurbulenceFieldDemo = React.lazy(() => import("./demos/turbulence-field-demo"));
 const VintageTvFrameDemo = React.lazy(() => import("./demos/vintage-tv-frame-demo"));
 const InlineEditFileDemo = React.lazy(() => import("./demos/inline-edit-demo"));
+const IdCardDemo = React.lazy(() => import("./demos/id-card-demo"));
 const SegmentedControlDemo = React.lazy(() => import("./demos/segmented-control-demo"));
 const ScrubInputDemo = React.lazy(() => import("./demos/scrub-input-demo"));
 const FaderDemo = React.lazy(() => import("./demos/fader-demo"));
@@ -740,6 +741,17 @@ export const CATALOG: CatalogItem[] = [
     tags: ["edição", "formulário"],
     demo: InlineEditFileDemo,
     preview: { w: 420, h: 280 },
+  },
+  {
+    name: "id-card",
+    title: "ID Card",
+    type: "ui",
+    family: "conteudo",
+    description:
+      "O crachá de uma marca, cliente ou perfil: rosto, nome, uma linha e os fatos no rodapé, numa caixa só, editável no lugar se quiser.",
+    tags: ["crachá", "perfil", "marca", "cliente", "card", "identidade"],
+    demo: IdCardDemo,
+    preview: { w: 560, h: 260 },
   },
   {
     name: "auth-button",
