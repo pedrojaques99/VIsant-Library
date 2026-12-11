@@ -142,6 +142,7 @@ const SimSliderFileDemo = React.lazy(() => import("./demos/sim-slider-demo"));
 const SfxBusDemo = React.lazy(() => import("./demos/sfx-bus-demo"));
 const VintageKnobDemo = React.lazy(() => import("./demos/vintage-knob-demo"));
 const VintageLedDemo = React.lazy(() => import("./demos/vintage-led-demo"));
+const FocusClockDemo = React.lazy(() => import("./demos/focus-clock-demo"));
 const VintageMeterDemo = React.lazy(() => import("./demos/vintage-meter-demo"));
 const VintageSliderDemo = React.lazy(() => import("./demos/vintage-slider-demo"));
 
@@ -1255,6 +1256,18 @@ export const CATALOG: CatalogItem[] = [
     tags: ["áudio", "estado"],
     demo: VintageLedDemo,
     preview: { w: 440, h: 200 },
+  },
+  {
+    name: "focus-clock",
+    title: "Focus Clock",
+    type: "ui",
+    family: "conteudo",
+    estilo: ["vintage"],
+    description:
+      "Quatro relógios de foco (quartzo, corda, mesa e ampulheta) num contrato só: recebem o tempo que falta e desenham, sem contar nada por conta própria, e cada um toca o próprio alarme no fim do ciclo.",
+    tags: ["relógio", "timer", "pomodoro", "foco", "lcd", "ampulheta", "pixel"],
+    demo: FocusClockDemo,
+    preview: { w: 760, h: 240 },
   },
   {
     name: "vintage-eq",

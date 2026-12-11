@@ -435,6 +435,338 @@
       ]
     }
   },
+  "focus-clock": {
+    "componentes": {
+      "FocusClock": [
+        {
+          "prop": "cycle",
+          "tipo": "escolha",
+          "valores": [
+            "25",
+            "50"
+          ],
+          "padrao": "25",
+          "resumo": "Ciclo marcado nas teclas 25/50."
+        },
+        {
+          "prop": "model",
+          "tipo": "escolha",
+          "valores": [
+            "quartz",
+            "wind-up",
+            "desk",
+            "hourglass"
+          ],
+          "padrao": "quartz",
+          "resumo": "Qual dos quatro relógios desenhar."
+        },
+        {
+          "prop": "state",
+          "tipo": "escolha",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ],
+          "padrao": "running",
+          "resumo": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez."
+        },
+        {
+          "prop": "sound",
+          "tipo": "chave",
+          "padrao": true,
+          "resumo": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "prop": "remaining",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Segundos que faltam no ciclo."
+        },
+        {
+          "prop": "size",
+          "tipo": "numero",
+          "min": 10,
+          "max": 500,
+          "step": 10,
+          "padrao": 250,
+          "resumo": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "prop": "total",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia.",
+          "secundario": true
+        },
+        {
+          "prop": "engraving",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": "Texto gravado na caixa. O padrão é o de cada modelo.",
+          "secundario": true
+        }
+      ],
+      "QuartzClock": [
+        {
+          "prop": "cycle",
+          "tipo": "escolha",
+          "valores": [
+            "25",
+            "50"
+          ],
+          "padrao": null,
+          "resumo": "Ciclo marcado nas teclas 25/50."
+        },
+        {
+          "prop": "state",
+          "tipo": "escolha",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ],
+          "padrao": null,
+          "resumo": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez."
+        },
+        {
+          "prop": "sound",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "prop": "remaining",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Segundos que faltam no ciclo."
+        },
+        {
+          "prop": "size",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "prop": "total",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "prop": "engraving",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": "Texto gravado na caixa. O padrão é o de cada modelo.",
+          "secundario": true
+        }
+      ],
+      "WindUpClock": [
+        {
+          "prop": "cycle",
+          "tipo": "escolha",
+          "valores": [
+            "25",
+            "50"
+          ],
+          "padrao": null,
+          "resumo": "Ciclo marcado nas teclas 25/50."
+        },
+        {
+          "prop": "state",
+          "tipo": "escolha",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ],
+          "padrao": null,
+          "resumo": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez."
+        },
+        {
+          "prop": "sound",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "prop": "remaining",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Segundos que faltam no ciclo."
+        },
+        {
+          "prop": "size",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "prop": "total",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "prop": "engraving",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": "Texto gravado na caixa. O padrão é o de cada modelo.",
+          "secundario": true
+        }
+      ],
+      "DeskTimer": [
+        {
+          "prop": "cycle",
+          "tipo": "escolha",
+          "valores": [
+            "25",
+            "50"
+          ],
+          "padrao": null,
+          "resumo": "Ciclo marcado nas teclas 25/50."
+        },
+        {
+          "prop": "state",
+          "tipo": "escolha",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ],
+          "padrao": null,
+          "resumo": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez."
+        },
+        {
+          "prop": "sound",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "prop": "remaining",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Segundos que faltam no ciclo."
+        },
+        {
+          "prop": "size",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "prop": "total",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "prop": "engraving",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": "Texto gravado na caixa. O padrão é o de cada modelo.",
+          "secundario": true
+        }
+      ],
+      "HourglassClock": [
+        {
+          "prop": "cycle",
+          "tipo": "escolha",
+          "valores": [
+            "25",
+            "50"
+          ],
+          "padrao": null,
+          "resumo": "Ciclo marcado nas teclas 25/50."
+        },
+        {
+          "prop": "state",
+          "tipo": "escolha",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ],
+          "padrao": null,
+          "resumo": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez."
+        },
+        {
+          "prop": "sound",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "prop": "remaining",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Segundos que faltam no ciclo."
+        },
+        {
+          "prop": "size",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "prop": "total",
+          "tipo": "numero",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "padrao": null,
+          "resumo": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "prop": "engraving",
+          "tipo": "texto",
+          "padrao": null,
+          "resumo": "Texto gravado na caixa. O padrão é o de cada modelo.",
+          "secundario": true
+        }
+      ]
+    }
+  },
   "vintage-command-palette": {
     "componentes": {
       "VintageCommandPalette": [

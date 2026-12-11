@@ -51,6 +51,10 @@
     "quando": "Indicar estado on/off num painel do kit vintage, como clip, gravando ou ligado",
     "evite": "Status de sistema em produto comum: store-status ou um ponto do tema, não o LED com halo"
   },
+  "focus-clock": {
+    "quando": "Timer de foco ou pomodoro com cara de objeto (relógio de pulso, despertador, cronômetro de mesa ou ampulheta), com ciclo 25/50, som e levantar",
+    "evite": "Contagem até data ou lançamento: countdown; escolher um horário: time-dial; relógio de BPM sem interface: tempo-clock"
+  },
   "vintage-command-palette": {
     "quando": "Paleta de comandos por teclado dentro de app no kit vintage, como lista de efeitos ou presets",
     "evite": "App de produto comum: use o command menu do tema; só buscar no cabeçalho, expanding-search"

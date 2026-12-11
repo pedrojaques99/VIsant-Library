@@ -626,6 +626,521 @@
       ]
     }
   ],
+  "focus-clock": [
+    {
+      "nome": "formatFocusTime",
+      "descricao": "\"24:59\" até 99:59; depois \"1:45\" (h:mm), como o LCD de quatro dígitos do jogo.",
+      "props": []
+    },
+    {
+      "nome": "FocusClock",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "remaining",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Segundos que faltam no ciclo."
+        },
+        {
+          "nome": "total",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "cycle",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": "25",
+          "descricao": "Ciclo marcado nas teclas 25/50.",
+          "valores": [
+            "25",
+            "50"
+          ]
+        },
+        {
+          "nome": "engraving",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Texto gravado na caixa. O padrão é o de cada modelo."
+        },
+        {
+          "nome": "labels",
+          "tipo": "FocusClockLabels",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "model",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": "quartz",
+          "descricao": "Qual dos quatro relógios desenhar.",
+          "valores": [
+            "quartz",
+            "wind-up",
+            "desk",
+            "hourglass"
+          ]
+        },
+        {
+          "nome": "onCycleChange",
+          "tipo": "(cycle: FocusClockCycle) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, as teclas 25/50 ficam visíveis mas não respondem."
+        },
+        {
+          "nome": "onSoundChange",
+          "tipo": "(sound: boolean) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, o botão de som não responde."
+        },
+        {
+          "nome": "onStand",
+          "tipo": "() => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Botão de levantar: sair do foco. Sem ele, o botão não responde."
+        },
+        {
+          "nome": "size",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": "250",
+          "descricao": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "nome": "sound",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "true",
+          "descricao": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "nome": "state",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": "running",
+          "descricao": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez.",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "QuartzClock",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "remaining",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Segundos que faltam no ciclo."
+        },
+        {
+          "nome": "total",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "cycle",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Ciclo marcado nas teclas 25/50.",
+          "valores": [
+            "25",
+            "50"
+          ]
+        },
+        {
+          "nome": "engraving",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Texto gravado na caixa. O padrão é o de cada modelo."
+        },
+        {
+          "nome": "labels",
+          "tipo": "FocusClockLabels",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onCycleChange",
+          "tipo": "(cycle: FocusClockCycle) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, as teclas 25/50 ficam visíveis mas não respondem."
+        },
+        {
+          "nome": "onSoundChange",
+          "tipo": "(sound: boolean) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, o botão de som não responde."
+        },
+        {
+          "nome": "onStand",
+          "tipo": "() => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Botão de levantar: sair do foco. Sem ele, o botão não responde."
+        },
+        {
+          "nome": "size",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "nome": "sound",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "nome": "state",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez.",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "WindUpClock",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "remaining",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Segundos que faltam no ciclo."
+        },
+        {
+          "nome": "total",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "cycle",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Ciclo marcado nas teclas 25/50.",
+          "valores": [
+            "25",
+            "50"
+          ]
+        },
+        {
+          "nome": "engraving",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Texto gravado na caixa. O padrão é o de cada modelo."
+        },
+        {
+          "nome": "labels",
+          "tipo": "FocusClockLabels",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onCycleChange",
+          "tipo": "(cycle: FocusClockCycle) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, as teclas 25/50 ficam visíveis mas não respondem."
+        },
+        {
+          "nome": "onSoundChange",
+          "tipo": "(sound: boolean) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, o botão de som não responde."
+        },
+        {
+          "nome": "onStand",
+          "tipo": "() => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Botão de levantar: sair do foco. Sem ele, o botão não responde."
+        },
+        {
+          "nome": "size",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "nome": "sound",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "nome": "state",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez.",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "DeskTimer",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "remaining",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Segundos que faltam no ciclo."
+        },
+        {
+          "nome": "total",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "cycle",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Ciclo marcado nas teclas 25/50.",
+          "valores": [
+            "25",
+            "50"
+          ]
+        },
+        {
+          "nome": "engraving",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Texto gravado na caixa. O padrão é o de cada modelo."
+        },
+        {
+          "nome": "labels",
+          "tipo": "FocusClockLabels",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onCycleChange",
+          "tipo": "(cycle: FocusClockCycle) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, as teclas 25/50 ficam visíveis mas não respondem."
+        },
+        {
+          "nome": "onSoundChange",
+          "tipo": "(sound: boolean) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, o botão de som não responde."
+        },
+        {
+          "nome": "onStand",
+          "tipo": "() => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Botão de levantar: sair do foco. Sem ele, o botão não responde."
+        },
+        {
+          "nome": "size",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "nome": "sound",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "nome": "state",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez.",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "HourglassClock",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "remaining",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Segundos que faltam no ciclo."
+        },
+        {
+          "nome": "total",
+          "tipo": "number",
+          "obrigatoria": true,
+          "padrao": null,
+          "descricao": "Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia."
+        },
+        {
+          "nome": "className",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "cycle",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Ciclo marcado nas teclas 25/50.",
+          "valores": [
+            "25",
+            "50"
+          ]
+        },
+        {
+          "nome": "engraving",
+          "tipo": "string",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Texto gravado na caixa. O padrão é o de cada modelo."
+        },
+        {
+          "nome": "labels",
+          "tipo": "FocusClockLabels",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": null
+        },
+        {
+          "nome": "onCycleChange",
+          "tipo": "(cycle: FocusClockCycle) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, as teclas 25/50 ficam visíveis mas não respondem."
+        },
+        {
+          "nome": "onSoundChange",
+          "tipo": "(sound: boolean) => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Sem ele, o botão de som não responde."
+        },
+        {
+          "nome": "onStand",
+          "tipo": "() => void",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Botão de levantar: sair do foco. Sem ele, o botão não responde."
+        },
+        {
+          "nome": "size",
+          "tipo": "number",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Largura em px. O desenho é de 250 px e escala inteiro, com os controles."
+        },
+        {
+          "nome": "sound",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "Som do alarme ligado (o sininho no LCD)."
+        },
+        {
+          "nome": "state",
+          "tipo": "enum",
+          "obrigatoria": false,
+          "padrao": null,
+          "descricao": "`running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez.",
+          "valores": [
+            "running",
+            "paused",
+            "done"
+          ]
+        }
+      ]
+    }
+  ],
   "vintage-command-palette": [
     {
       "nome": "VintageCommandPalette",

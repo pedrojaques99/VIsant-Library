@@ -1,0 +1,712 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "focus-clock",
+  "title": "Focus Clock",
+  "author": "Visant Labs <visantsupply@gmail.com>",
+  "description": "Quatro relógios de foco (quartzo, corda, mesa e ampulheta) num contrato só: recebem o tempo que falta e desenham, sem contar nada por conta própria, e cada um toca o próprio alarme no fim do ciclo.",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/vintage/ui/focus-clock.tsx",
+      "content": "\"use client\";\n\n/**\n * Focus Clock: os quatro relógios de foco do Builder World, fora do jogo.\n *\n * Colhido do Builder World (`app/src/relogios.ts` + o widget `#foco`), onde o\n * relógio é a primeira coisa que se compra com ouro pra si. O cronômetro de mesa\n * veio antes do `TimerDevice` do visant-board, o aparelho da folha de horas.\n * Quatro modelos, um contrato só:\n *\n *   quartz     relógio de pulso de plástico, cúpula bege e LCD de 7 segmentos\n *   wind-up    despertador de corda: ponteiro do ciclo, arco vermelho, campainha\n *   desk       cronômetro de mesa: alumínio, LCD sage, teclas e disco de parar\n *   hourglass  ampulheta de madeira: a areia desce no ritmo do ciclo\n *\n * Decisões que custaram caro no jogo:\n *\n * 1. **O relógio não conta tempo.** Ele desenha `remaining` e `total` que vêm de\n *    fora. Quem dona o tempo (servidor, timer da página) é uma fonte só; um\n *    segundo `setInterval` aqui dentro derivaria do primeiro e o mostrador\n *    mentiria por um segundo de vez em quando.\n * 2. **Tudo o que anda é CSS.** O componente escreve `--fc-p` (0..1 do ciclo) e\n *    `--fc-sg` (segundo do minuto); ponteiro, arco, barra e areia se movem só com\n *    isso. Um re-render por segundo e nenhum laço de quadros.\n * 3. **Luz pisca, não respira.** O ponto REC, o fio de areia e o alarme do LCD\n *    ligam e desligam em degrau (`steps`). Fade de respiração lia como \"carregando\".\n * 4. **Os dígitos são SVG, não fonte.** O jogo usava a DSEG7; aqui os sete\n *    segmentos são retângulos, então a peça instala sem arquivo de fonte e os\n *    segmentos apagados (o \"8\" fantasma do LCD) saem de graça.\n * 5. **O fim de ciclo toca uma vez.** A animação de cada modelo é finita e roda\n *    quando `state` vira `done`: o LCD pisca, a campainha bate, a ampulheta vira.\n *    Sem movimento (`prefers-reduced-motion`), nada balança.\n *\n * A paleta é do objeto (latão, madeira, creme), como no resto do kit vintage, e\n * mora em variáveis `--fc-*` no bloco `css` do item: redefina no seu CSS.\n */\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport type FocusClockModel = \"quartz\" | \"wind-up\" | \"desk\" | \"hourglass\";\nexport type FocusClockState = \"running\" | \"paused\" | \"done\";\nexport type FocusClockCycle = 25 | 50;\n\nexport interface FocusClockLabels {\n  /** Rótulo do botão de levantar (parar o foco). */\n  stand?: string;\n  /** Rótulo do botão de som. */\n  sound?: string;\n  /** Etiqueta pequena impressa no LCD. */\n  tag?: string;\n}\n\nexport interface FocusClockProps {\n  /** Qual dos quatro relógios desenhar. */\n  model?: FocusClockModel;\n  /** Segundos que faltam no ciclo. */\n  remaining: number;\n  /** Duração do ciclo em segundos. Define o progresso do ponteiro, da barra e da areia. */\n  total: number;\n  /** `running` pisca o segundo; `paused` congela; `done` toca o alarme do modelo uma vez. */\n  state?: FocusClockState;\n  /** Ciclo marcado nas teclas 25/50. */\n  cycle?: FocusClockCycle;\n  /** Sem ele, as teclas 25/50 ficam visíveis mas não respondem. */\n  onCycleChange?: (cycle: FocusClockCycle) => void;\n  /** Som do alarme ligado (o sininho no LCD). */\n  sound?: boolean;\n  /** Sem ele, o botão de som não responde. */\n  onSoundChange?: (sound: boolean) => void;\n  /** Botão de levantar: sair do foco. Sem ele, o botão não responde. */\n  onStand?: () => void;\n  /** Texto gravado na caixa. O padrão é o de cada modelo. */\n  engraving?: string;\n  labels?: FocusClockLabels;\n  /** Largura em px. O desenho é de 250 px e escala inteiro, com os controles. */\n  size?: number;\n  className?: string;\n}\n\nconst ENGRAVING: Record<FocusClockModel, string> = {\n  quartz: \"· QUARTZ · FOCO\",\n  \"wind-up\": \"CORDA\",\n  desk: \"\",\n  hourglass: \"\",\n};\n\nconst MODEL_NAME: Record<FocusClockModel, string> = {\n  quartz: \"Relógio de quartzo\",\n  \"wind-up\": \"Despertador de corda\",\n  desk: \"Cronômetro de mesa\",\n  hourglass: \"Ampulheta\",\n};\n\n/** \"24:59\" até 99:59; depois \"1:45\" (h:mm), como o LCD de quatro dígitos do jogo. */\nexport function formatFocusTime(seconds: number) {\n  const s = Math.max(0, Math.ceil(seconds));\n  const m = Math.floor(s / 60);\n  if (m < 100) return `${String(m).padStart(2, \"0\")}:${String(s % 60).padStart(2, \"0\")}`;\n  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, \"0\")}`;\n}\n\n/* ── Sete segmentos em grade de 1 unidade: dígito 12×20, dois-pontos 4×20 ── */\nconst SEG: Record<string, [number, number, number, number]> = {\n  a: [2, 0, 8, 2],\n  b: [10, 2, 2, 7],\n  c: [10, 11, 2, 7],\n  d: [2, 18, 8, 2],\n  e: [0, 11, 2, 7],\n  f: [0, 2, 2, 7],\n  g: [2, 9, 8, 2],\n};\nconst DIGIT: Record<string, string> = {\n  \"0\": \"abcdef\",\n  \"1\": \"bc\",\n  \"2\": \"abdeg\",\n  \"3\": \"abcdg\",\n  \"4\": \"bcfg\",\n  \"5\": \"acdfg\",\n  \"6\": \"acdefg\",\n  \"7\": \"abc\",\n  \"8\": \"abcdefg\",\n  \"9\": \"abcdfg\",\n};\n\nfunction SevenSegment({ text }: { text: string }) {\n  // Sempre quatro casas e dois-pontos: \"1:45\" vira \" 1:45\", com a casa vazia\n  // só de fantasma, como num LCD de verdade.\n  const cells = text.padStart(5, \" \").split(\"\");\n  let x = 0;\n  const parts: React.ReactNode[] = [];\n  cells.forEach((ch, i) => {\n    if (ch === \":\") {\n      parts.push(\n        <g key={i} transform={`translate(${x} 0)`}>\n          <rect className=\"fc-seg-on\" x={1} y={5} width={2} height={2} />\n          <rect className=\"fc-seg-on\" x={1} y={13} width={2} height={2} />\n        </g>,\n      );\n      x += 4 + 2;\n      return;\n    }\n    const on = DIGIT[ch] ?? \"\";\n    parts.push(\n      <g key={i} transform={`translate(${x} 0)`}>\n        {Object.entries(SEG).map(([k, [sx, sy, w, h]]) => (\n          <rect key={k} className={on.includes(k) ? \"fc-seg-on\" : \"fc-seg-off\"} x={sx} y={sy} width={w} height={h} />\n        ))}\n      </g>,\n    );\n    x += 12 + 2;\n  });\n  const width = x - 2;\n  return (\n    <svg className=\"fc-digits\" viewBox={`0 0 ${width} 20`} style={{ aspectRatio: `${width} / 20` }} shapeRendering=\"crispEdges\" aria-hidden=\"true\">\n      {parts}\n    </svg>\n  );\n}\n\n/* ── Arte dos modelos (grade de 2 px, cor chapada). Cores por variável: a peça não carrega hex ── */\nconst v = (k: string): React.CSSProperties => ({ fill: `var(--fc-${k})` });\n\nfunction WindUpArt() {\n  return (\n    <svg className=\"fc-art\" viewBox=\"0 0 125 118\" shapeRendering=\"crispEdges\" aria-hidden=\"true\">\n      <g>\n        <rect x=\"30\" y=\"10\" width=\"65\" height=\"3\" style={v(\"brass-dk\")} />\n        <path d=\"M14 30 A18 18 0 0 1 46 14 Z\" style={v(\"brass\")} />\n        <path d=\"M14 30 A18 18 0 0 1 22 18 L26 22 Z\" style={v(\"brass-lt\")} />\n        <path d=\"M111 30 A18 18 0 0 0 79 14 Z\" style={v(\"brass\")} />\n        <path d=\"M111 30 A18 18 0 0 0 103 18 L99 22 Z\" style={v(\"brass-dk\")} />\n        <g className=\"fc-hammer\">\n          <rect x=\"61\" y=\"4\" width=\"3\" height=\"14\" style={v(\"brass-dk\")} />\n          <rect x=\"57\" y=\"2\" width=\"11\" height=\"5\" style={v(\"brass\")} />\n        </g>\n      </g>\n      <rect x=\"26\" y=\"100\" width=\"7\" height=\"12\" style={v(\"ink\")} transform=\"rotate(25 29 106)\" />\n      <rect x=\"92\" y=\"100\" width=\"7\" height=\"12\" style={v(\"ink\")} transform=\"rotate(-25 96 106)\" />\n      <rect x=\"33\" y=\"103\" width=\"59\" height=\"14\" style={v(\"oxide-dk\")} />\n      <rect x=\"33\" y=\"103\" width=\"59\" height=\"1\" style={v(\"oxide-lt\")} />\n      <rect x=\"33\" y=\"116\" width=\"59\" height=\"1\" style={v(\"ink\")} />\n      <circle cx=\"62.5\" cy=\"64\" r=\"45\" style={v(\"oxide-dk\")} />\n      <circle cx=\"62.5\" cy=\"62\" r=\"44\" style={v(\"oxide\")} />\n      <path d=\"M30 34 A44 44 0 0 1 62 18 L62 21 A41 41 0 0 0 33 36 Z\" style={v(\"oxide-lt\")} />\n      <circle cx=\"62.5\" cy=\"64\" r=\"37\" style={v(\"cream-dk\")} />\n      <circle cx=\"62.5\" cy=\"64\" r=\"36\" style={v(\"cream\")} />\n      {Array.from({ length: 60 }, (_, i) => (\n        <rect\n          key={i}\n          x=\"62\"\n          y={i % 5 ? 29 : 28}\n          width=\"1\"\n          height={i % 5 ? 2 : 4}\n          style={v(\"ink\")}\n          opacity={i % 5 ? 0.5 : undefined}\n          transform={`rotate(${i * 6} 62.5 64)`}\n        />\n      ))}\n      <circle\n        className=\"fc-arc\"\n        cx=\"62.5\"\n        cy=\"64\"\n        r=\"31\"\n        pathLength={100}\n        fill=\"none\"\n        style={{ stroke: \"var(--fc-signal)\" }}\n        strokeWidth=\"3\"\n        transform=\"rotate(-90 62.5 64)\"\n      />\n      <rect className=\"fc-hand-cycle\" x=\"61\" y=\"38\" width=\"3\" height=\"27\" style={v(\"ink\")} />\n      <rect className=\"fc-hand-sec\" x=\"62\" y=\"33\" width=\"1\" height=\"38\" style={v(\"signal\")} />\n      <circle cx=\"62.5\" cy=\"64\" r=\"3\" style={v(\"brass\")} />\n      <rect x=\"62\" y=\"63\" width=\"1\" height=\"1\" style={v(\"brass-dk\")} />\n    </svg>\n  );\n}\n\nconst BULB = \"M34 14 H91 V20 L88 28 L82 38 L72 48 L65 55 H60 L53 48 L43 38 L37 28 L34 20 Z\";\nconst FLIP = \"matrix(1 0 0 -1 0 113)\";\n\nfunction HourglassArt({ id }: { id: string }) {\n  // Os clipPath precisam de id único: duas ampulhetas na mesma página\n  // apontariam pro clip da primeira, e a segunda some se a primeira esconder.\n  const top = `${id}-top`;\n  const bottom = `${id}-bottom`;\n  const glass: React.CSSProperties = { stroke: \"var(--fc-glass)\" };\n  return (\n    <svg className=\"fc-art\" viewBox=\"0 0 125 118\" shapeRendering=\"crispEdges\" aria-hidden=\"true\">\n      <defs>\n        <clipPath id={top}>\n          <path d={BULB} />\n        </clipPath>\n        <clipPath id={bottom}>\n          <path d={BULB} transform={FLIP} />\n        </clipPath>\n      </defs>\n      <g className=\"fc-hg-body\">\n        <path d={BULB} style={v(\"glass\")} opacity=\".16\" />\n        <path d={BULB} style={v(\"glass\")} opacity=\".16\" transform={FLIP} />\n        <g clipPath={`url(#${top})`}>\n          <rect className=\"fc-sand-top\" x=\"30\" y=\"26\" width=\"65\" height=\"30\" style={v(\"sand\")} />\n        </g>\n        <g clipPath={`url(#${bottom})`}>\n          <rect className=\"fc-sand-bottom\" x=\"30\" y=\"66\" width=\"65\" height=\"33\" style={v(\"sand\")} />\n          <rect className=\"fc-sand-bottom\" x=\"30\" y=\"96\" width=\"65\" height=\"3\" style={v(\"sand-dk\")} />\n        </g>\n        <rect className=\"fc-stream\" x=\"62\" y=\"55\" width=\"1\" height=\"41\" style={v(\"sand\")} />\n        <path d={BULB} fill=\"none\" style={glass} strokeWidth=\"1.2\" opacity=\".75\" />\n        <path d={BULB} fill=\"none\" style={glass} strokeWidth=\"1.2\" opacity=\".75\" transform={FLIP} />\n        <rect x=\"40\" y=\"17\" width=\"2\" height=\"8\" style={v(\"glass\")} opacity=\".35\" />\n        <rect x=\"40\" y=\"88\" width=\"2\" height=\"6\" style={v(\"glass\")} opacity=\".25\" />\n        <rect x=\"20\" y=\"4\" width=\"85\" height=\"10\" style={v(\"wood\")} />\n        <rect x=\"20\" y=\"4\" width=\"85\" height=\"2\" style={v(\"wood-lt\")} />\n        <rect x=\"20\" y=\"12\" width=\"85\" height=\"2\" style={v(\"wood-dk\")} />\n        <rect x=\"24\" y=\"14\" width=\"5\" height=\"83\" style={v(\"wood\")} />\n        <rect x=\"24\" y=\"14\" width=\"1\" height=\"83\" style={v(\"wood-lt\")} />\n        <rect x=\"28\" y=\"14\" width=\"1\" height=\"83\" style={v(\"wood-dk\")} />\n        <rect x=\"96\" y=\"14\" width=\"5\" height=\"83\" style={v(\"wood\")} />\n        <rect x=\"96\" y=\"14\" width=\"1\" height=\"83\" style={v(\"wood-lt\")} />\n        <rect x=\"100\" y=\"14\" width=\"1\" height=\"83\" style={v(\"wood-dk\")} />\n        <rect x=\"20\" y=\"97\" width=\"85\" height=\"4\" style={v(\"wood\")} />\n        <rect x=\"20\" y=\"97\" width=\"85\" height=\"1\" style={v(\"wood-lt\")} />\n      </g>\n      <rect x=\"12\" y=\"101\" width=\"101\" height=\"16\" style={v(\"wood\")} />\n      <rect x=\"12\" y=\"101\" width=\"101\" height=\"2\" style={v(\"wood-lt\")} />\n      <rect x=\"12\" y=\"115\" width=\"101\" height=\"2\" style={v(\"wood-dk\")} />\n    </svg>\n  );\n}\n\n/**\n * O aparelho do visant-board em pixel: o degradê da moldura vira três faixas\n * chapadas e os cantos arredondados viram degraus. LCD, teclas e disco são os\n * controles do componente, pintados por cima pelo CSS.\n */\nfunction DeskArt() {\n  return (\n    <svg className=\"fc-art\" viewBox=\"0 0 125 75\" shapeRendering=\"crispEdges\" aria-hidden=\"true\">\n      <path d=\"M3 0H122V1H123V2H124V3H125V72H124V73H123V74H122V75H3V74H2V73H1V72H0V3H1V2H2V1H3Z\" style={v(\"alu-line\")} />\n      <path d=\"M3 1H122V2H123V3H124V72H123V73H122V74H3V73H2V72H1V3H2V2H3Z\" style={v(\"alu\")} />\n      <rect x=\"3\" y=\"1\" width=\"119\" height=\"2\" style={v(\"alu-hi\")} />\n      <rect x=\"2\" y=\"70\" width=\"121\" height=\"3\" style={v(\"alu-lo\")} />\n      <path d=\"M6 4H119V5H120V67H119V68H6V67H5V5H6Z\" style={v(\"alu-edge\")} />\n      <rect x=\"6\" y=\"5\" width=\"113\" height=\"62\" style={v(\"alu-body\")} />\n      <rect x=\"6\" y=\"61\" width=\"113\" height=\"6\" style={v(\"alu-shade\")} />\n    </svg>\n  );\n}\n\nexport function FocusClock({\n  model = \"quartz\",\n  remaining,\n  total,\n  state = \"running\",\n  cycle = 25,\n  onCycleChange,\n  sound = true,\n  onSoundChange,\n  onStand,\n  engraving,\n  labels,\n  size = 250,\n  className,\n}: FocusClockProps) {\n  const uid = React.useId().replace(/:/g, \"\");\n  const safeTotal = Math.max(1, total);\n  const left = Math.min(safeTotal, Math.max(0, remaining));\n  const progress = state === \"done\" ? 1 : 1 - left / safeTotal;\n  const elapsed = Math.floor(safeTotal - left);\n  const tick = state === \"running\" && Math.ceil(left) % 2 === 1 ? \"odd\" : \"even\";\n  const time = formatFocusTime(left);\n  const l = { stand: \"LEV.\", sound: \"SOM\", tag: \"FOCO\", ...labels };\n  const minutes = Math.ceil(left / 60);\n\n  const style = {\n    \"--fc-scale\": size / 250,\n    \"--fc-p\": progress,\n    \"--fc-sg\": elapsed % 60,\n    \"--fc-turn\": cycle === 50 ? \"38deg\" : \"-38deg\",\n  } as React.CSSProperties;\n\n  return (\n    <section\n      className={cn(\"focus-clock\", className)}\n      data-model={model}\n      data-state={state}\n      data-tick={tick}\n      style={style}\n      aria-label={MODEL_NAME[model]}\n    >\n      <div className=\"fc-body\">\n        <div className=\"fc-case\">\n          {model === \"wind-up\" && <WindUpArt />}\n          {model === \"desk\" && <DeskArt />}\n          {model === \"hourglass\" && <HourglassArt id={`fc${uid}`} />}\n          <div className=\"fc-dome\">\n            <div className=\"fc-lcd\">\n              <SevenSegment text={time} />\n              {sound && <i className=\"fc-bell\" aria-hidden=\"true\" />}\n              <i className=\"fc-tag\" aria-hidden=\"true\">\n                {l.tag}\n              </i>\n              <div className=\"fc-cycle\" aria-hidden=\"true\">\n                <i />\n              </div>\n            </div>\n            <div className=\"fc-engraving\" aria-hidden=\"true\">\n              {engraving ?? ENGRAVING[model]}\n            </div>\n          </div>\n          <div className=\"fc-modes\" role=\"radiogroup\" aria-label=\"Duração do ciclo\">\n            {([25, 50] as const).map((c) => (\n              <button\n                key={c}\n                type=\"button\"\n                role=\"radio\"\n                aria-checked={cycle === c}\n                disabled={!onCycleChange}\n                onClick={() => onCycleChange?.(c)}\n              >\n                <b>{c}</b>·\n              </button>\n            ))}\n          </div>\n          {/* A coroa é atalho de ponteiro pro mesmo 25/50: o teclado já tem os rádios. */}\n          <div\n            className=\"fc-crown\"\n            aria-hidden=\"true\"\n            onClick={() => onCycleChange?.(cycle === 50 ? 25 : 50)}\n          >\n            <i />\n          </div>\n          <div className=\"fc-buttons\">\n            <label className=\"fc-key fc-stand\">\n              {l.stand}\n              <button type=\"button\" className=\"fc-btn\" aria-label=\"Levantar\" disabled={!onStand} onClick={onStand} />\n            </label>\n            <label className=\"fc-key fc-sound\">\n              {l.sound}\n              <button\n                type=\"button\"\n                className=\"fc-btn\"\n                aria-label=\"Som do alarme\"\n                aria-pressed={sound}\n                disabled={!onSoundChange}\n                onClick={() => onSoundChange?.(!sound)}\n              />\n            </label>\n          </div>\n          {/* Leitor de tela ouve o minuto, não cada segundo. */}\n          <span className=\"sr-only\" aria-live=\"polite\">\n            {state === \"done\" ? \"Ciclo completo\" : `${minutes} min para o ciclo`}\n          </span>\n        </div>\n      </div>\n    </section>\n  );\n}\n\nexport function QuartzClock(props: Omit<FocusClockProps, \"model\">) {\n  return <FocusClock {...props} model=\"quartz\" />;\n}\nexport function WindUpClock(props: Omit<FocusClockProps, \"model\">) {\n  return <FocusClock {...props} model=\"wind-up\" />;\n}\nexport function DeskTimer(props: Omit<FocusClockProps, \"model\">) {\n  return <FocusClock {...props} model=\"desk\" />;\n}\nexport function HourglassClock(props: Omit<FocusClockProps, \"model\">) {\n  return <FocusClock {...props} model=\"hourglass\" />;\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "css": {
+    ".focus-clock": {
+      "--fc-scale": "1",
+      "--fc-w": "250px",
+      "--fc-h": "196px",
+      "--fc-p": "0",
+      "--fc-sg": "0",
+      "--fc-ink": "#1c1f16",
+      "--fc-signal": "#a8342b",
+      "--fc-oxide": "#7d3328",
+      "--fc-oxide-dk": "#5a2219",
+      "--fc-oxide-lt": "#9a4636",
+      "--fc-cream": "#e6dabb",
+      "--fc-cream-dk": "#cbbd97",
+      "--fc-brass": "#b8923e",
+      "--fc-brass-lt": "#e0c473",
+      "--fc-brass-dk": "#7d6024",
+      "--fc-brass-sh": "#3a2a10",
+      "--fc-wood": "#6b4426",
+      "--fc-wood-lt": "#8a5a32",
+      "--fc-wood-dk": "#3e2614",
+      "--fc-glass": "#cfe3dc",
+      "--fc-sand": "#d9b25a",
+      "--fc-sand-dk": "#a9843a",
+      "--fc-alu": "#e4e4e2",
+      "--fc-alu-hi": "#fdfdfd",
+      "--fc-alu-lo": "#c2c2bf",
+      "--fc-alu-edge": "#c8c8c4",
+      "--fc-alu-line": "#6f6f6b",
+      "--fc-alu-body": "#f4f4f1",
+      "--fc-alu-shade": "#e6e6e2",
+      "--fc-key": "#ffffff",
+      "--fc-key-sh": "#a9a9a5",
+      "--fc-sage": "#b9cbc0",
+      "--fc-sage-edge": "#8f9c94",
+      "--fc-sage-ink": "#16201c",
+      "--fc-lcd-ink": "var(--fc-ink)",
+      "--fc-ghost": "0.07",
+      "--fc-font": "var(--font-sans, ui-sans-serif, system-ui, sans-serif)",
+      "--fc-mono": "var(--font-mono, ui-monospace, monospace)",
+      "position": "relative",
+      "display": "inline-block",
+      "width": "calc(var(--fc-w) * var(--fc-scale))",
+      "height": "calc(var(--fc-h) * var(--fc-scale))",
+      "user-select": "none",
+      "-webkit-user-select": "none"
+    },
+    ".focus-clock[data-model=\"wind-up\"], .focus-clock[data-model=\"hourglass\"]": {
+      "--fc-h": "236px"
+    },
+    ".focus-clock[data-model=\"desk\"]": {
+      "--fc-h": "150px",
+      "--fc-lcd-ink": "var(--fc-sage-ink)",
+      "--fc-ghost": "0.11"
+    },
+    ".focus-clock[data-model=\"wind-up\"]": {
+      "--fc-lcd-ink": "var(--fc-cream)"
+    },
+    ".focus-clock[data-model=\"hourglass\"]": {
+      "--fc-lcd-ink": "#2a1e0a"
+    },
+    ".fc-body": {
+      "position": "absolute",
+      "left": "0",
+      "top": "0",
+      "width": "var(--fc-w)",
+      "height": "var(--fc-h)",
+      "transform": "scale(var(--fc-scale))",
+      "transform-origin": "0 0"
+    },
+    ".fc-art": {
+      "position": "absolute",
+      "left": "0",
+      "top": "0",
+      "width": "250px",
+      "height": "236px",
+      "pointer-events": "none",
+      "overflow": "visible"
+    },
+    ".fc-case": {
+      "position": "relative",
+      "width": "250px",
+      "height": "196px",
+      "border-radius": "118px 118px 96px 96px / 104px 104px 92px 92px",
+      "background": "radial-gradient(14px 6px at 74% 12%, #ffffffb0, #0000), radial-gradient(40px 9px at 20% 30%, #ffffff55, #0000), radial-gradient(3px 2px at 63% 88%, #5d5f62, #0000), radial-gradient(5px 2px at 30% 81%, #6a6c70aa, #0000), radial-gradient(2px 2px at 82% 64%, #55575a, #0000), repeating-linear-gradient(118deg, #ffffff0a 0 1px, #0000 1px 4px), radial-gradient(130% 100% at 35% 18%, #f1f1ef 0%, #c8c9cb 38%, #a2a4a8 72%, #7b7d81 100%)",
+      "box-shadow": "inset 0 3px 2px #ffffffcc, inset 0 -8px 14px #0005, inset 0 0 0 1px #6d6f73"
+    },
+    ".fc-case::before": {
+      "content": "\"\"",
+      "position": "absolute",
+      "inset": "9px",
+      "border-radius": "inherit",
+      "box-shadow": "inset 0 2px 3px #0004, inset 0 -1px 0 #fff8",
+      "pointer-events": "none"
+    },
+    ".fc-dome": {
+      "position": "absolute",
+      "left": "30px",
+      "right": "30px",
+      "top": "16px",
+      "height": "100px",
+      "border-radius": "95px 95px 14px 14px / 92px 92px 14px 14px",
+      "background": "radial-gradient(120% 90% at 40% 10%, #e2d1a6, #c8b283 60%, #b09a6c)",
+      "box-shadow": "inset 0 0 0 4px #cdb98f, inset 0 0 0 6px var(--fc-signal), inset 0 2px 4px #0005, 0 1px 0 #fff9"
+    },
+    ".fc-dome::after": {
+      "content": "\"\"",
+      "position": "absolute",
+      "inset": "0",
+      "border-radius": "inherit",
+      "background": "linear-gradient(160deg, #ffffff38, #0000 40%)",
+      "pointer-events": "none"
+    },
+    ".fc-lcd": {
+      "position": "absolute",
+      "left": "50%",
+      "top": "22px",
+      "width": "124px",
+      "height": "54px",
+      "margin-left": "-62px",
+      "border-radius": "4px",
+      "overflow": "hidden",
+      "background": "linear-gradient(180deg, #a8a88d, #b8b89c 40%, #aeae92)",
+      "box-shadow": "inset 0 2px 3px #0006, inset 0 0 0 1px #5d5b47, 0 1px 0 #fff6"
+    },
+    ".fc-digits": {
+      "position": "absolute",
+      "right": "8px",
+      "top": "6px",
+      "height": "26px",
+      "width": "auto",
+      "overflow": "visible"
+    },
+    ".fc-seg-off": {
+      "fill": "var(--fc-lcd-ink)",
+      "opacity": "var(--fc-ghost)"
+    },
+    ".fc-seg-on": {
+      "fill": "var(--fc-lcd-ink)"
+    },
+    ".fc-tag": {
+      "position": "absolute",
+      "left": "8px",
+      "bottom": "13px",
+      "font": "700 7px/1 var(--fc-mono)",
+      "letter-spacing": "0.08em",
+      "font-style": "normal",
+      "color": "color-mix(in srgb, var(--fc-lcd-ink) 69%, transparent)"
+    },
+    ".fc-bell": {
+      "position": "absolute",
+      "right": "9px",
+      "bottom": "13px",
+      "width": "7px",
+      "height": "7px",
+      "border-radius": "3px 3px 1px 1px",
+      "background": "color-mix(in srgb, var(--fc-lcd-ink) 69%, transparent)"
+    },
+    ".fc-bell::after": {
+      "content": "\"\"",
+      "position": "absolute",
+      "left": "2px",
+      "bottom": "-2px",
+      "width": "3px",
+      "height": "2px",
+      "border-radius": "0 0 2px 2px",
+      "background": "inherit"
+    },
+    ".fc-cycle": {
+      "position": "absolute",
+      "left": "8px",
+      "right": "8px",
+      "bottom": "5px",
+      "height": "4px",
+      "-webkit-mask": "repeating-linear-gradient(90deg, #000 0 6px, #0000 6px 8px)",
+      "mask": "repeating-linear-gradient(90deg, #000 0 6px, #0000 6px 8px)"
+    },
+    ".fc-cycle::before": {
+      "content": "\"\"",
+      "position": "absolute",
+      "inset": "0",
+      "background": "color-mix(in srgb, var(--fc-lcd-ink) 7%, transparent)"
+    },
+    ".fc-cycle i": {
+      "position": "absolute",
+      "inset": "0",
+      "transform-origin": "left",
+      "transform": "scaleX(var(--fc-p))",
+      "background": "var(--fc-lcd-ink)",
+      "transition": "transform 0.4s"
+    },
+    ".fc-engraving": {
+      "position": "absolute",
+      "left": "0",
+      "right": "0",
+      "bottom": "9px",
+      "text-align": "center",
+      "font": "800 8px/1 var(--fc-font)",
+      "letter-spacing": "0.12em",
+      "color": "#2a2418"
+    },
+    ".fc-modes": {
+      "position": "absolute",
+      "left": "46px",
+      "top": "116px",
+      "display": "grid",
+      "gap": "2px"
+    },
+    ".fc-modes button": {
+      "all": "unset",
+      "cursor": "pointer",
+      "display": "flex",
+      "gap": "3px",
+      "align-items": "center",
+      "font": "800 8px/1 var(--fc-font)",
+      "letter-spacing": "0.06em",
+      "color": "#3a3b3e"
+    },
+    ".fc-modes button[aria-checked=\"true\"]": {
+      "color": "#111"
+    },
+    ".fc-modes button[aria-checked=\"true\"]::after": {
+      "content": "\"◂\"",
+      "font-size": "8px",
+      "color": "var(--fc-signal)"
+    },
+    ".fc-modes button:focus-visible, .fc-btn:focus-visible": {
+      "outline": "1px solid var(--fc-signal)",
+      "outline-offset": "2px"
+    },
+    ".fc-modes button:disabled": {
+      "cursor": "default"
+    },
+    ".fc-crown": {
+      "position": "absolute",
+      "left": "-6px",
+      "top": "128px",
+      "width": "46px",
+      "height": "46px",
+      "border-radius": "50%",
+      "cursor": "pointer",
+      "background": "radial-gradient(circle, #0000 58%, #7f8185 59% 62%, #0000 63%), repeating-conic-gradient(#e3e4e5 0 5deg, #8e9094 5deg 10deg)",
+      "box-shadow": "0 3px 4px #0007, inset 0 0 0 1px #5f6165",
+      "transform": "rotate(var(--fc-turn, -38deg))",
+      "transition": "transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1)"
+    },
+    ".fc-crown i": {
+      "position": "absolute",
+      "inset": "8px",
+      "border-radius": "50%",
+      "background": "radial-gradient(circle at 40% 35%, #f0f0ee, #b4b6b9 70%, #8f9195)",
+      "box-shadow": "inset 0 -1px 2px #0005"
+    },
+    ".fc-crown i::after": {
+      "content": "\"\"",
+      "position": "absolute",
+      "left": "50%",
+      "top": "4px",
+      "width": "4px",
+      "height": "4px",
+      "margin-left": "-2px",
+      "border-radius": "50%",
+      "background": "#e9e6dc",
+      "box-shadow": "inset 0 1px 1px #0006"
+    },
+    ".fc-buttons": {
+      "position": "absolute",
+      "left": "92px",
+      "top": "128px",
+      "display": "flex",
+      "gap": "16px"
+    },
+    ".fc-key": {
+      "display": "grid",
+      "justify-items": "center",
+      "gap": "3px",
+      "font": "800 8px/1 var(--fc-font)",
+      "letter-spacing": "0.06em",
+      "color": "#2b2c2f"
+    },
+    ".fc-btn": {
+      "all": "unset",
+      "cursor": "pointer",
+      "width": "18px",
+      "height": "18px",
+      "border-radius": "50%",
+      "background": "radial-gradient(circle at 40% 35%, #fbf8ef, #d9d4c4 70%, #b9b4a5)",
+      "box-shadow": "0 2px 0 #6f6b60, 0 3px 3px #0006",
+      "transition": "transform 0.06s, box-shadow 0.06s"
+    },
+    ".fc-btn:active": {
+      "transform": "translateY(2px)",
+      "box-shadow": "0 0 0 #6f6b60, 0 1px 1px #0006"
+    },
+    ".fc-btn:disabled": {
+      "cursor": "default"
+    },
+    ".focus-clock:not([data-model=\"quartz\"]) .fc-case": {
+      "background": "none",
+      "box-shadow": "none",
+      "border-radius": "0"
+    },
+    ".focus-clock:not([data-model=\"quartz\"]) .fc-case::before, .focus-clock:not([data-model=\"quartz\"]) .fc-dome::after": {
+      "display": "none"
+    },
+    ".focus-clock:not([data-model=\"quartz\"]) .fc-dome": {
+      "position": "static",
+      "background": "none",
+      "box-shadow": "none"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-case, .focus-clock[data-model=\"hourglass\"] .fc-case": {
+      "height": "236px"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-cycle, .focus-clock[data-model=\"hourglass\"] .fc-cycle, .focus-clock[data-model=\"wind-up\"] .fc-tag, .focus-clock[data-model=\"hourglass\"] .fc-tag": {
+      "display": "none"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-digits, .focus-clock[data-model=\"hourglass\"] .fc-digits": {
+      "right": "6px",
+      "top": "4px",
+      "height": "13px"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-bell, .focus-clock[data-model=\"hourglass\"] .fc-bell": {
+      "left": "5px",
+      "right": "auto",
+      "top": "7px",
+      "bottom": "auto",
+      "width": "5px",
+      "height": "5px",
+      "background": "var(--fc-lcd-ink)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-bell::after, .focus-clock[data-model=\"hourglass\"] .fc-bell::after": {
+      "left": "1px",
+      "width": "3px",
+      "height": "1px",
+      "bottom": "-1px"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-btn, .focus-clock[data-model=\"hourglass\"] .fc-btn": {
+      "background": "var(--fc-brass-lt)",
+      "box-shadow": "inset 0 0 0 2px var(--fc-brass), 0 2px 0 var(--fc-brass-sh)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-btn:active, .focus-clock[data-model=\"hourglass\"] .fc-btn:active": {
+      "box-shadow": "inset 0 0 0 2px var(--fc-brass), 0 0 0 var(--fc-brass-sh)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-lcd": {
+      "left": "99px",
+      "top": "150px",
+      "width": "54px",
+      "height": "20px",
+      "margin": "0",
+      "border-radius": "0",
+      "background": "var(--fc-ink)",
+      "box-shadow": "0 0 0 2px var(--fc-cream-dk)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-engraving": {
+      "top": "94px",
+      "bottom": "auto",
+      "font-size": "7px",
+      "letter-spacing": "0.24em",
+      "color": "color-mix(in srgb, var(--fc-ink) 69%, transparent)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-modes": {
+      "left": "70px",
+      "top": "148px"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-modes button": {
+      "color": "color-mix(in srgb, var(--fc-ink) 63%, transparent)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-modes button[aria-checked=\"true\"]": {
+      "color": "var(--fc-ink)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-crown": {
+      "left": "auto",
+      "right": "-6px",
+      "top": "96px",
+      "width": "34px",
+      "height": "34px",
+      "background": "repeating-conic-gradient(var(--fc-brass) 0 15deg, var(--fc-brass-dk) 15deg 30deg)",
+      "box-shadow": "0 2px 0 var(--fc-brass-sh), inset 0 0 0 1px var(--fc-brass-sh)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-crown i": {
+      "inset": "7px",
+      "background": "var(--fc-brass-lt)",
+      "box-shadow": "inset 0 0 0 2px var(--fc-brass)"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-crown i::after": {
+      "background": "var(--fc-brass-dk)",
+      "box-shadow": "none"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-buttons": {
+      "left": "91px",
+      "top": "207px"
+    },
+    ".focus-clock[data-model=\"wind-up\"] .fc-key, .focus-clock[data-model=\"hourglass\"] .fc-key": {
+      "color": "var(--fc-cream)"
+    },
+    ".fc-hand-cycle, .fc-hand-sec": {
+      "transform-box": "view-box",
+      "transform-origin": "62.5px 64px"
+    },
+    ".fc-hand-cycle": {
+      "transform": "rotate(calc(var(--fc-p) * 360deg))",
+      "transition": "transform 0.4s"
+    },
+    ".fc-hand-sec": {
+      "transform": "rotate(calc(var(--fc-sg) * 6deg))"
+    },
+    ".fc-arc": {
+      "stroke-dasharray": "100 100",
+      "stroke-dashoffset": "calc(100 - var(--fc-p) * 100)",
+      "transition": "stroke-dashoffset 0.4s"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-lcd": {
+      "left": "95px",
+      "top": "207px",
+      "width": "60px",
+      "height": "22px",
+      "margin": "0",
+      "border-radius": "0",
+      "background": "var(--fc-brass)",
+      "box-shadow": "inset 0 0 0 1px var(--fc-brass-dk), 0 2px 0 var(--fc-wood-dk)"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-digits": {
+      "top": "5px"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-bell": {
+      "top": "8px"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-engraving": {
+      "display": "none"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-modes": {
+      "left": "50%",
+      "top": "11px",
+      "transform": "translateX(-50%)",
+      "grid-auto-flow": "column",
+      "gap": "12px"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-modes button": {
+      "color": "color-mix(in srgb, var(--fc-cream) 56%, transparent)"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-modes button[aria-checked=\"true\"]": {
+      "color": "var(--fc-cream)"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-crown": {
+      "left": "auto",
+      "right": "4px",
+      "top": "90px",
+      "width": "28px",
+      "height": "28px",
+      "background": "var(--fc-wood)",
+      "box-shadow": "inset 0 0 0 2px var(--fc-wood-dk), 0 2px 0 var(--fc-wood-dk)"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-crown i": {
+      "inset": "6px",
+      "background": "var(--fc-wood-lt)",
+      "box-shadow": "inset 0 0 0 1px var(--fc-wood-dk)"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-crown i::after": {
+      "background": "var(--fc-sand)",
+      "box-shadow": "none"
+    },
+    ".focus-clock[data-model=\"hourglass\"] .fc-buttons": {
+      "left": "34px",
+      "top": "205px",
+      "gap": "118px"
+    },
+    ".fc-sand-top, .fc-sand-bottom": {
+      "transform-box": "view-box",
+      "transition": "transform 0.4s"
+    },
+    ".fc-sand-top": {
+      "transform-origin": "0 56px",
+      "transform": "scaleY(calc(1 - var(--fc-p)))"
+    },
+    ".fc-sand-bottom": {
+      "transform-origin": "0 99px",
+      "transform": "scaleY(var(--fc-p))"
+    },
+    ".fc-stream": {
+      "opacity": "0.9"
+    },
+    ".focus-clock[data-tick=\"odd\"] .fc-stream": {
+      "opacity": "0.45"
+    },
+    ".focus-clock:not([data-state=\"running\"]) .fc-stream": {
+      "opacity": "0"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-case": {
+      "height": "150px"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-crown, .focus-clock[data-model=\"desk\"] .fc-engraving": {
+      "display": "none"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-art": {
+      "height": "150px"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-lcd": {
+      "left": "20px",
+      "top": "18px",
+      "width": "210px",
+      "height": "54px",
+      "margin": "0",
+      "border-radius": "2px",
+      "background": "var(--fc-sage)",
+      "box-shadow": "inset 0 2px 0 #0000002e, 0 0 0 2px var(--fc-sage-edge)"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-digits": {
+      "right": "10px",
+      "top": "12px",
+      "height": "28px"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-tag": {
+      "top": "6px",
+      "bottom": "auto",
+      "left": "8px",
+      "letter-spacing": "0.2em",
+      "color": "color-mix(in srgb, var(--fc-lcd-ink) 55%, transparent)"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-bell": {
+      "top": "16px",
+      "bottom": "auto",
+      "left": "9px",
+      "right": "auto",
+      "background": "color-mix(in srgb, var(--fc-lcd-ink) 55%, transparent)"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-lcd::after": {
+      "content": "\"\"",
+      "position": "absolute",
+      "right": "8px",
+      "top": "6px",
+      "width": "4px",
+      "height": "4px",
+      "background": "var(--fc-signal)"
+    },
+    ".focus-clock[data-model=\"desk\"][data-tick=\"odd\"] .fc-lcd::after, .focus-clock[data-model=\"desk\"]:not([data-state=\"running\"]) .fc-lcd::after": {
+      "opacity": "0.15"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-cycle": {
+      "right": "10px"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-modes": {
+      "left": "20px",
+      "top": "86px",
+      "grid-auto-flow": "column",
+      "gap": "6px"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-modes button, .focus-clock[data-model=\"desk\"] .fc-sound": {
+      "box-sizing": "border-box",
+      "width": "50px",
+      "height": "22px",
+      "justify-content": "center",
+      "border-radius": "11px",
+      "background": "var(--fc-key)",
+      "border": "1px solid var(--fc-alu-edge)",
+      "box-shadow": "0 2px 0 var(--fc-key-sh)",
+      "color": "#2b2b2b",
+      "font": "800 9px/1 var(--fc-font)",
+      "letter-spacing": "0.06em"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-modes button::after, .focus-clock[data-model=\"desk\"] .fc-modes button[aria-checked=\"true\"]::after": {
+      "content": "\"MIN\"",
+      "font-size": "7px",
+      "color": "inherit",
+      "opacity": "0.65"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-modes button[aria-checked=\"true\"]": {
+      "background": "var(--fc-alu)",
+      "box-shadow": "inset 0 2px 0 var(--fc-alu-lo)",
+      "transform": "translateY(2px)",
+      "color": "#111"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-buttons": {
+      "inset": "0",
+      "display": "block"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-key": {
+      "position": "absolute"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-sound": {
+      "left": "128px",
+      "top": "86px",
+      "display": "flex",
+      "align-items": "center",
+      "width": "40px"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-sound .fc-btn": {
+      "position": "absolute",
+      "inset": "-1px",
+      "width": "auto",
+      "height": "auto",
+      "border-radius": "11px",
+      "background": "none",
+      "box-shadow": "none"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-sound:active": {
+      "transform": "translateY(2px)",
+      "box-shadow": "none"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-stand": {
+      "left": "180px",
+      "top": "78px",
+      "display": "flex",
+      "flex-direction": "column-reverse",
+      "align-items": "center",
+      "gap": "4px",
+      "color": "color-mix(in srgb, #2b2b2b 55%, transparent)"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-stand .fc-btn": {
+      "position": "relative",
+      "width": "36px",
+      "height": "36px",
+      "box-sizing": "border-box",
+      "border": "1px solid var(--fc-alu-edge)",
+      "background": "var(--fc-key)",
+      "box-shadow": "0 3px 0 var(--fc-key-sh)"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-stand .fc-btn::after": {
+      "content": "\"\"",
+      "position": "absolute",
+      "left": "12px",
+      "top": "12px",
+      "width": "10px",
+      "height": "10px",
+      "background": "var(--fc-signal)"
+    },
+    ".focus-clock[data-model=\"desk\"] .fc-stand .fc-btn:active": {
+      "transform": "translateY(3px)",
+      "box-shadow": "0 0 0 var(--fc-key-sh)"
+    },
+    "@keyframes fc-lcd": {
+      "50%": {
+        "opacity": "0.12"
+      }
+    },
+    "@keyframes fc-tremor": {
+      "25%": {
+        "transform": "translateX(-1px) rotate(-0.6deg)"
+      },
+      "75%": {
+        "transform": "translateX(1px) rotate(0.6deg)"
+      }
+    },
+    "@keyframes fc-hammer": {
+      "0%, 100%": {
+        "transform": "rotate(-20deg)"
+      },
+      "50%": {
+        "transform": "rotate(20deg)"
+      }
+    },
+    "@keyframes fc-flip": {
+      "to": {
+        "transform": "rotate(360deg)"
+      }
+    },
+    ".focus-clock[data-state=\"done\"][data-model=\"quartz\"] .fc-digits, .focus-clock[data-state=\"done\"][data-model=\"desk\"] .fc-digits": {
+      "animation": "fc-lcd 0.4s steps(1) 6"
+    },
+    ".focus-clock[data-state=\"done\"][data-model=\"wind-up\"] .fc-case": {
+      "animation": "fc-tremor 0.08s linear 28"
+    },
+    ".focus-clock[data-state=\"done\"][data-model=\"wind-up\"] .fc-hammer": {
+      "transform-box": "view-box",
+      "transform-origin": "62.5px 18px",
+      "animation": "fc-hammer 0.08s linear 28"
+    },
+    ".focus-clock[data-state=\"done\"][data-model=\"hourglass\"] .fc-hg-body": {
+      "transform-box": "view-box",
+      "transform-origin": "62.5px 55.5px",
+      "animation": "fc-flip 1.2s cubic-bezier(0.6, 0, 0.3, 1)"
+    },
+    "@media (prefers-reduced-motion: reduce)": {
+      ".focus-clock *, .focus-clock *::after": {
+        "animation": "none !important",
+        "transition": "none !important"
+      }
+    }
+  },
+  "meta": {
+    "uso": {
+      "quando": "Timer de foco ou pomodoro com cara de objeto (relógio de pulso, despertador, cronômetro de mesa ou ampulheta), com ciclo 25/50, som e levantar",
+      "evite": "Contagem até data ou lançamento: countdown; escolher um horário: time-dial; relógio de BPM sem interface: tempo-clock"
+    }
+  },
+  "categories": [
+    "conteudo",
+    "relogio",
+    "timer",
+    "pomodoro",
+    "foco",
+    "lcd",
+    "ampulheta",
+    "pixel"
+  ],
+  "type": "registry:ui"
+}
