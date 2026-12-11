@@ -266,7 +266,11 @@ if (!DEPLOY) {
 }
 
 say("Deploy (Vercel, produção)");
-run("npx vercel deploy --prod --yes");
+// Num worktree não existe .vercel/project.json: a CLI, com --yes, cria um projeto NOVO com o nome da pasta
+// e publica lá (aconteceu: "vanilla-segmented"). Sem o vínculo, o push na main já publica pela integração do GitHub.
+if (!existsSync(join(ROOT, ".vercel", "project.json"))) {
+  console.log("    sem .vercel/project.json nesta pasta (worktree?): deploy pela CLI pulado; o push na main publica pela integração do GitHub");
+} else run("npx vercel deploy --prod --yes");
 
 /*
  * O manifesto anuncia um domínio. Ele resolve?
