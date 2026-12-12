@@ -850,5 +850,57 @@
   "folder-stack": {
     "quando": "Trocar entre três a cinco seções de um projeto ou cliente, mostrando um número-chave de cada uma.",
     "evite": "Mais de cinco seções ou nomes longos, que não cabem na aba."
+  },
+  "type-blocks": {
+    "quando": "Editor de marca, tema ou texto em que a pessoa escolhe o peso do título entre poucas opções e quer ver antes de soltar.",
+    "evite": "Ajuste fino de eixo variável (use um slider) ou listas com mais de seis pesos."
+  },
+  "note-index": {
+    "quando": "Novidades da versão, termos, FAQ ou onboarding em texto com três a nove seções curtas.",
+    "evite": "Documentos longos com subníveis (use um sumário lateral) ou listas que a pessoa filtra."
+  },
+  "visibility-blind": {
+    "quando": "Definir a visibilidade de um documento, quadro ou perfil numa escala do privado ao público.",
+    "evite": "Permissões por pessoa ou por papel (use uma lista de acesso) ou quando os níveis não são uma escala."
+  },
+  "type-gauge": {
+    "quando": "Preferência de tamanho de leitura num app de texto, leitor ou configurações de acessibilidade, com poucos tamanhos fixos.",
+    "evite": "Ajuste livre em pixels ou zoom de página inteira (use um slider ou o zoom do navegador)."
+  },
+  "detent-speed": {
+    "quando": "Players de áudio, vídeo ou aula com poucas velocidades fixas, quando o controle pode ter presença.",
+    "evite": "Valores contínuos ou mais de cinco opções (use um slider) e telas densas de configuração."
+  },
+  "ink-recurrence": {
+    "quando": "Escolher uma entre quatro a oito opções curtas e ordenadas (frequência, prazo, intervalo) em que a palavra é a própria opção.",
+    "evite": "Listas longas ou que a pessoa precisa buscar (use um select com busca) e opções com descrição."
+  },
+  "ticket-roll": {
+    "quando": "Escolher uma quantidade pequena de pessoas ou lugares (1 a 8) num checkout de evento, cinema ou reserva de mesa.",
+    "evite": "Quantidades grandes ou livres (use um campo numérico) e telas densas de formulário."
+  },
+  "soft-lever": {
+    "quando": "Um estado com peso que merece um gesto (publicar, modo manutenção, produção ligada), um por tela.",
+    "evite": "Listas de preferências com muitas chaves (use o switch comum) e estados que mudam sem intenção."
+  },
+  "alert-wire": {
+    "quando": "Configurar o aviso de estoque, saldo ou meta mínima vendo quantos dias recentes teriam disparado.",
+    "evite": "Limites sem histórico pra comparar (use um campo numérico) ou séries com mais de quinze pontos."
+  },
+  "tear-ticket": {
+    "quando": "Confirmar presença, check-in ou resgate de algo único, quando o gesto precisa pesar mais que um clique.",
+    "evite": "Ações frequentes ou em lista (use um botão) e confirmações que precisam de formulário."
+  },
+  "drawer-filter": {
+    "quando": "Loja ou catálogo com 3 a 5 categorias grandes, quando a escolha de categoria é o primeiro gesto da página.",
+    "evite": "Filtros combinados ou muitas categorias (use chips ou uma lista com busca)."
+  },
+  "shade-index": {
+    "quando": "Página de produto com quatro a oito variantes de cor ou acabamento, quando cada uma tem nome próprio.",
+    "evite": "Mais de oito variantes (use filtro), variantes sem nome ou escolha de cor livre (use um seletor de cor)."
+  },
+  "privacy-glass": {
+    "quando": "Saldo, salário, resultado de exame ou qualquer número que a pessoa não quer exposto na tela por padrão.",
+    "evite": "Senhas e campos editáveis (use o botão de mostrar senha) e listas longas de valores."
   }
 }

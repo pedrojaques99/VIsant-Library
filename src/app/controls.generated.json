@@ -11162,5 +11162,161 @@
         }
       ]
     }
+  },
+  "type-blocks": {
+    "componentes": {
+      "TypeBlocks": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "note-index": {
+    "componentes": {
+      "NoteIndex": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "visibility-blind": {
+    "componentes": {
+      "VisibilityBlind": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "type-gauge": {
+    "componentes": {
+      "TypeGauge": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "detent-speed": {
+    "componentes": {
+      "DetentSpeed": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "ink-recurrence": {
+    "componentes": {
+      "InkRecurrence": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "ticket-roll": {
+    "componentes": {
+      "TicketRoll": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "soft-lever": {
+    "componentes": {
+      "SoftLever": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "alert-wire": {
+    "componentes": {
+      "AlertWire": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "tear-ticket": {
+    "componentes": {
+      "TearTicket": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "drawer-filter": {
+    "componentes": {
+      "DrawerFilter": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "shade-index": {
+    "componentes": {
+      "ShadeIndex": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
+  },
+  "privacy-glass": {
+    "componentes": {
+      "PrivacyGlass": [
+        {
+          "prop": "core",
+          "tipo": "chave",
+          "padrao": false,
+          "resumo": null
+        }
+      ]
+    }
   }
 }

@@ -483,5 +483,45 @@
   ],
   "folder-stack": [
     "motion"
+  ],
+  "type-blocks": [
+    "motion"
+  ],
+  "note-index": [
+    "motion"
+  ],
+  "visibility-blind": [
+    "motion"
+  ],
+  "type-gauge": [
+    "motion"
+  ],
+  "detent-speed": [
+    "motion",
+    "react"
+  ],
+  "ink-recurrence": [
+    "motion"
+  ],
+  "ticket-roll": [
+    "motion"
+  ],
+  "soft-lever": [
+    "motion"
+  ],
+  "alert-wire": [
+    "motion"
+  ],
+  "tear-ticket": [
+    "motion"
+  ],
+  "drawer-filter": [
+    "motion"
+  ],
+  "shade-index": [
+    "motion"
+  ],
+  "privacy-glass": [
+    "motion"
   ]
 }

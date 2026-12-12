@@ -19,9 +19,9 @@
   },
   "categories": [
     "controles",
+    "abas",
     "vanilla",
-    "web-component",
-    "abas"
+    "web-component"
   ],
   "type": "registry:lib"
 }

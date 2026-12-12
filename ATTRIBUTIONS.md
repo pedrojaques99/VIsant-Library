@@ -136,5 +136,10 @@ Código próprio. A referência foi só visual e deu o princípio; nenhum layout
 - `hang-tags`: inspirado no princípio de "Freshmart Grocery Shopping | Orbix Studio | Web app", Orbix Studio UI/UX Agency (https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app)
 - `flap-sentence`: inspirado no princípio de "Zello | Real Estate Website Design", Wolf Pixel, Maniruzzaman Jubayer +2 (https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design)
 - `folder-stack`: inspirado no princípio de "Mosby’s Files", tubik studio (https://www.behance.net/gallery/257301831/Mosbys-Files)
+- `alert-wire`: inspirado no princípio de "Healthcare App, Patient Dashboard & Healthtech Branding", Dtail Studio (https://www.behance.net/gallery/257937121/Healthcare-App-Patient-Dashboard-Healthtech-Branding)
+- `tear-ticket`: inspirado no princípio de "Chande Bootcamp 2026", Lumen Studio (https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026)
+- `drawer-filter`: inspirado no princípio de "Ikon Living Website", Loonatiks Design Crew (https://www.behance.net/gallery/235797563/Ikon-Living-Website)
+- `shade-index`: inspirado no princípio de "Bulle — Lip & Cheek Objects", Eprume Design (https://www.behance.net/gallery/258646447/Bulle-Lip-Cheek-Objects2305)
+- `privacy-glass`: inspirado no princípio de "UX/UI Design for Vyra - AI-Powered Health platform", Afterglow Studio (https://www.behance.net/gallery/259307053/UXUI-Design-for-Vyra-AI-Powered-Health-platform)
 
-Sem fonte de terceiros no `meta` do experimento: `compass`, `drip-word`, `ratchet`, `raking-light`, `louver`, `detent-tray`, `toggle-lever`, `point`, `priority-vial`, `swatch-fan`.
+Sem fonte de terceiros no `meta` do experimento: `compass`, `drip-word`, `ratchet`, `raking-light`, `louver`, `detent-tray`, `toggle-lever`, `point`, `priority-vial`, `swatch-fan`, `type-blocks`, `note-index`, `visibility-blind`, `type-gauge`, `detent-speed`, `ink-recurrence`, `ticket-roll`, `soft-lever`.

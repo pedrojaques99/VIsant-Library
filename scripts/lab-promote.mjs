@@ -95,7 +95,9 @@ export function readMeta(src) {
 }
 
 /** O arquivo do lab no padrão do registry. Comportamento e visual iguais; só tokens e imports. */
-export function toRegistry(src, Name) {
+export function toRegistry(raw, Name) {
+  // Peça salva no Windows chega com CRLF: sem normalizar, os imports de `../hooks` e `../types` não casam.
+  const src = raw.replace(/\r\n/g, "\n");
   const { start, end } = readMeta(src);
   let out = src.slice(0, start) + src.slice(end).replace(/^\n/, "");
   out = out.replace(/^import type \{[^}]*\} from "\.\.\/types";\n/m, "");
@@ -261,6 +263,7 @@ export function generate({ shots = [] } = {}) {
   run("npx shadcn@latest build");
   if (shots.length) {
     run("npx vite build");
+    run("node scripts/prerender.mjs"); // as fotos saem das páginas /c/<peça>, que só existem depois disto
     run(`node scripts/capture-registry.mjs --only ${shots.join(",")}`);
   }
 }

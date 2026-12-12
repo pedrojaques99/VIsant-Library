@@ -24,37 +24,37 @@ locally. The taste block below is generated from the numbers; write by hand only
 ## What the taste looks like so far
 
 <!-- lab:taste (written by pnpm lab:sync; edits here are overwritten) -->
-- 21 de 39 aprovados até aqui.
-- Gosta de scroll (input, 4/5) e typography (family, 4/5).
-- Rejeita optics (family, 0/2) e other (family, 0/2).
-- O que mais aprova: "lindo" (1×).
+- 34 de 57 aprovados até aqui.
+- Gosta de scroll (input, 8/10) e pointer (input, 9/12).
+- Rejeita optics (family, 0/2) e bold (intensity, 0/2).
+- O que mais aprova: "sem propósito" (2×).
 - O que mais derruba: "sem propósito" (4×).
 
 | dimensão | valor | kept | discarded | taxa (Beta 1,1) |
 |---|---|---|---|---|
-| input | scroll | 4 | 1 | 71% |
-| input | pointer | 6 | 2 | 70% |
-| input | drag | 7 | 7 | 50% |
-| input | press | 2 | 3 | 43% |
-| input | tilt | 2 | 5 | 33% |
-| family | typography | 4 | 1 | 71% |
-| family | light | 3 | 1 | 67% |
-| family | material | 6 | 4 | 58% |
-| family | mechanical | 6 | 5 | 54% |
+| input | scroll | 8 | 2 | 75% |
+| input | pointer | 9 | 3 | 71% |
+| input | drag | 12 | 7 | 62% |
+| input | tilt | 3 | 5 | 40% |
+| input | press | 2 | 6 | 30% |
+| family | typography | 8 | 3 | 69% |
+| family | light | 5 | 2 | 67% |
+| family | material | 8 | 4 | 64% |
+| family | mechanical | 9 | 6 | 59% |
 | family | fluid | 2 | 2 | 50% |
-| family | ink-print | 0 | 1 | 33% |
+| family | ink-print | 1 | 2 | 40% |
+| family | other | 1 | 2 | 40% |
 | family | optics | 0 | 2 | 25% |
-| family | other | 0 | 2 | 25% |
-| intensity | subtle | 14 | 8 | 63% |
-| intensity | medium | 7 | 8 | 47% |
+| intensity | subtle | 23 | 13 | 63% |
+| intensity | medium | 11 | 8 | 57% |
 | intensity | bold | 0 | 2 | 25% |
-| response | snap | 11 | 6 | 63% |
+| response | snap | 21 | 9 | 69% |
+| response | spring | 11 | 11 | 50% |
 | response | inertia | 2 | 2 | 50% |
-| response | spring | 8 | 9 | 47% |
 | response | direct | 0 | 1 | 33% |
 
-Motivos ao aprovar: lindo 1. Ao descartar: sem propósito 4, confuso 1, lento demais 1.
-Fontes: behance/graphic-design 1/1 (67%), behance/ui-ux 10/18 (55%), lab 10/20 (50%).
+Motivos ao aprovar: sem propósito 2, já vi 1, lindo 1, óbvio 1, surpreendente 1, útil 1. Ao descartar: sem propósito 4, confuso 1, já vi 1, lento demais 1.
+Fontes: behance/graphic-design 1/1 (67%), lab 18/29 (61%), behance/ui-ux 15/27 (55%).
 <!-- /lab:taste -->
 
 ## Prontos pra colher
@@ -74,6 +74,11 @@ one into `registry/` with `lab:promote` (one file per piece, lab/RULES.md).
 - `2026-11-30-frase` · Frase de agendamento · @visant/flap-sentence · https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design
 - `2026-11-30-etiquetas` · Etiquetas de categoria · @visant/hang-tags · https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app
 - `2026-11-30-pastas-v2` · Pastas v2 · @visant/folder-stack · https://www.behance.net/gallery/257301831/Mosbys-Files
+- `2026-12-10-vidro` · Vidro · lab/components/2026-12-10-vidro.tsx (a promover) · https://www.behance.net/gallery/259307053/UXUI-Design-for-Vyra-AI-Powered-Health-platform
+- `2026-12-04-gaveteiro` · Gaveteiro · lab/components/2026-12-04-gaveteiro.tsx (a promover) · https://www.behance.net/gallery/235797563/Ikon-Living-Website
+- `2026-12-04-canhoto-v2` · Canhoto v2 · lab/components/2026-12-04-canhoto-v2.tsx (a promover) · https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026
+- `2026-12-02-fio` · Fio de alerta · lab/components/2026-12-02-fio.tsx (a promover) · https://www.behance.net/gallery/257937121/Healthcare-App-Patient-Dashboard-Healthtech-Branding
+- `2026-12-09-tom` · Tom · lab/components/2026-12-09-tom.tsx (a promover) · https://www.behance.net/gallery/258646447/Bulle-Lip-Cheek-Objects2305
 <!-- /lab:colher -->
 
 ## Log
@@ -135,3 +140,38 @@ one into `registry/` with `lab:promote` (one file per piece, lab/RULES.md).
 - 2026-12-01 · promoted · `2026-11-30-leque` → registry `swatch-fan`
 - 2026-12-01 · promoted · `2026-11-30-pastas-v2` → registry `folder-stack`
 - 2026-12-01 · lição · "refinar/melhorar a animação" se repete em 3 peças (canhoto, detent, pastas-v2), e "precisa de movimento" no leque: peça nova já nasce com o movimento de abrir/fechar respondendo ao gesto, transições com mola e sombra contida, não estática nem com animação de enfeite.
+- 2026-12-11 · kept · `2026-12-10-bilhete` · tá meio bugado ainda, faltou interatividade com mouse, etc · via /lab
+- 2026-12-11 · kept · `2026-12-10-toggle-v2` · já não tem? · via /lab
+- 2026-12-11 · kept · `2026-12-09-detent-v2` · surpreendente · via /lab
+- 2026-12-11 · kept · `2026-12-09-tinta` · já vi · mais fluido · via /lab
+- 2026-12-11 · kept · `2026-12-03-indice` · útil, óbvio · via /lab
+- 2026-12-11 · kept · `2026-12-03-louver-v2` · sem propósito · via /lab
+- 2026-12-11 · kept · `2026-12-04-corpo` · sem propósito · via /lab
+- 2026-12-11 · kept · `2026-12-02-tipo` · pode tirar os labels de cima, deixa mais minimal, sem ser mudar type mas outra coisa mais minimal, um icon ou algo assim · via /lab
+- 2026-12-11 · discarded · `2026-12-01-foco` · mt simples · via /lab
+- 2026-12-11 · kept · `2026-12-10-vidro` · dahora ein · via /lab
+- 2026-12-11 · kept · `2026-12-04-gaveteiro` · mostrar os cards dentro, clickáveis · via /lab
+- 2026-12-11 · kept · `2026-12-04-canhoto-v2` · ta bugada a animacao, e tira essa listra com cor na esquerda · via /lab
+- 2026-12-11 · discarded · `2026-12-03-icone` · bugado · via /lab
+- 2026-12-11 · discarded · `2026-12-02-teclas-modo-v2` · bugado animacao · via /lab
+- 2026-12-11 · kept · `2026-12-02-fio` · dahora mas sem proposito, pode tirar essa quantidade de label de cima · via /lab
+- 2026-12-11 · discarded · `2026-12-01-passos` · ta bugado · via /lab
+- 2026-12-11 · discarded · `2026-12-01-fuso-v2` · já vi · via /lab
+- 2026-12-11 · kept · `2026-12-09-tom` · poderia ter diferentes formas, ou fazer um batom mesmo pra escolher o tom, mas deixa os tom com color bullet · via /lab
+- 2026-12-12 · promoted · `2026-12-02-tipo` → registry `type-blocks`
+- 2026-12-12 · promoted · `2026-12-03-indice` → registry `note-index`
+- 2026-12-12 · promoted · `2026-12-03-louver-v2` → registry `visibility-blind`
+- 2026-12-12 · promoted · `2026-12-04-corpo` → registry `type-gauge`
+- 2026-12-12 · promoted · `2026-12-09-detent-v2` → registry `detent-speed`
+- 2026-12-12 · promoted · `2026-12-09-tinta` → registry `ink-recurrence`
+- 2026-12-12 · promoted · `2026-12-10-bilhete` → registry `ticket-roll`
+- 2026-12-12 · promoted · `2026-12-10-toggle-v2` → registry `soft-lever`
+- 2026-12-12 · promoted · `2026-12-02-fio` → registry `alert-wire`
+- 2026-12-12 · promoted · `2026-12-04-canhoto-v2` → registry `tear-ticket`
+- 2026-12-12 · promoted · `2026-12-04-gaveteiro` → registry `drawer-filter`
+- 2026-12-12 · promoted · `2026-12-09-tom` → registry `shade-index`
+- 2026-12-12 · promoted · `2026-12-10-vidro` → registry `privacy-glass`
+- 2026-12-12 · lição · "bugado" apareceu em passos, icone, teclas-modo-v2, bilhete e canhoto-v2: fotografar a peça no MEIO do gesto e soltando no meio, com mouse e com toque, antes de publicar; o visual parado não mostra o defeito.
+- 2026-12-12 · lição · peça de scroll também precisa aceitar o mouse arrastando e o clique (bilhete: "faltou interatividade com mouse"), não só a roda.
+- 2026-12-12 · lição · tirar os rótulos de cima (tipo, fio): título curto no máximo, o resto quem diz é o objeto.
+- 2026-12-12 · lição · conferir a peça no cartão REAL de /lab: interação é quadrada e sobram uns 235px de altura útil no celular e no tablet; a bancada sozinha não mostra o corte.

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ink-recurrence",
+  "title": "Recorrência a tinta",
+  "author": "Visant Labs <visantsupply@gmail.com>",
+  "description": "Escolher a frequência de um envio rolando uma lista curta de palavras vazadas; a que trava na linha ganha a tinta, com um leve fora de registro que se acerta.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/visant/ui/ink-recurrence.tsx",
+      "content": "\"use client\";\n\n/*\n * TINTA: how often a report repeats, picked by scrolling a short list of words\n * set large and hollow. The list snaps one word into the reading line, and only\n * when it locks does that word take the ink: the solid layer lands on the\n * outline a few pixels off register and slides home, like a second colour pass.\n * While you scroll nothing is inked, so the eye reads \"choosing\", then \"chosen\".\n */\nimport * as React from \"react\";\nimport { animate, motion, useMotionValue, useReducedMotion } from \"motion/react\";\n\nconst OPTS = [\"Diário\", \"Semanal\", \"Quinzenal\", \"Mensal\", \"Trimestral\", \"Anual\"];\nconst WHEN = [\"todo dia\", \"toda segunda\", \"a cada 15 dias\", \"todo dia 1º\", \"a cada 3 meses\", \"todo 2 de janeiro\"];\nconst N = OPTS.length;\nconst OFF = { x: 5, y: -3 }; // the second pass lands off register, then slides home\n\nexport function InkRecurrence({ core = false }: { /** Só o núcleo: sem leitura nem texto, pro card do catálogo. */ core?: boolean } = {}) {\n  const reduce = useReducedMotion();\n  const L = core ? 64 : 56; // one line, px\n  const box = React.useRef<HTMLDivElement>(null);\n  const [at, setAt] = React.useState(1);\n  const [inked, setInked] = React.useState(1);\n  const x = useMotionValue(0);\n  const y = useMotionValue(0);\n  const idle = React.useRef(0);\n\n  React.useLayoutEffect(() => {\n    box.current?.scrollTo({ top: L }); // born on \"Semanal\", already inked\n  }, [L]);\n  React.useEffect(() => () => window.clearTimeout(idle.current), []);\n\n  const lock = (i: number) => {\n    setInked(i);\n    if (reduce) return;\n    x.jump(OFF.x);\n    y.jump(OFF.y);\n    const s = { type: \"spring\", stiffness: 380, damping: 22 } as const;\n    animate(x, 0, s);\n    animate(y, 0, s);\n  };\n\n  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {\n    const i = Math.max(0, Math.min(N - 1, Math.round(e.currentTarget.scrollTop / L)));\n    if (i !== at) setAt(i);\n    if (i !== inked) setInked(-1); // lift the ink as soon as the word leaves the line\n    window.clearTimeout(idle.current);\n    idle.current = window.setTimeout(() => lock(i), 90);\n  };\n\n  return (\n    <div className={`flex h-full w-full flex-col justify-center ${core ? \"px-4\" : \"gap-4 rounded-[var(--r-surface)] bg-card p-5\"}`}>\n      {!core && (\n        <div className=\"flex items-baseline justify-between gap-3\">\n          <span className=\"text-[15px] font-medium tracking-[-0.01em] text-foreground\">Relatório de vendas</span>\n          <span className=\"font-mono text-[12px] uppercase tracking-[0.16em] text-muted-foreground\">repetir</span>\n        </div>\n      )}\n      <div className=\"relative\" style={{ height: L * 3 }}>\n        {/* the reading line: two hairlines and one small mark, the only colour on the card */}\n        <span aria-hidden className=\"pointer-events-none absolute inset-x-0 border-y border-border\" style={{ top: L, height: L }} />\n        <span aria-hidden className=\"pointer-events-none absolute left-0 h-[12px] w-[3px] -translate-y-1/2 rounded-full bg-[var(--chart-1)]\" style={{ top: L * 1.5 }} />\n        <div\n          ref={box}\n          data-lab-target=\"\"\n          tabIndex={0}\n          role=\"listbox\"\n          aria-label=\"Repetir o relatório\"\n          aria-activedescendant={`tinta-${at}`}\n          onScroll={onScroll}\n          onKeyDown={(e) => {\n            const d = e.key === \"ArrowDown\" ? 1 : e.key === \"ArrowUp\" ? -1 : 0;\n            if (!d) return;\n            e.preventDefault();\n            box.current?.scrollTo({ top: Math.max(0, Math.min(N - 1, at + d)) * L, behavior: reduce ? \"auto\" : \"smooth\" });\n          }}\n          className=\"relative h-full touch-pan-y snap-y snap-mandatory overflow-y-scroll outline-none [mask-image:linear-gradient(180deg,transparent,black_30%,black_70%,transparent)] [scrollbar-width:none] focus-visible:[box-shadow:var(--focus)] [&::-webkit-scrollbar]:hidden\"\n        >\n          <ul style={{ paddingBlock: L }}>\n            {OPTS.map((w, i) => (\n              <li\n                key={w}\n                id={`tinta-${i}`}\n                role=\"option\"\n                aria-selected={i === inked}\n                style={{ height: L }}\n                className={`relative flex snap-center items-center pl-4 font-semibold leading-none tracking-[-0.045em] ${core ? \"text-[46px]\" : \"text-[40px]\"}`}\n              >\n                {/* the plate: the word as an outline, always there */}\n                <span className=\"text-transparent [-webkit-text-stroke:1px_var(--muted-foreground)]\">{w}</span>\n                {/* the ink: the same word, solid, only on the locked line */}\n                <motion.span\n                  aria-hidden\n                  style={i === inked ? { x, y } : undefined}\n                  className={`absolute left-4 text-foreground transition-opacity ${i === inked ? \"opacity-100 duration-[var(--dur-fast)]\" : \"opacity-0 duration-[var(--dur-base)]\"}`}\n                >\n                  {w}\n                </motion.span>\n              </li>\n            ))}\n          </ul>\n        </div>\n      </div>\n      {!core && (\n        <p aria-live=\"polite\" className=\"text-[13px] leading-snug text-muted-foreground\">\n          {inked >= 0 ? `Chega no seu e-mail ${WHEN[inked]}, às 8h.` : \"Solte pra escolher.\"}\n        </p>\n      )}\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "uso": {
+      "quando": "Escolher uma entre quatro a oito opções curtas e ordenadas (frequência, prazo, intervalo) em que a palavra é a própria opção.",
+      "evite": "Listas longas ou que a pessoa precisa buscar (use um select com busca) e opções com descrição."
+    }
+  },
+  "categories": [
+    "controles",
+    "recorrencia",
+    "frequencia",
+    "agendamento",
+    "seletor",
+    "rolagem",
+    "tipografia"
+  ],
+  "type": "registry:ui"
+}

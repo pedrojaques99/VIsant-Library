@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-10",
-  "n": 39,
-  "kept": 21,
+  "updated": "2026-12-12",
+  "n": 57,
+  "kept": 34,
   "decisions": [
     {
       "id": "2026-11-01-herbario",
@@ -672,53 +672,372 @@
       "motivos": [],
       "reason": "precisa refinar a animacao e diminuir drop shadow",
       "at": "2026-11-30"
+    },
+    {
+      "id": "2026-12-10-bilhete",
+      "kind": "experiment",
+      "title": "Bilhete",
+      "metaphor": "BILHETE: how many tickets, picked by pulling them off a roll. Scroll and the\n paper strip feeds up out of a red enamel dispenser one ticket at a time; it\n snaps on each perforation, the mouth of the box gives, and the number on the\n ticket that just came out is the count. More people, more paper in your hand.",
+      "tags": {
+        "input": "scroll",
+        "family": "other",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "status": "kept",
+      "motivos": [],
+      "reason": "tá meio bugado ainda, faltou interatividade com mouse, etc",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-10-toggle-v2",
+      "kind": "experiment",
+      "title": "Toggle v2",
+      "metaphor": "TOGGLE v2: the production switch, rebuilt with no lines at all. One soft\n plate, one oval well pressed into it, one lever with a round cap. Push the\n lever past centre and it falls to the other side on a gentle spring; its\n shadow slides the other way and a small light wakes up when it is live.",
+      "tags": {
+        "input": "drag",
+        "family": "mechanical",
+        "intensity": "medium",
+        "response": "snap"
+      },
+      "status": "kept",
+      "motivos": [],
+      "reason": "já não tem?",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-09-detent-v2",
+      "kind": "experiment",
+      "title": "Detent v2",
+      "metaphor": "DETENT v2: playback speed set by tipping a machined tray with five dimples. The\n steel ball is simulated (gravity, a well per dimple, friction), so it hesitates\n on the lip, drops in, rocks and settles, and its grain turns as it rolls.",
+      "tags": {
+        "input": "tilt",
+        "family": "mechanical",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "status": "kept",
+      "motivos": [
+        "surpreendente"
+      ],
+      "reason": "",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-09-tinta",
+      "kind": "experiment",
+      "title": "Tinta",
+      "metaphor": "TINTA: how often a report repeats, picked by scrolling a short list of words\n set large and hollow. The list snaps one word into the reading line, and only\n when it locks does that word take the ink: the solid layer lands on the\n outline a few pixels off register and slides home, like a second colour pass.\n While you scroll nothing is inked, so the eye reads \"choosing\", then \"chosen\".",
+      "tags": {
+        "input": "scroll",
+        "family": "ink-print",
+        "intensity": "medium",
+        "response": "snap"
+      },
+      "status": "kept",
+      "motivos": [
+        "já vi"
+      ],
+      "reason": "mais fluido",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-03-indice",
+      "kind": "experiment",
+      "title": "Índice",
+      "metaphor": "ÍNDICE: release notes read in a native scroller, with the number of the note\n you are on set big beside them. As a heading crosses the reading line the\n numeral rolls to it on a spring, so you always know where you are in the list\n without a progress bar, a sidebar or a second glance.",
+      "tags": {
+        "input": "scroll",
+        "family": "typography",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "status": "kept",
+      "motivos": [
+        "útil",
+        "óbvio"
+      ],
+      "reason": "",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-03-louver-v2",
+      "kind": "experiment",
+      "title": "Louver v2",
+      "metaphor": "LOUVER v2: who can see this document, set by turning a window blind. Closed\n slats = only you; each detent of scroll turns every blade further in\n perspective, more daylight comes through the gaps and lands on the sill, and\n the audience widens with it: team, company, anyone with the link, public.\n Under reduced motion the blades land on the nearest detent instead of\n travelling with the finger.",
+      "tags": {
+        "input": "scroll",
+        "family": "light",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "status": "kept",
+      "motivos": [
+        "sem propósito"
+      ],
+      "reason": "",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-04-corpo",
+      "kind": "experiment",
+      "title": "Corpo",
+      "metaphor": "CORPO: the reading size, chosen with a printer's type gauge. A cream card\n prints \"Aa\" in five bodies; a clear acetate rider with a red hairline rides\n the card, jumps from body to body under your pointer and leans with the speed\n of the move. The text above is already set in the body under the hairline;\n let go and that body stays.",
+      "tags": {
+        "input": "pointer",
+        "family": "typography",
+        "intensity": "medium",
+        "response": "snap"
+      },
+      "status": "kept",
+      "motivos": [
+        "sem propósito"
+      ],
+      "reason": "",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-02-tipo",
+      "kind": "experiment",
+      "title": "Tipo",
+      "metaphor": "TIPO: five wood type blocks in a composing tray, one per font weight. The block\n under your pointer jumps up out of the line with its letter inked, and the\n headline above is set in that weight; let go and the weight stays.",
+      "tags": {
+        "input": "pointer",
+        "family": "typography",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "status": "kept",
+      "motivos": [],
+      "reason": "pode tirar os labels de cima, deixa mais minimal, sem ser mudar type mas outra coisa mais minimal, um icon ou algo assim",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-01-foco",
+      "kind": "experiment",
+      "title": "Foco",
+      "metaphor": "FOCO: a pricing table read under a single band of light. The band snaps to the\n plan under your pointer and the other two fall back to quiet type, so comparing\n three plans is reading one at a time; let go and that plan is the one you take.",
+      "tags": {
+        "input": "pointer",
+        "family": "light",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "status": "discarded",
+      "motivos": [],
+      "reason": "mt simples",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-10-vidro",
+      "kind": "component",
+      "title": "Vidro",
+      "metaphor": "VIDRO: hide or show a balance by sliding a slab of frosted glass. Closed, the\n numbers sit under the frost, readable as shape and colour, never as digits.\n Drag the slab aside (or tap it) and it glides to a stop at the edge of the\n tray, its thick edge catching the light; slide it back and the money goes\n quiet again. The privacy toggle of every bank app, as a thing you hold.",
+      "tags": {
+        "input": "drag",
+        "family": "material",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/259307053/UXUI-Design-for-Vyra-AI-Powered-Health-platform",
+      "status": "kept",
+      "motivos": [],
+      "reason": "dahora ein",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-04-gaveteiro",
+      "kind": "component",
+      "title": "Gaveteiro",
+      "metaphor": "GAVETEIRO: filter a catalog by pulling a drawer. Each drawer of a walnut\n cabinet carries its category on a brass label plate, name set large with the\n count in brackets beside it. Pull one down and it comes forward out of the\n cabinet, its inside showing above the face: that category is the filter.\n Pulling another closes the first; pushing the open one back shows everything.",
+      "tags": {
+        "input": "drag",
+        "family": "mechanical",
+        "intensity": "medium",
+        "response": "spring"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/235797563/Ikon-Living-Website",
+      "status": "kept",
+      "motivos": [],
+      "reason": "mostrar os cards dentro, clickáveis",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-04-canhoto-v2",
+      "kind": "component",
+      "title": "Canhoto v2",
+      "metaphor": "CANHOTO v2: confirm attendance by tearing the stub off a ticket, now with a\n tear you can see. As you drag, the stub peels from the top corner around the\n one point still holding it, lifts off the paper with its shadow, and the torn\n fibres run down the perforation as far as the tear has gone. Past the line it\n comes off and falls away, the ticket keeps its ragged edge and takes an ink\n stamp; short of it, the stub springs back into the perforation.",
+      "tags": {
+        "input": "drag",
+        "family": "material",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026",
+      "status": "kept",
+      "motivos": [],
+      "reason": "ta bugada a animacao, e tira essa listra com cor na esquerda",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-03-icone",
+      "kind": "component",
+      "title": "Ícone do projeto",
+      "metaphor": "ÍCONE: pick the icon a project wears. Every glyph waits in line weight; the one\n you press fills with ink from the exact point your finger landed, and the one\n it replaces drains back to line. No highlight box, no check mark: the state is\n the icon's own variant, line or solid, so the grid stays calm and the choice is\n still obvious from across the room.",
+      "tags": {
+        "input": "press",
+        "family": "ink-print",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/255128217/Core-Icons",
+      "status": "discarded",
+      "motivos": [],
+      "reason": "bugado",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-02-teclas-modo-v2",
+      "kind": "component",
+      "title": "Teclas de modo v2",
+      "metaphor": "MODE v2: the same bank of latching push keys, but now each mode brings its own\n light. Latching a key floods the panel with that mode's colour from the key\n outward: the cap, the trace and the resting keys all take the tint, so the\n theme itself says which mode is on.",
+      "tags": {
+        "input": "press",
+        "family": "mechanical",
+        "intensity": "subtle",
+        "response": "spring"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/230911983/Solithic-Energy-SaaS-Dashboard-UX-UI-Design",
+      "status": "discarded",
+      "motivos": [],
+      "reason": "bugado animacao",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-02-fio",
+      "kind": "component",
+      "title": "Fio de alerta",
+      "metaphor": "FIO: set the level that should warn you by dragging a taut wire across a row of\n glass tubes, one per day, each filled with light. Every tube that does not reach\n the wire loses its light and turns to ink, so the limit is chosen by seeing which\n days would have warned you. The wire bows with the speed of the drag and hums\n back to straight when it lands on the next whole step.",
+      "tags": {
+        "input": "drag",
+        "family": "light",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/257937121/Healthcare-App-Patient-Dashboard-Healthtech-Branding",
+      "status": "kept",
+      "motivos": [],
+      "reason": "dahora mas sem proposito, pode tirar essa quantidade de label de cima",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-01-passos",
+      "kind": "component",
+      "title": "Passos de configuração",
+      "metaphor": "PASSOS: a setup checklist set as one centred column of type. Only the step you\n are on is in full ink; hold it and the accent runs through the words left to\n right, and when it reaches the end the step is done and the column moves up\n one line to the next. A hold, not a tap, because each step is a commitment.",
+      "tags": {
+        "input": "press",
+        "family": "typography",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/253988735/Studio-6-Contemporary-Photography-Gallery-Website",
+      "status": "discarded",
+      "motivos": [],
+      "reason": "ta bugado",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-01-fuso-v2",
+      "kind": "component",
+      "title": "Leitor de fuso v2",
+      "metaphor": "ZONE: pick a time zone by sliding a strip of film under a reader.",
+      "tags": {
+        "input": "scroll",
+        "family": "typography",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/257630935/Artemii-Lebedev-Portfolio-26",
+      "status": "discarded",
+      "motivos": [
+        "já vi"
+      ],
+      "reason": "",
+      "at": "2026-12-11"
+    },
+    {
+      "id": "2026-12-09-tom",
+      "kind": "component",
+      "title": "Tom",
+      "metaphor": "TOM: pick the shade of a product from a quiet index of names. Sweep the list\n (mouse over it, finger along it) and a small dot rides beside the name you\n are on while the stage beside it shows only that one shade, large, on its\n own. Letting go keeps it. One object at a time: no grid of chips, no ring\n around a swatch, the name is the control and the colour is the answer.",
+      "tags": {
+        "input": "pointer",
+        "family": "typography",
+        "intensity": "subtle",
+        "response": "snap"
+      },
+      "gallery": "ui-ux",
+      "source": "https://www.behance.net/gallery/258646447/Bulle-Lip-Cheek-Objects2305",
+      "status": "kept",
+      "motivos": [],
+      "reason": "poderia ter diferentes formas, ou fazer um batom mesmo pra escolher o tom, mas deixa os tom com color bullet",
+      "at": "2026-12-11"
     }
   ],
   "board": {
     "input": {
       "drag": {
-        "kept": 7,
+        "kept": 12,
         "discarded": 7,
-        "n": 14,
-        "rate": 0.5
+        "n": 19,
+        "rate": 0.6190476190476191
       },
       "tilt": {
-        "kept": 2,
+        "kept": 3,
         "discarded": 5,
-        "n": 7,
-        "rate": 0.3333333333333333
+        "n": 8,
+        "rate": 0.4
       },
       "scroll": {
-        "kept": 4,
-        "discarded": 1,
-        "n": 5,
-        "rate": 0.7142857142857143
+        "kept": 8,
+        "discarded": 2,
+        "n": 10,
+        "rate": 0.75
       },
       "pointer": {
-        "kept": 6,
-        "discarded": 2,
-        "n": 8,
-        "rate": 0.7
+        "kept": 9,
+        "discarded": 3,
+        "n": 12,
+        "rate": 0.7142857142857143
       },
       "press": {
         "kept": 2,
-        "discarded": 3,
-        "n": 5,
-        "rate": 0.42857142857142855
+        "discarded": 6,
+        "n": 8,
+        "rate": 0.3
       }
     },
     "family": {
       "mechanical": {
-        "kept": 6,
-        "discarded": 5,
-        "n": 11,
-        "rate": 0.5384615384615384
+        "kept": 9,
+        "discarded": 6,
+        "n": 15,
+        "rate": 0.5882352941176471
       },
       "ink-print": {
-        "kept": 0,
-        "discarded": 1,
-        "n": 1,
-        "rate": 0.3333333333333333
+        "kept": 1,
+        "discarded": 2,
+        "n": 3,
+        "rate": 0.4
       },
       "fluid": {
         "kept": 2,
@@ -733,42 +1052,42 @@
         "rate": 0.25
       },
       "typography": {
-        "kept": 4,
-        "discarded": 1,
-        "n": 5,
-        "rate": 0.7142857142857143
+        "kept": 8,
+        "discarded": 3,
+        "n": 11,
+        "rate": 0.6923076923076923
       },
       "light": {
-        "kept": 3,
-        "discarded": 1,
-        "n": 4,
+        "kept": 5,
+        "discarded": 2,
+        "n": 7,
         "rate": 0.6666666666666666
       },
       "material": {
-        "kept": 6,
+        "kept": 8,
         "discarded": 4,
-        "n": 10,
-        "rate": 0.5833333333333334
+        "n": 12,
+        "rate": 0.6428571428571429
       },
       "other": {
-        "kept": 0,
+        "kept": 1,
         "discarded": 2,
-        "n": 2,
-        "rate": 0.25
+        "n": 3,
+        "rate": 0.4
       }
     },
     "intensity": {
       "subtle": {
-        "kept": 14,
-        "discarded": 8,
-        "n": 22,
-        "rate": 0.625
+        "kept": 23,
+        "discarded": 13,
+        "n": 36,
+        "rate": 0.631578947368421
       },
       "medium": {
-        "kept": 7,
+        "kept": 11,
         "discarded": 8,
-        "n": 15,
-        "rate": 0.47058823529411764
+        "n": 19,
+        "rate": 0.5714285714285714
       },
       "bold": {
         "kept": 0,
@@ -779,16 +1098,16 @@
     },
     "response": {
       "snap": {
-        "kept": 11,
-        "discarded": 6,
-        "n": 17,
-        "rate": 0.631578947368421
+        "kept": 21,
+        "discarded": 9,
+        "n": 30,
+        "rate": 0.6875
       },
       "spring": {
-        "kept": 8,
-        "discarded": 9,
-        "n": 17,
-        "rate": 0.47368421052631576
+        "kept": 11,
+        "discarded": 11,
+        "n": 22,
+        "rate": 0.5
       },
       "inertia": {
         "kept": 2,
@@ -806,20 +1125,26 @@
   },
   "motivos": {
     "kept": {
-      "lindo": 1
+      "lindo": 1,
+      "surpreendente": 1,
+      "já vi": 1,
+      "útil": 1,
+      "óbvio": 1,
+      "sem propósito": 2
     },
     "discarded": {
       "sem propósito": 4,
       "lento demais": 1,
-      "confuso": 1
+      "confuso": 1,
+      "já vi": 1
     }
   },
   "sources": {
     "behance/ui-ux": {
-      "kept": 10,
-      "discarded": 8,
-      "n": 18,
-      "rate": 0.55
+      "kept": 15,
+      "discarded": 12,
+      "n": 27,
+      "rate": 0.5517241379310345
     },
     "behance/graphic-design": {
       "kept": 1,
@@ -828,10 +1153,10 @@
       "rate": 0.6666666666666666
     },
     "lab": {
-      "kept": 10,
-      "discarded": 10,
-      "n": 20,
-      "rate": 0.5
+      "kept": 18,
+      "discarded": 11,
+      "n": 29,
+      "rate": 0.6129032258064516
     }
   }
 }

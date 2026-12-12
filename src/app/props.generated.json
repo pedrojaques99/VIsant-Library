@@ -20482,5 +20482,200 @@
         }
       ]
     }
+  ],
+  "type-blocks": [
+    {
+      "nome": "TypeBlocks",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "note-index": [
+    {
+      "nome": "NoteIndex",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "visibility-blind": [
+    {
+      "nome": "VisibilityBlind",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "type-gauge": [
+    {
+      "nome": "TypeGauge",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "detent-speed": [
+    {
+      "nome": "DetentSpeed",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "ink-recurrence": [
+    {
+      "nome": "InkRecurrence",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "ticket-roll": [
+    {
+      "nome": "TicketRoll",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "soft-lever": [
+    {
+      "nome": "SoftLever",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "alert-wire": [
+    {
+      "nome": "AlertWire",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "tear-ticket": [
+    {
+      "nome": "TearTicket",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "drawer-filter": [
+    {
+      "nome": "DrawerFilter",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "shade-index": [
+    {
+      "nome": "ShadeIndex",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
+  ],
+  "privacy-glass": [
+    {
+      "nome": "PrivacyGlass",
+      "descricao": null,
+      "props": [
+        {
+          "nome": "core",
+          "tipo": "boolean",
+          "obrigatoria": false,
+          "padrao": "false",
+          "descricao": null
+        }
+      ]
+    }
   ]
 }

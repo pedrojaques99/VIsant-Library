@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "shade-index",
+  "title": "Índice de tons",
+  "author": "Visant Labs <visantsupply@gmail.com>",
+  "description": "Escolher a variante de um produto passando o dedo por uma coluna de nomes: um ponto acompanha o nome e o palco ao lado mostra só aquele tom, grande.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "@visant/use-idle"
+  ],
+  "files": [
+    {
+      "path": "registry/visant/ui/shade-index.tsx",
+      "content": "\"use client\";\n\n/*\n * TOM: pick the shade of a product from a quiet index of names. Sweep the list\n * (mouse over it, finger along it) and a small dot rides beside the name you\n * are on while the stage beside it shows only that one shade, large, on its\n * own. Letting go keeps it. One object at a time: no grid of chips, no ring\n * around a swatch, the name is the control and the colour is the answer.\n */\nimport * as React from \"react\";\nimport { motion, useReducedMotion, useSpring, useTransform } from \"motion/react\";\nimport { useIdle } from \"@/hooks/use-idle\";\n\nconst m = (a: number, x: string, y: string) => `color-mix(in oklab, ${x} ${a}%, ${y})`;\nconst R = \"var(--destructive)\";\nconst SHADES = [\n  { name: \"Rosa seco\", fill: m(42, R, \"white\") },\n  { name: \"Argila\", fill: m(55, m(50, R, \"var(--chart-5)\"), \"white\") },\n  { name: \"Coral\", fill: m(78, m(60, R, \"var(--chart-5)\"), \"white\") },\n  { name: \"Tijolo\", fill: m(72, R, \"black\") },\n  { name: \"Cacau\", fill: m(38, R, \"black\") },\n  { name: \"Vinho\", fill: m(52, m(85, R, \"var(--chart-4)\"), \"black\") },\n];\nconst N = SHADES.length;\nconst clamp = (v: number) => Math.max(0, Math.min(N - 1, v));\n\nexport function ShadeIndex({ core = false }: { /** Só o núcleo: índice e palco, sem preço nem botão. */ core?: boolean } = {}) {\n  const reduce = useReducedMotion();\n  const list = React.useRef<HTMLDivElement>(null);\n  const [kept, setKept] = React.useState(1);\n  const [at, setAt] = React.useState(1);\n  const down = React.useRef(false);\n  const row = core ? 34 : 32; // px per name\n  const f = useSpring(1, { stiffness: 520, damping: 38 });\n  const dotY = useTransform(f, (v) => v * row);\n  const breath = useSpring(1, { stiffness: 300, damping: 24 });\n\n  const show = React.useCallback(\n    (i: number) => {\n      setAt(i);\n      if (reduce) return f.jump(i);\n      f.set(i);\n      breath.jump(0.94);\n      breath.set(1);\n    },\n    [f, breath, reduce],\n  );\n  const poke = useIdle(list, () => show((at + 1) % N), 2400);\n  const idx = (e: React.PointerEvent) => {\n    const r = e.currentTarget.getBoundingClientRect();\n    return clamp(Math.floor(((e.clientY - r.top) / r.height) * N));\n  };\n  const keep = (i: number) => {\n    if (i !== kept) navigator.vibrate?.(6);\n    setKept(i);\n    show(i);\n  };\n  const move = (e: React.PointerEvent) => {\n    if (e.pointerType !== \"mouse\" && !down.current) return;\n    poke();\n    const i = idx(e);\n    if (i !== at) show(i);\n  };\n\n  return (\n    <div className={`flex h-full w-full items-center ${core ? \"justify-center gap-7 px-4\" : \"flex-col items-stretch gap-5 rounded-[var(--r-surface)] bg-card p-5\"}`}>\n      <div className={`flex items-center ${core ? \"gap-7\" : \"justify-between gap-5\"}`}>\n        {/* the index: names only, a dot beside the one on stage */}\n        <div\n          ref={list}\n          role=\"radiogroup\"\n          aria-label=\"Tom\"\n          data-lab-target=\"\"\n          className=\"relative cursor-pointer touch-none select-none py-1 pl-5\"\n          onPointerDown={(e) => {\n            e.currentTarget.setPointerCapture(e.pointerId);\n            down.current = true;\n            poke();\n            show(idx(e));\n          }}\n          onPointerMove={move}\n          onPointerUp={(e) => ((down.current = false), keep(idx(e)))}\n          onPointerCancel={() => ((down.current = false), show(kept))}\n        >\n          <motion.span aria-hidden style={{ y: dotY, height: row }} className=\"absolute left-1 top-1 flex items-center\">\n            <span className=\"size-[7px] rounded-full bg-foreground\" />\n          </motion.span>\n          {SHADES.map((s, i) => (\n            <button\n              key={s.name}\n              type=\"button\"\n              role=\"radio\"\n              aria-checked={kept === i}\n              tabIndex={kept === i ? 0 : -1}\n              style={{ height: row }}\n              onFocus={() => show(i)}\n              onClick={(e) => e.detail === 0 && keep(i)}\n              onKeyDown={(e) => {\n                const d = e.key === \"ArrowDown\" || e.key === \"ArrowRight\" ? 1 : e.key === \"ArrowUp\" || e.key === \"ArrowLeft\" ? -1 : 0;\n                if (!d) return;\n                e.preventDefault();\n                const j = (i + d + N) % N;\n                keep(j);\n                (e.currentTarget.parentElement?.querySelectorAll(\"button\")[j] as HTMLElement | undefined)?.focus();\n              }}\n              className={`flex w-full items-center whitespace-nowrap rounded-[6px] text-left tracking-[-0.01em] outline-none transition-colors duration-[var(--dur-base)] focus-visible:[box-shadow:var(--focus)] ${core ? \"text-[17px]\" : \"text-[16px]\"} ${i === at ? \"text-foreground\" : \"text-muted-foreground\"}`}\n            >\n              {s.name}\n            </button>\n          ))}\n        </div>\n        {/* the stage: one shade, alone, large, cut like the tip of the product */}\n        <motion.div\n          aria-hidden\n          style={{ scale: breath, backgroundColor: SHADES[at].fill }}\n          className={`shrink-0 origin-bottom rounded-b-[44px] rounded-t-[10px] transition-[background-color] duration-[var(--dur-slow)] ease-[var(--ease-out)] [clip-path:polygon(0_26%,100%_0,100%_100%,0_100%)] ${core ? \"h-[184px] w-[80px]\" : \"h-[clamp(150px,44vw,196px)] w-[clamp(66px,19vw,86px)]\"}`}\n        />\n      </div>\n      {!core && (\n        <div className=\"flex items-end justify-between gap-4 border-t border-border pt-4\">\n          <div className=\"flex flex-col gap-1\">\n            <span aria-live=\"polite\" className=\"text-[22px] font-medium leading-none tracking-[-0.03em] text-foreground\">{SHADES[kept].name}</span>\n            <span className=\"text-[13px] text-muted-foreground\">Batom cremoso · R$ 89</span>\n          </div>\n          <button type=\"button\" className=\"h-11 shrink-0 rounded-[var(--r-control)] bg-primary px-4 text-[13px] font-medium text-primary-foreground outline-none transition-transform duration-[var(--dur-press)] focus-visible:[box-shadow:var(--focus)] active:scale-[0.97]\">\n            Adicionar\n          </button>\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "uso": {
+      "quando": "Página de produto com quatro a oito variantes de cor ou acabamento, quando cada uma tem nome próprio.",
+      "evite": "Mais de oito variantes (use filtro), variantes sem nome ou escolha de cor livre (use um seletor de cor)."
+    }
+  },
+  "categories": [
+    "controles",
+    "variante",
+    "cor",
+    "tom",
+    "produto",
+    "loja",
+    "seletor"
+  ],
+  "type": "registry:ui"
+}

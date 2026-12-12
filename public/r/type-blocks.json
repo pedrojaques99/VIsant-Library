@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "type-blocks",
+  "title": "Tipos de madeira",
+  "author": "Visant Labs <visantsupply@gmail.com>",
+  "description": "Seletor de peso da fonte feito de tipos de madeira: o bloco sob o dedo salta da fileira já entintado e o título muda de peso.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "@visant/use-idle"
+  ],
+  "files": [
+    {
+      "path": "registry/visant/ui/type-blocks.tsx",
+      "content": "\"use client\";\n\n/*\n * TIPO: five wood type blocks in a composing tray, one per font weight. The block\n * under your pointer jumps up out of the line with its letter inked, and the\n * headline above is set in that weight; let go and the weight stays.\n */\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { useIdle } from \"@/hooks/use-idle\";\n\nconst WEIGHTS = [\n  { w: 200, name: \"Extraleve\" },\n  { w: 375, name: \"Normal\" },\n  { w: 550, name: \"Médio\" },\n  { w: 725, name: \"Negrito\" },\n  { w: 900, name: \"Preto\" },\n];\nconst N = WEIGHTS.length;\nconst wood = (p: number, to: string) => `color-mix(in oklab, var(--wood) ${p}%, ${to})`;\nconst SIDE = `linear-gradient(180deg, ${wood(50, \"black\")}, ${wood(30, \"black\")})`;\nconst FACE = `linear-gradient(168deg, ${wood(64, \"white\")}, ${wood(82, \"white\")} 45%, ${wood(86, \"black\")})`;\nconst EDGE = `inset 0 1.5px 0 ${wood(35, \"white\")}, inset 1px 0 0 ${wood(60, \"white\")}, inset -1px -2px 0 ${wood(62, \"black\")}`;\nconst GLYPH = \"absolute inset-x-0 bottom-3 top-0 grid place-items-center text-[clamp(34px,11vw,48px)] leading-none\";\n\nfunction Block({ k, up }: { k: number; up: boolean }) {\n  const reduce = useReducedMotion();\n  const t = reduce ? { duration: 0 } : ({ type: \"spring\", stiffness: 520, damping: 24 } as const);\n  const weight = { fontWeight: WEIGHTS[k].w };\n  return (\n    <motion.span initial={false} animate={{ y: up ? -13 : 0, rotate: up ? -1.5 : 0 }} transition={t} className=\"relative block h-full w-full\">\n      {/* the body under the face: the depth of the block */}\n      <span aria-hidden className=\"absolute inset-x-0 -bottom-2 top-3 rounded-[5px]\" style={{ background: SIDE }} />\n      <span aria-hidden className=\"absolute inset-x-0 bottom-3 top-0 overflow-hidden rounded-[5px]\" style={{ background: FACE, boxShadow: EDGE }}>\n        <svg className=\"absolute inset-0 size-full opacity-60 mix-blend-multiply\">\n          <rect width=\"100%\" height=\"100%\" filter=\"url(#tipo-grain)\" />\n        </svg>\n      </span>\n      <span aria-hidden className={GLYPH} style={{ ...weight, color: wood(40, \"black\"), textShadow: `0 1px 0 ${wood(45, \"white\")}` }}>a</span>\n      <span aria-hidden className={`${GLYPH} transition-opacity duration-[var(--dur-fast)] ${up ? \"opacity-100\" : \"opacity-0\"}`} style={{ ...weight, color: wood(6, \"black\") }}>a</span>\n    </motion.span>\n  );\n}\n\nexport function TypeBlocks({ core = false }: { /** Só o núcleo: os tipos na bandeja, sem o título nem o nome do peso. */ core?: boolean } = {}) {\n  const ref = React.useRef<HTMLDivElement>(null);\n  const [picked, setPicked] = React.useState(3);\n  const [over, setOver] = React.useState(3);\n  const down = React.useRef(false);\n  const poke = useIdle(ref, () => setOver((o) => (o + 1) % N), 2200);\n  const at = (e: React.PointerEvent) => {\n    const r = e.currentTarget.getBoundingClientRect();\n    return Math.max(0, Math.min(N - 1, Math.floor(((e.clientX - r.left) / r.width) * N)));\n  };\n  const pick = (i: number) => {\n    poke();\n    setOver(i);\n    if (i !== picked) navigator.vibrate?.(6);\n    setPicked(i);\n  };\n\n  return (\n    <div className={`flex h-full w-full flex-col justify-center [--wood:color-mix(in_oklab,var(--chart-5)_76%,var(--muted-foreground))] dark:[--wood:color-mix(in_oklab,var(--chart-3)_76%,var(--muted-foreground))] ${core ? \"\" : \"gap-9 rounded-[var(--r-surface)] bg-card p-5\"}`}>\n      <svg aria-hidden className=\"absolute size-0\">\n        <filter id=\"tipo-grain\">\n          <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.42 0.012\" numOctaves={3} seed={4} />\n          <feColorMatrix values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.9 0 0 0 -0.28\" />\n        </filter>\n      </svg>\n      {!core && (\n        <div className=\"flex flex-col gap-2\">\n          <p className=\"m-0 text-[clamp(30px,9vw,44px)] leading-[1.05] tracking-[-0.03em] text-foreground\" style={{ fontWeight: WEIGHTS[over].w }}>\n            Que bom te ver\n          </p>\n          <span aria-live=\"polite\" className=\"text-[13px] text-muted-foreground\">{WEIGHTS[picked].name}, {WEIGHTS[picked].w}</span>\n        </div>\n      )}\n      <div\n        ref={ref}\n        role=\"radiogroup\"\n        aria-label=\"Peso da fonte\"\n        data-lab-target=\"\"\n        className=\"relative flex w-full cursor-pointer touch-none select-none gap-1.5 pt-4\"\n        onPointerDown={(e) => {\n          e.currentTarget.setPointerCapture(e.pointerId);\n          down.current = true;\n          poke();\n          setOver(at(e));\n        }}\n        onPointerMove={(e) => {\n          if (e.pointerType !== \"mouse\" && !down.current) return;\n          poke();\n          setOver(at(e));\n        }}\n        onPointerUp={(e) => ((down.current = false), pick(at(e)))}\n        onPointerCancel={() => ((down.current = false), setOver(picked))}\n      >\n        {WEIGHTS.map((m, k) => (\n          <button\n            key={m.w}\n            type=\"button\"\n            role=\"radio\"\n            aria-checked={picked === k}\n            aria-label={`${m.name}, ${m.w}`}\n            tabIndex={picked === k ? 0 : -1}\n            onKeyDown={(e) => {\n              const d = e.key === \"ArrowRight\" ? 1 : e.key === \"ArrowLeft\" ? -1 : 0;\n              if (!d) return;\n              e.preventDefault();\n              const i = (k + d + N) % N;\n              pick(i);\n              (e.currentTarget.parentElement?.children[i] as HTMLElement | undefined)?.focus();\n            }}\n            onClick={(e) => e.detail === 0 && pick(k)}\n            className={`relative min-w-0 flex-1 cursor-pointer rounded-[6px] outline-none focus-visible:[box-shadow:var(--focus)] ${core ? \"aspect-[1/2]\" : \"aspect-[5/8]\"}`}\n          >\n            <Block k={k} up={over === k} />\n          </button>\n        ))}\n        {/* the tray lip the blocks stand behind */}\n        <span aria-hidden className=\"pointer-events-none absolute -bottom-2 -left-1 -right-1 h-3.5 rounded-[5px] [background:linear-gradient(180deg,color-mix(in_oklab,var(--wood)_30%,black),color-mix(in_oklab,var(--wood)_14%,black))] [box-shadow:inset_0_1px_0_color-mix(in_oklab,var(--wood)_60%,transparent)]\" />\n      </div>\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "uso": {
+      "quando": "Editor de marca, tema ou texto em que a pessoa escolhe o peso do título entre poucas opções e quer ver antes de soltar.",
+      "evite": "Ajuste fino de eixo variável (use um slider) ou listas com mais de seis pesos."
+    }
+  },
+  "categories": [
+    "controles",
+    "tipografia",
+    "peso",
+    "fonte",
+    "editor",
+    "seletor",
+    "madeira"
+  ],
+  "type": "registry:ui"
+}

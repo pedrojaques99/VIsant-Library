@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "note-index",
+  "title": "Índice de notas",
+  "author": "Visant Labs <visantsupply@gmail.com>",
+  "description": "Lista de novidades rolada no dedo com o número da nota atual grande ao lado, que gira até ela quando o título cruza a linha de leitura.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/visant/ui/note-index.tsx",
+      "content": "\"use client\";\n\n/*\n * ÍNDICE: release notes read in a native scroller, with the number of the note\n * you are on set big beside them. As a heading crosses the reading line the\n * numeral rolls to it on a spring, so you always know where you are in the list\n * without a progress bar, a sidebar or a second glance.\n */\nimport * as React from \"react\";\nimport { motion, useReducedMotion, useSpring, useTransform } from \"motion/react\";\n\nconst NOTES = [\n  [\"Busca em tudo\", \"Um atalho abre a busca em projetos, arquivos e pessoas ao mesmo tempo.\"],\n  [\"Modo foco\", \"Esconde o menu e as notificações até você sair, sem perder o que estava aberto.\"],\n  [\"Exportar em PDF\", \"Qualquer quadro vira PDF com as fontes embutidas e os links funcionando.\"],\n  [\"Atalhos novos\", \"⌘K pra buscar, ⌘. pro modo foco e ⌘E pra exportar o quadro atual.\"],\n  [\"Mais leve no celular\", \"Doze ajustes de desempenho: abrir um projeto grande caiu pela metade.\"],\n] as const;\nconst N = NOTES.length;\nconst pad = (n: number) => String(n).padStart(2, \"0\");\n\nexport function NoteIndex({ core = false }: { /** Só o núcleo: sem leitura nem texto, pro card do catálogo. */ core?: boolean } = {}) {\n  const reduce = useReducedMotion();\n  const L = core ? 84 : 72; // one numeral line, px\n  const [at, setAt] = React.useState(0);\n  const f = useSpring(0, { stiffness: 260, damping: 26 });\n  const y = useTransform(f, (v) => -v * L);\n  const items = React.useRef<(HTMLElement | null)[]>([]);\n\n  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {\n    const s = e.currentTarget;\n    let i = 0;\n    items.current.forEach((el, j) => el && el.offsetTop - s.scrollTop <= 28 && (i = j));\n    if (s.scrollTop + s.clientHeight >= s.scrollHeight - 2) i = N - 1;\n    if (i === at) return;\n    setAt(i);\n    if (reduce) f.jump(i);\n    else f.set(i);\n  };\n\n  return (\n    <div className={`flex h-full w-full flex-col ${core ? \"justify-center px-2\" : \"gap-4 rounded-[var(--r-surface)] bg-card p-5\"}`}>\n      {!core && <span className=\"font-mono text-[12px] uppercase tracking-[0.16em] text-muted-foreground\">Novidades · 4.2</span>}\n      <div className={`grid grid-cols-[auto_1fr] items-start gap-5 ${core ? \"h-[220px]\" : \"h-[248px]\"}`}>\n        {/* the numeral: a one-line window over a reel of 01…05 */}\n        <div aria-hidden className=\"flex items-start gap-1\">\n          <div className=\"overflow-hidden\" style={{ height: L }}>\n            <motion.div style={{ y }} className=\"flex flex-col\">\n              {NOTES.map((_, j) => (\n                <span key={j} style={{ height: L, fontSize: L * 0.98 }} className=\"font-light leading-none tracking-[-0.06em] text-foreground [font-variant-numeric:tabular-nums]\">\n                  {pad(j + 1)}\n                </span>\n              ))}\n            </motion.div>\n          </div>\n          <span className=\"pt-1 font-mono text-[12px] text-muted-foreground\">/{pad(N)}</span>\n        </div>\n        {/* the input: a short native scroller, so finger, wheel and keyboard all work */}\n        <div\n          data-lab-target=\"\"\n          tabIndex={0}\n          role=\"region\"\n          aria-label=\"Novidades da versão\"\n          onScroll={onScroll}\n          className=\"relative h-full touch-pan-y overflow-y-scroll rounded-[10px] outline-none [mask-image:linear-gradient(180deg,black_78%,transparent)] [scrollbar-width:none] focus-visible:[box-shadow:var(--focus)] [&::-webkit-scrollbar]:hidden\"\n        >\n          <ol className={`flex flex-col ${core ? \"gap-7 pb-[150px]\" : \"gap-6 pb-[170px]\"}`}>\n            {NOTES.map(([h, body], j) => (\n              <li key={h} ref={(el) => void (items.current[j] = el)} className=\"relative\">\n                <h3\n                  className={`font-medium leading-tight tracking-[-0.02em] text-foreground transition-[opacity,transform] duration-[var(--dur-slow)] ease-[var(--ease-out)] ${core ? \"text-[20px]\" : \"text-[17px]\"} ${j === at ? \"translate-x-[3px] opacity-100\" : \"translate-x-0 opacity-[0.36]\"}`}\n                >\n                  {h}\n                </h3>\n                {!core && (\n                  <p className={`mt-1.5 text-[13px] leading-snug text-muted-foreground transition-opacity duration-[var(--dur-slow)] ${j === at ? \"opacity-100\" : \"opacity-50\"}`}>{body}</p>\n                )}\n              </li>\n            ))}\n          </ol>\n        </div>\n      </div>\n      {!core && (\n        <span aria-live=\"polite\" className=\"sr-only\">\n          Nota {at + 1} de {N}: {NOTES[at][0]}\n        </span>\n      )}\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "uso": {
+      "quando": "Novidades da versão, termos, FAQ ou onboarding em texto com três a nove seções curtas.",
+      "evite": "Documentos longos com subníveis (use um sumário lateral) ou listas que a pessoa filtra."
+    }
+  },
+  "categories": [
+    "conteudo",
+    "changelog",
+    "novidades",
+    "indice",
+    "leitura",
+    "rolagem",
+    "secoes"
+  ],
+  "type": "registry:ui"
+}

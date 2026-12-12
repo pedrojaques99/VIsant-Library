@@ -22,11 +22,12 @@
   },
   "categories": [
     "conteudo",
-    "card",
-    "perfil",
-    "identidade",
     "cracha",
-    "marca"
+    "perfil",
+    "marca",
+    "cliente",
+    "card",
+    "identidade"
   ],
   "type": "registry:ui"
 }

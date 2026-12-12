@@ -22,10 +22,10 @@
   },
   "categories": [
     "conteudo",
-    "vanilla",
-    "web-component",
     "board",
-    "dnd"
+    "dnd",
+    "vanilla",
+    "web-component"
   ],
   "type": "registry:lib"
 }

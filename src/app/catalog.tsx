@@ -631,6 +631,19 @@ const HangTagsLabDemo = React.lazy(() => import("./demos/hang-tags-demo"));
 const FlapSentenceLabDemo = React.lazy(() => import("./demos/flap-sentence-demo"));
 const SwatchFanLabDemo = React.lazy(() => import("./demos/swatch-fan-demo"));
 const FolderStackLabDemo = React.lazy(() => import("./demos/folder-stack-demo"));
+const TypeBlocksLabDemo = React.lazy(() => import("./demos/type-blocks-demo"));
+const NoteIndexLabDemo = React.lazy(() => import("./demos/note-index-demo"));
+const VisibilityBlindLabDemo = React.lazy(() => import("./demos/visibility-blind-demo"));
+const TypeGaugeLabDemo = React.lazy(() => import("./demos/type-gauge-demo"));
+const DetentSpeedLabDemo = React.lazy(() => import("./demos/detent-speed-demo"));
+const InkRecurrenceLabDemo = React.lazy(() => import("./demos/ink-recurrence-demo"));
+const TicketRollLabDemo = React.lazy(() => import("./demos/ticket-roll-demo"));
+const SoftLeverLabDemo = React.lazy(() => import("./demos/soft-lever-demo"));
+const AlertWireLabDemo = React.lazy(() => import("./demos/alert-wire-demo"));
+const TearTicketLabDemo = React.lazy(() => import("./demos/tear-ticket-demo"));
+const DrawerFilterLabDemo = React.lazy(() => import("./demos/drawer-filter-demo"));
+const ShadeIndexLabDemo = React.lazy(() => import("./demos/shade-index-demo"));
+const PrivacyGlassLabDemo = React.lazy(() => import("./demos/privacy-glass-demo"));
 const ColorPickerDemo = React.lazy(() => import("./demos/color-picker-demo"));
 const MediaTimelineDemo = React.lazy(() => import("./demos/media-timeline-demo"));
 const InspectorControlsDemo = React.lazy(() => import("./demos/inspector-controls-demo"));
@@ -3468,6 +3481,175 @@ export const CATALOG: CatalogItem[] = [
     demo: FolderStackLabDemo,
     preview: { w: 420, h: 420 },
     lab: {"id":"2026-11-30-pastas-v2","kind":"component","input":"drag","label":"FILES","hint":"drag through the folders · arrows work too","hintTouch":"arraste pelas pastas","formula":"p = p₀ − Δy / 40 · drop = clamp(k − p, 0, 1) · fillet r 14 · snap round(p) · k 380 c 34","source":{"title":"Mosby’s Files","url":"https://www.behance.net/gallery/257301831/Mosbys-Files","studio":"tubik studio"}},
+  },
+  {
+    name: "type-blocks",
+    title: "Tipos de madeira",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Seletor de peso da fonte feito de tipos de madeira: o bloco sob o dedo salta da fileira já entintado e o título muda de peso.",
+    tags: ["tipografia","peso","fonte","editor","seletor","madeira"],
+    demo: TypeBlocksLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-12-02-tipo","kind":"experiment","input":"pointer","label":"TIPO","hint":"move over the blocks · click to set the weight","hintTouch":"arraste pelos tipos e solte num","formula":"i = ⌊x / (w/5)⌋ · lift = −13 (k 520 c 24) · wght = 200 + 175·i"},
+  },
+  {
+    name: "note-index",
+    title: "Índice de notas",
+    type: "ui",
+    family: "conteudo",
+    estilo: ["lab"],
+    description:
+      "Lista de novidades rolada no dedo com o número da nota atual grande ao lado, que gira até ela quando o título cruza a linha de leitura.",
+    tags: ["changelog","novidades","índice","leitura","rolagem","seções"],
+    demo: NoteIndexLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-12-03-indice","kind":"experiment","input":"scroll","label":"INDICE","hint":"scroll the notes · the number follows","hintTouch":"deslize as notas","formula":"i = max{ j : topⱼ − scrollTop ≤ 28 } · y = −i · L (k 260 c 26) · αⱼ = j = i ? 1 : .36"},
+  },
+  {
+    name: "visibility-blind",
+    title: "Persiana de visibilidade",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Quem pode ver um documento, escolhido abrindo uma persiana: cada encaixe gira as lâminas, entra mais luz e o público aumenta.",
+    tags: ["visibilidade","compartilhar","privacidade","permissão","persiana","rolagem"],
+    demo: VisibilityBlindLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-12-03-louver-v2","kind":"experiment","input":"scroll","label":"LOUVER","hint":"scroll to open the blind · who can see","hintTouch":"deslize pra abrir a persiana","formula":"θ = scrollTop / 48 · 21° · snap 5 · light = 1 − cos θ · shade = .3·cos θ"},
+  },
+  {
+    name: "type-gauge",
+    title: "Tipômetro",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Tamanho do texto escolhido num tipômetro de papel: o cursor de acetato salta de corpo em corpo e o parágrafo acima já aparece no tamanho.",
+    tags: ["tamanho","fonte","leitura","acessibilidade","preferências","tipografia"],
+    demo: TypeGaugeLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-12-04-corpo","kind":"experiment","input":"pointer","label":"CORPO","hint":"move along the gauge · click to set the size","hintTouch":"arraste pela régua e solte num tamanho","formula":"i = ⌊x / (w/5)⌋ · rider = i·w/5 (k 520 c 34) · lean = clamp(v / 300, ±5°) · corpo ∈ {12, 14, 16, 18, 22}"},
+  },
+  {
+    name: "detent-speed",
+    title: "Velocidade na bandeja",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Velocidade de reprodução escolhida inclinando uma bandeja de cinco cavidades: a esfera de aço rola, hesita na borda e assenta na velocidade.",
+    tags: ["velocidade","reprodução","áudio","vídeo","seletor","inclinar"],
+    demo: DetentSpeedLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-12-09-detent-v2","kind":"experiment","input":"tilt","label":"DETENT","hint":"drag sideways to tip the tray · arrows work too","hintTouch":"arraste de lado ou incline o celular","formula":"ẍ = 26·sin θ − 9·sin 2πx − 2.4ẋ · lift = 5(1 − cos 2πx)/2 · roll = x·P / r · n = round(x) at rest"},
+  },
+  {
+    name: "ink-recurrence",
+    title: "Recorrência a tinta",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Escolher a frequência de um envio rolando uma lista curta de palavras vazadas; a que trava na linha ganha a tinta, com um leve fora de registro que se acerta.",
+    tags: ["recorrência","frequência","agendamento","seletor","rolagem","tipografia"],
+    demo: InkRecurrenceLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-12-09-tinta","kind":"experiment","input":"scroll","label":"TINTA","hint":"scroll the list · the one that locks takes the ink","hintTouch":"deslize até travar","formula":"i = round(scrollTop / L) · idle 90 ms → ink(i) · Δ = (5, −3) → (0, 0) (k 380 c 22) · αᵢ = 0 → 1"},
+  },
+  {
+    name: "ticket-roll",
+    title: "Rolo de bilhetes",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Escolher quantos ingressos puxando bilhetes de um rolo: cada um sai do dispensador, trava no picote e o número do último é a quantidade.",
+    tags: ["quantidade","ingressos","reserva","pessoas","seletor","rolagem"],
+    demo: TicketRollLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-12-10-bilhete","kind":"experiment","input":"scroll","label":"BILHETE","hint":"scroll to pull tickets · one per person","hintTouch":"deslize pra cima pra puxar","formula":"k = round(scrollTop / T) + 1 · snap end @ slot · mouth y = 2.2 → 0 px (k 700 c 18) per perforation"},
+  },
+  {
+    name: "soft-lever",
+    title: "Alavanca macia",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Chave liga/desliga de alavanca, sem contornos: o cabo passa do centro e cai pro outro lado numa mola macia, e uma luz pequena acende quando está ligado.",
+    tags: ["chave","liga","desliga","produção","alavanca","interruptor"],
+    demo: SoftLeverLabDemo,
+    preview: { w: 360, h: 360 },
+    lab: {"id":"2026-12-10-toggle-v2","kind":"experiment","input":"drag","label":"TOGGLE","hint":"drag the lever across · tap works too","hintTouch":"arraste a alavanca pro lado","formula":"θ = 28°·u · u = lin + 0.18·sin(π·lin) · snap sign(u) (k 380 c 30) · shadow x = −16u · light α = 0 → 1"},
+  },
+  {
+    name: "alert-wire",
+    title: "Fio de alerta",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Limite de aviso arrastado sobre o histórico: um fio cruza tubos de luz e os dias que não chegam nele viram tinta.",
+    tags: ["alerta","limite","estoque","gráfico","arrastar","threshold"],
+    demo: AlertWireLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-12-02-fio","kind":"component","input":"drag","label":"FIO","hint":"drag the wire to set the warning level","hintTouch":"arraste o fio pra cima ou pra baixo","formula":"limite = round(y/h · 100 / 5) · 5 · aviso = Σ (dia < limite) · flecha = v (k 420 c 9)","source":{"title":"Healthcare App, Patient Dashboard & Healthtech Branding","url":"https://www.behance.net/gallery/257937121/Healthcare-App-Patient-Dashboard-Healthtech-Branding","studio":"Dtail Studio"}},
+  },
+  {
+    name: "tear-ticket",
+    title: "Ingresso de rasgar",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Confirmar presença rasgando o canhoto do ingresso: o rasgo corre pelo picote, o canhoto cai e o ingresso leva um carimbo.",
+    tags: ["confirmar","presença","evento","ingresso","rasgar","arrastar"],
+    demo: TearTicketLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-12-04-canhoto-v2","kind":"component","input":"drag","label":"STUB","hint":"drag the stub off to confirm · enter works too","hintTouch":"arraste o canhoto para o lado","formula":"p = clamp(Δx / w, 0, 1) · x = .3Δx · θ = 24p° · lift = 6p · fibre = p / .55 · p > .55 ? fall + stamp : back (k 420 c 32)","source":{"title":"Chande Bootcamp 2026","url":"https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026","studio":"Lumen Studio"}},
+  },
+  {
+    name: "drawer-filter",
+    title: "Gaveteiro de categorias",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Filtro de categoria em forma de gaveteiro: puxar uma gaveta filtra por ela, com a quantidade de itens na plaqueta.",
+    tags: ["filtro","categoria","catálogo","loja","gaveta","contagem"],
+    demo: DrawerFilterLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-12-04-gaveteiro","kind":"component","input":"drag","label":"GAVETA","hint":"pull a drawer down to filter","hintTouch":"puxe uma gaveta pra baixo","formula":"p = clamp(|Δ| / 40, 0, 1.15) · open if p > .4 (k 380 c 30) · face y = 24p, scale 1 + .05p","source":{"title":"Ikon Living Website","url":"https://www.behance.net/gallery/235797563/Ikon-Living-Website","studio":"Loonatiks Design Crew"}},
+  },
+  {
+    name: "shade-index",
+    title: "Índice de tons",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Escolher a variante de um produto passando o dedo por uma coluna de nomes: um ponto acompanha o nome e o palco ao lado mostra só aquele tom, grande.",
+    tags: ["variante","cor","tom","produto","loja","seletor"],
+    demo: ShadeIndexLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-12-09-tom","kind":"component","input":"pointer","label":"TOM","hint":"sweep the names · click to keep the shade","hintTouch":"deslize o dedo nos nomes","formula":"i = floor((y − top) / h · N) · dot y = i · h (k 520 c 38) · stage: fill → shadeᵢ, s .94 → 1 (k 300 c 24)","source":{"title":"Bulle — Lip & Cheek Objects","url":"https://www.behance.net/gallery/258646447/Bulle-Lip-Cheek-Objects2305","studio":"Eprume Design"}},
+  },
+  {
+    name: "privacy-glass",
+    title: "Vidro de privacidade",
+    type: "ui",
+    family: "controles",
+    estilo: ["lab"],
+    description:
+      "Ocultar e mostrar valores sensíveis deslizando uma placa de vidro fosco: fechada, o número vira só forma e cor; aberta, o vidro para na borda.",
+    tags: ["privacidade","saldo","ocultar","valores","banco","vidro"],
+    demo: PrivacyGlassLabDemo,
+    preview: { w: 420, h: 420 },
+    lab: {"id":"2026-12-10-vidro","kind":"component","input":"drag","label":"VIDRO","hint":"drag the glass aside · tap works too","hintTouch":"arraste o vidro pro lado","formula":"x ∈ [0, W − 30] · open = x + 0.2·vₓ > (W − 30)/2 → snap (k 420 c 34) · glint = −0.3·x · frost = blur 6px","source":{"title":"UX/UI Design for Vyra - AI-Powered Health platform","url":"https://www.behance.net/gallery/259307053/UXUI-Design-for-Vyra-AI-Powered-Health-platform","studio":"Afterglow Studio"}},
   },
 ];
 
