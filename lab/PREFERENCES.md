@@ -74,11 +74,11 @@ one into `registry/` with `lab:promote` (one file per piece, lab/RULES.md).
 - `2026-11-30-frase` · Frase de agendamento · @visant/flap-sentence · https://www.behance.net/gallery/258198621/Zello-Real-Estate-Website-Design
 - `2026-11-30-etiquetas` · Etiquetas de categoria · @visant/hang-tags · https://www.behance.net/gallery/258140599/Freshmart-Grocery-Shopping-Orbix-Studio-Web-app
 - `2026-11-30-pastas-v2` · Pastas v2 · @visant/folder-stack · https://www.behance.net/gallery/257301831/Mosbys-Files
-- `2026-12-10-vidro` · Vidro · lab/components/2026-12-10-vidro.tsx (a promover) · https://www.behance.net/gallery/259307053/UXUI-Design-for-Vyra-AI-Powered-Health-platform
-- `2026-12-04-gaveteiro` · Gaveteiro · lab/components/2026-12-04-gaveteiro.tsx (a promover) · https://www.behance.net/gallery/235797563/Ikon-Living-Website
-- `2026-12-04-canhoto-v2` · Canhoto v2 · lab/components/2026-12-04-canhoto-v2.tsx (a promover) · https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026
-- `2026-12-02-fio` · Fio de alerta · lab/components/2026-12-02-fio.tsx (a promover) · https://www.behance.net/gallery/257937121/Healthcare-App-Patient-Dashboard-Healthtech-Branding
-- `2026-12-09-tom` · Tom · lab/components/2026-12-09-tom.tsx (a promover) · https://www.behance.net/gallery/258646447/Bulle-Lip-Cheek-Objects2305
+- `2026-12-10-vidro` · Vidro · @visant/privacy-glass · https://www.behance.net/gallery/259307053/UXUI-Design-for-Vyra-AI-Powered-Health-platform
+- `2026-12-04-gaveteiro` · Gaveteiro · @visant/drawer-filter · https://www.behance.net/gallery/235797563/Ikon-Living-Website
+- `2026-12-04-canhoto-v2` · Canhoto v2 · @visant/tear-ticket · https://www.behance.net/gallery/257768777/Chande-Bootcamp-2026
+- `2026-12-02-fio` · Fio de alerta · @visant/alert-wire · https://www.behance.net/gallery/257937121/Healthcare-App-Patient-Dashboard-Healthtech-Branding
+- `2026-12-09-tom` · Tom · @visant/shade-index · https://www.behance.net/gallery/258646447/Bulle-Lip-Cheek-Objects2305
 <!-- /lab:colher -->
 
 ## Log

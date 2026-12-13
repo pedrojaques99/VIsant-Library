@@ -110,5 +110,12 @@
     "leitura": "\"Precisa de movimento, abrir e fechar o leque, click and drop\" = o maço abre com mola (puxando ou tocando no rebite, que também fecha), cada tira sai do leque presa ao ponto em que foi pega e é solta em cima do evento, que se pinta a partir de onde ela caiu; sai a listra lateral do evento.",
     "novoId": "2026-12-12-leque-v2",
     "data": "2026-12-12"
+  },
+  {
+    "id": "2026-11-30-pastas-v2",
+    "pedido": "precisa refinar a animacao e diminuir drop shadow",
+    "leitura": "“Refinar a animação” = a pilha deixa de grudar 1:1 no dedo e de deslizar em linha reta: segue o gesto por uma mola macia, cada pasta sai com aceleração e assentamento (smoothstep) e sobe um pouco antes de cair, e o conteúdo da aberta entra com a mesma mola; “diminuir drop shadow” = o halo escuro de 14px vira uma linha de contato e um desfoque curto e claro.",
+    "novoId": "2026-12-13-pastas-v3",
+    "data": "2026-12-13"
   }
 ]
