@@ -117,5 +117,12 @@
     "leitura": "“Refinar a animação” = a pilha deixa de grudar 1:1 no dedo e de deslizar em linha reta: segue o gesto por uma mola macia, cada pasta sai com aceleração e assentamento (smoothstep) e sobe um pouco antes de cair, e o conteúdo da aberta entra com a mesma mola; “diminuir drop shadow” = o halo escuro de 14px vira uma linha de contato e um desfoque curto e claro.",
     "novoId": "2026-12-13-pastas-v3",
     "data": "2026-12-13"
+  },
+  {
+    "id": "2026-12-02-tipo",
+    "pedido": "pode tirar os labels de cima, deixa mais minimal, sem ser mudar type mas outra coisa mais minimal, um icon ou algo assim",
+    "leitura": "“Tirar os labels de cima” = saem o título de exemplo e o nome do peso; “sem ser mudar type, um icon” = os tipos deixam de ser a letra em cinco pesos e viram cinco ícones de status de tarefa entalhados na madeira, e o único resultado na página é a marca que o tipo escolhido imprime no papel.",
+    "novoId": "2026-12-14-tipo-v2",
+    "data": "2026-12-14"
   }
 ]
