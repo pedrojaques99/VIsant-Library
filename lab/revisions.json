@@ -124,5 +124,12 @@
     "leitura": "“Tirar os labels de cima” = saem o título de exemplo e o nome do peso; “sem ser mudar type, um icon” = os tipos deixam de ser a letra em cinco pesos e viram cinco ícones de status de tarefa entalhados na madeira, e o único resultado na página é a marca que o tipo escolhido imprime no papel.",
     "novoId": "2026-12-14-tipo-v2",
     "data": "2026-12-14"
+  },
+  {
+    "id": "2026-12-02-fio",
+    "pedido": "dahora mas sem proposito, pode tirar essa quantidade de label de cima",
+    "leitura": "Sem propósito + tirar os rótulos de cima = saem a frase “Avisar abaixo de…” e a contagem de dias; o propósito passa a morar no próprio fio, numa plaquinha com sino e o número do limite que corre junto com ele, e os tubos que viram tinta são os dias que teriam avisado.",
+    "novoId": "2026-12-15-fio-v2",
+    "data": "2026-12-15"
   }
 ]
