@@ -254,6 +254,8 @@
       new ResizeObserver(function () {
         medir();
         if (aoMedir) aoMedir();
+        /* O Safari perde o desenho feito no mesmo quadro em que o canvas mudou de tamanho. */
+        if (aoMedir) requestAnimationFrame(aoMedir);
       }).observe(cv.parentNode);
     }
     desenhar.tingir = tingir;
