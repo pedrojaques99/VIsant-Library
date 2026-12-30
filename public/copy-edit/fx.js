@@ -201,6 +201,102 @@
     };
   }
 
+  /* ── A chapa ───────────────────────────────────────────────────────────
+     A palavra gravada como se grava com buril: linhas paralelas que engrossam
+     pra formar a letra. Entra da esquerda pra direita, na velocidade da mão,
+     e depois quem visita grava mais, passando o mouse ou o dedo. */
+  function gravar(chapa) {
+    var cv = chapa.querySelector('canvas'), cx = cv.getContext('2d');
+    if (!cx) return;
+    var L = 0, A = 0, PASSO = 4, vao = 8, cols = 0, linhas = 0, letra = null, risco = null, feito = reduz ? 1 : 0, visto = false, pedido = 0, ultimo = null;
+    var medir = function () {
+      var dpr = Math.min(2, window.devicePixelRatio || 1), l = chapa.clientWidth, a = chapa.clientHeight;
+      if (!l || (l === L && a === A)) return;
+      L = l; A = a;
+      cv.width = L * dpr; cv.height = A * dpr;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      vao = L < 600 ? 5 : 8;
+      PASSO = L < 600 ? 2 : 3;
+      cols = Math.ceil(L / PASSO) + 1;
+      linhas = Math.ceil(A / vao) + 1;
+      // A letra vira um mapa de cinza, um ponto por passo de cada linha.
+      var m = document.createElement('canvas');
+      m.width = cols; m.height = linhas;
+      var c = m.getContext('2d', { willReadFrequently: true });
+      c.scale(1 / PASSO, 1 / vao);
+      c.font = "200px 'Buril', sans-serif";
+      var t = c.measureText('Buril'), corpo = 200 * Math.min(L * 0.86 / t.width, A * 0.86 / 150);
+      c.font = corpo + "px 'Buril', sans-serif";
+      c.textAlign = 'center';
+      c.fillText('Buril', L / 2, A / 2 + corpo * 0.36);
+      var d = c.getImageData(0, 0, cols, linhas).data;
+      letra = new Float32Array(cols * linhas);
+      for (var i = 0; i < letra.length; i++) letra[i] = d[i * 4 + 3] / 255;
+      risco = new Float32Array(cols * linhas);
+    };
+    var onda = function (x, j) { return Math.sin(x * 0.0065 + j * 0.045) * vao * 0.55 + Math.sin(x * 0.017 - j * 0.09) * vao * 0.2; };
+    var pintar = function () {
+      cx.clearRect(0, 0, L, A);
+      cx.fillStyle = '#52ddeb';
+      for (var j = 0; j < linhas; j++) {
+        // Cada linha começa um pouco depois da outra.
+        var fim = Math.min(cols, Math.floor((feito * 1.35 - 0.35 * ((j * 37) % 11) / 11) * cols));
+        if (fim < 2) continue;
+        var ey = j * vao, cima = [], baixo = [];
+        for (var i = 0; i < fim; i++) {
+          var k = j * cols + i, v = Math.min(1, letra[k] + risco[k]), x = i * PASSO, y = ey + onda(x, j);
+          var e = (0.32 + v * vao * 0.41) * Math.min(1, (fim - i) / 14 + (feito >= 1 ? 1 : 0));
+          cima.push(x, y - e); baixo.push(x, y + e);
+        }
+        cx.beginPath();
+        cx.moveTo(cima[0], cima[1]);
+        for (i = 2; i < cima.length; i += 2) cx.lineTo(cima[i], cima[i + 1]);
+        for (i = baixo.length - 2; i >= 0; i -= 2) cx.lineTo(baixo[i], baixo[i + 1]);
+        cx.fill();
+      }
+    };
+    var pedir = function () { if (!pedido) pedido = requestAnimationFrame(function () { pedido = 0; pintar(); }); };
+    var entrar = function () {
+      if (visto) return;
+      visto = true;
+      if (reduz) return pintar();
+      var t0 = 0;
+      requestAnimationFrame(function anda(t) {
+        t0 = t0 || t;
+        var q = Math.min(1, (t - t0) / 2600);
+        feito = 1 - Math.pow(1 - q, 2);
+        pintar();
+        if (q < 1) requestAnimationFrame(anda);
+      });
+    };
+    var riscar = function (x, y) {
+      var raio = vao * 1.5, i0 = Math.max(0, Math.floor((x - raio) / PASSO)), i1 = Math.min(cols - 1, Math.ceil((x + raio) / PASSO));
+      for (var j = Math.max(0, Math.floor((y - raio) / vao)); j <= Math.min(linhas - 1, Math.ceil((y + raio) / vao)); j++) {
+        for (var i = i0; i <= i1; i++) {
+          var dx = i * PASSO - x, dy = j * vao + onda(i * PASSO, j) - y, f = 1 - Math.sqrt(dx * dx + dy * dy) / raio;
+          if (f > 0) risco[j * cols + i] = Math.max(risco[j * cols + i], Math.min(1, f * 1.5));
+        }
+      }
+    };
+    window.addEventListener('pointermove', function (e) {
+      if (feito < 1 || !risco) return;
+      var r = chapa.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (x < 0 || y < 0 || x > L || y > A) { ultimo = null; return; }
+      var de = ultimo || { x: x, y: y }, n = Math.max(1, Math.ceil(Math.hypot(x - de.x, y - de.y) / 6));
+      for (var k = 1; k <= n; k++) riscar(de.x + (x - de.x) * k / n, de.y + (y - de.y) * k / n);
+      ultimo = { x: x, y: y };
+      pedir();
+    }, { passive: true });
+    var comecar = function () {
+      medir();
+      if ('ResizeObserver' in window) new ResizeObserver(function () { medir(); if (visto) pedir(); }).observe(chapa);
+      if (!('IntersectionObserver' in window)) return entrar();
+      new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) entrar(); }, { threshold: 0.35 }).observe(chapa);
+    };
+    if (document.fonts && document.fonts.load) document.fonts.load("200px 'Buril'", 'Buril').then(comecar, comecar);
+    else comecar();
+  }
+
   /* ── 1. O fim ─────────────────────────────────────────────────────────── */
   var fim = document.querySelector('[data-fim]');
   if (fim) {
@@ -330,4 +426,6 @@
   }
 
   window.visantLuz = esfumar;
+  var chapa = document.querySelector('.chapa');
+  if (chapa) gravar(chapa);
 })();
