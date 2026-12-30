@@ -346,7 +346,7 @@ export function criarPainel(api) {
     const esq = painel.left - w - 8 > 8 ? painel.left - w - 8 : Math.min(painel.right + 8, innerWidth - w - 8);
     popCor.style.left = Math.max(8, esq) + 'px';
     popCor.style.top = Math.max(8, Math.min(r.top - 8, innerHeight - popCor.offsetHeight - 8)) + 'px';
-    await import('/copy-edit/__copy/cor/hex-alpha-color-picker.js');
+    await import('/buril/__copy/cor/hex-alpha-color-picker.js');
     popCor.style.top = Math.max(8, Math.min(r.top - 8, innerHeight - popCor.offsetHeight - 8)) + 'px';
   }
   function campoCor({ prop, dica, le, poe, props = [prop] }) {

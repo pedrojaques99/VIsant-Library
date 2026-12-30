@@ -207,6 +207,16 @@
   ],
   "redirects": [
     {
+      "source": "/copy-edit",
+      "destination": "/buril",
+      "permanent": true
+    },
+    {
+      "source": "/copy-edit/:arquivo*",
+      "destination": "/buril/:arquivo*",
+      "permanent": true
+    },
+    {
       "source": "/c/:nome",
       "has": [
         {

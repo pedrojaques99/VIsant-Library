@@ -54,6 +54,9 @@ export function Resto({ instalando, setInstalando }: { instalando: boolean; setI
               <a href="/docs" className={`${LINK} inline-flex min-h-11 min-w-11 items-center text-casa-base text-casa-fg-2`}>
                 Docs
               </a>
+              <a href="/buril" className={`${LINK} inline-flex min-h-11 min-w-11 items-center text-casa-base text-casa-fg-2`}>
+                Buril, o editor
+              </a>
             </div>
           </div>
           <FotoQueGira largo={largo} assentada />

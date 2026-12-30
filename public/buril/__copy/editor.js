@@ -1,5 +1,5 @@
 /* Editor inline de copy — cliente. Servido em /__copy/editor.js pelo servidor
- * do @visant/copy-edit (server/nucleo.mjs), e só por ele.
+ * do buril (server/nucleo.mjs), e só por ele.
  *
  * O contrato: NADA aqui escreve no DOM final do site. O que este arquivo faz é
  * abrir o nó pra edição, mandar o valor pro servidor e mostrar o que o
@@ -74,7 +74,7 @@
   let temCopy = true;
   async function carregarFonte() {
     const pagina = PAGINA;
-    const r = await fetch('/copy-edit/__copy/chaves?pagina=' + encodeURIComponent(pagina) + '&locale=' + encodeURIComponent(idioma()))
+    const r = await fetch('/buril/__copy/chaves?pagina=' + encodeURIComponent(pagina) + '&locale=' + encodeURIComponent(idioma()))
       .then((x) => x.json())
       .catch(() => null);
     if (r && pagina === PAGINA) {
@@ -142,12 +142,14 @@
   /* ── barra v2 (PLAN-BARRA-V2.md): pílula vertical de ícones, cada botão com tooltip e a
      tecla dele. As classes antigas (.ce-toggle, .ce-chaves, .ce-regua, .ce-desfazer, .ce-n)
      continuam: o resto do arquivo pendura a lógica nelas. */
+  /* A ponta do buril. A marca só aparece onde não atrapalha: primeiros passos e atalhos. */
+  const MARCA = '<span class="ce-marca"><svg viewBox="0 0 34 52" width="9" height="14" aria-hidden="true"><path d="M17 0 34 26 17 52 0 26Z" fill="#52ddeb"/><path d="M17 0 34 26 17 52Z" fill="#1f8f9c"/></svg>Buril</span>';
   const botao = (cls, icone, rotulo, tecla, extra = '') =>
     `<button type="button" class="ce-bt ${cls}" data-dica="${rotulo}" data-tecla="${tecla}" aria-label="${rotulo}" aria-keyshortcuts="${tecla}" ${extra}>${ICONES[icone] || ''}</button>`;
   const barra = document.createElement('div');
   barra.className = 'ce-barra';
   barra.setAttribute('role', 'toolbar');
-  barra.setAttribute('aria-label', 'editor de copy');
+  barra.setAttribute('aria-label', 'Buril');
   barra.innerHTML =
     '<div class="ce-grupo">' +
     botao('ce-toggle', 'pausar', 'Pausar edição', 'E', 'aria-pressed="false"') +
@@ -301,7 +303,7 @@
     diz('salvando…');
     let r;
     try {
-      r = await fetch('/copy-edit/__copy/salvar', {
+      r = await fetch('/buril/__copy/salvar', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ pagina: PAGINA, chave, valor, antes: desfazendo ? undefined : antes, locale }),
@@ -751,8 +753,8 @@
     for (const p of itens) {
       const r =
         p.tipo === 'token'
-          ? await postar('/copy-edit/__copy/token', { nome: p.nome, valor: p.valor })
-          : await postar('/copy-edit/__copy/estilo', { seletor: p.seletor, prop: p.prop, valor: p.valor, escala: p.escala });
+          ? await postar('/buril/__copy/token', { nome: p.nome, valor: p.valor })
+          : await postar('/buril/__copy/estilo', { seletor: p.seletor, prop: p.prop, valor: p.valor, escala: p.escala });
       if (r.erro) erros.push(r.erro);
       else {
         if (/COMENTARIOS-IA/.test(r.arquivo || '')) naFila++;
@@ -1004,7 +1006,7 @@
     medidas.append(d);
   }
   let props$ = null;
-  import('/copy-edit/__copy/painel.mjs').then((m) => {
+  import('/buril/__copy/painel.mjs').then((m) => {
     props$ = m.criarPainel({
       ICONES, ALVO, pendentes, pilha, mudar, pintar, cor, realce, caixa: props,
       seletor: seletorEstilo,
@@ -1232,7 +1234,7 @@
 
   async function pedir(el, texto, { levando } = {}) {
     const l = levando || levar([...pendentes.values()].filter((p) => p.tipo === 'estilo' && (p.seletor === seletorEstilo(el) || el.querySelector(p.seletor))));
-    const r = await postar('/copy-edit/__copy/comentar', {
+    const r = await postar('/buril/__copy/comentar', {
       pagina: PAGINA, seletor: seletorDe(el), trecho: limpar(el.innerText || el.getAttribute('alt') || '').trim(),
       texto: levando || !l.linhas ? texto : `${texto}. Junto, aplica exatamente estes ajustes, que já fiz na tela: ${l.linhas}`,
       pos: { x: 100, y: 0 },
@@ -1249,7 +1251,7 @@
     if (base) sessionStorage.setItem('ce-base', JSON.stringify({ id, base }));
     agente.vistos.set(id, { emObra, base });
     if (!porChave() && !paginaBase) paginaBase = await lerPagina();
-    const f = await postar('/copy-edit/__copy/agente/fazer', { id, detalhes });
+    const f = await postar('/buril/__copy/agente/fazer', { id, detalhes });
     if (f.erro) return devolver(emObra), void diz(f.erro, 'erro');
     pronto.dataset.aberto = '0';
     await olharAgente();
@@ -1372,7 +1374,7 @@
   }
 
   async function olharAgente() {
-    const r = await fetch('/copy-edit/__copy/agente').then((x) => x.json()).catch(() => null);
+    const r = await fetch('/buril/__copy/agente').then((x) => x.json()).catch(() => null);
     if (r) await receberAgente(r);
   }
   async function receberAgente(r) {
@@ -1398,7 +1400,7 @@
   let canal = null;
   function ouvir() {
     if (canal || !window.EventSource || document.hidden) return;
-    canal = new EventSource('/copy-edit/__copy/ao-vivo');
+    canal = new EventSource('/buril/__copy/ao-vivo');
     canal.onopen = () => (aoVivo = true);
     canal.onerror = () => (aoVivo = false);
     canal.addEventListener('agente', (e) => !SO_COMENTARIO && receberAgente(JSON.parse(e.data)));
@@ -1488,7 +1490,7 @@
         c = document.createElement('div');
         c.dataset.id = x.id;
         c.innerHTML = '<p><span></span><button type="button">Parar</button></p>';
-        c.querySelector('button').onclick = () => postar('/copy-edit/__copy/agente/parar', { id: x.id }).then(olharAgente);
+        c.querySelector('button').onclick = () => postar('/buril/__copy/agente/parar', { id: x.id }).then(olharAgente);
         obras.append(c);
       }
       c.style.cssText = `left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px;color:${el ? getComputedStyle(el).color : '#fff'}`;
@@ -1538,7 +1540,7 @@
       if (x.arquivos.length && x.estado !== 'desfeito') {
         if (fotos.ler(x.id)) segurar(bt('Segura pra ver o antes', 'ce-antes'), (sim) => mostrarFoto(x.id, sim));
         bt('Desfazer', '', async () => {
-          const r = await postar('/copy-edit/__copy/agente/desfazer', { id: x.id });
+          const r = await postar('/buril/__copy/agente/desfazer', { id: x.id });
           if (r.erro) return diz(r.erro, 'erro');
           olharAgente();
         });
@@ -1623,7 +1625,7 @@
     const abre = !estado.viu && ligado && !SO_COMENTARIO;
     comeco.dataset.aberto = abre ? '1' : '0';
     if (!abre) return;
-    comeco.innerHTML = '<b>Mexe na página de verdade</b><ol></ol><button type="button">Já sei usar</button>';
+    comeco.innerHTML = MARCA + '<b>Mexe na página de verdade</b><ol></ol><button type="button">Já sei usar</button>';
     comeco.querySelector('ol').append(
       ...PASSOS.map(([k, txt]) => {
         const li = document.createElement('li');
@@ -1659,7 +1661,7 @@
     props.dataset.aberto = el ? '1' : '0';
     if (!el) return props.replaceChildren();
     if (!todosTokens) {
-      todosTokens = await fetch('/copy-edit/__copy/tokens').then((x) => x.json()).then((r) => r.tokens || []).catch(() => []);
+      todosTokens = await fetch('/buril/__copy/tokens').then((x) => x.json()).then((r) => r.tokens || []).catch(() => []);
       if (vez !== montagem) return;
     }
     const texto = el.matches(ALVO);
@@ -1732,7 +1734,7 @@
       f.className = 'ce-travado';
       f.innerHTML = '<span></span><button type="button">Parar</button>';
       f.firstChild.textContent = 'O agente está mexendo aqui';
-      f.lastChild.onclick = () => postar('/copy-edit/__copy/agente/parar', { id: trab.id });
+      f.lastChild.onclick = () => postar('/buril/__copy/agente/parar', { id: trab.id });
       partes.splice(1, 0, f);
     }
     const rolado = props.dataset.de === (seletor || '') ? props.scrollTop : 0;
@@ -2015,7 +2017,7 @@
       png = await fotoRabisco();
       modoRabisco(false);
     }
-    const r = await fetch('/copy-edit/__copy/comentar', {
+    const r = await fetch('/buril/__copy/comentar', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -2060,9 +2062,9 @@
   async function ditar() {
     try {
       if (!ditado) {
-        const { criarDitado } = await import('/copy-edit/__copy/ditado.mjs');
+        const { criarDitado } = await import('/buril/__copy/ditado.mjs');
         ditado ||= criarDitado({
-          base: '/copy-edit/__copy/gravador',
+          base: '/buril/__copy/gravador',
           onEstado: (estado) => {
             micBt.dataset.estado = estado;
             micBt.setAttribute('aria-pressed', estado === 'gravando' ? 'true' : 'false');
@@ -2508,7 +2510,7 @@
     ATALHOS[0] = ['Esc', 'fechar'];
   }
   ajuda.innerHTML =
-    '<header><b>Atalhos</b><button type="button" class="ce-ajuda-fechar" aria-label="fechar">' +
+    '<header>' + MARCA + '<b>Atalhos</b><button type="button" class="ce-ajuda-fechar" aria-label="fechar">' +
     (ICONES.fechar || '×') +
     '</button></header><dl></dl>';
   const dl = ajuda.querySelector('dl');
@@ -2672,7 +2674,7 @@
 
   async function recarregarFila() {
     const pagina = PAGINA;
-    const r = await fetch('/copy-edit/__copy/comentarios?pagina=' + encodeURIComponent(pagina))
+    const r = await fetch('/buril/__copy/comentarios?pagina=' + encodeURIComponent(pagina))
       .then((x) => x.json())
       .catch(() => null);
     if (!r || pagina !== PAGINA) return;
@@ -2867,7 +2869,7 @@
     st.className = 'ce-card-status';
     st.innerHTML = (c.feito ? ICONES.reabrir : ICONES.check) || '';
     st.append(c.feito ? ' Reabrir' : ' Feito');
-    st.onclick = () => postarFila('/copy-edit/__copy/comentario/status', { id: c.id, feito: !c.feito });
+    st.onclick = () => postarFila('/buril/__copy/comentario/status', { id: c.id, feito: !c.feito });
     const chip = document.createElement('span');
     chip.className = 'ce-estado';
     chip.dataset.estado = c.estado;
@@ -2930,7 +2932,7 @@
           const texto = ed.value.trim();
           if (texto && texto !== c.texto) {
             fila.foco = c.id;
-            await postarFila('/copy-edit/__copy/comentario/editar', { id: c.id, texto });
+            await postarFila('/buril/__copy/comentario/editar', { id: c.id, texto });
           } else desenharFila();
         }
       });
@@ -2943,7 +2945,7 @@
         setTimeout(() => delete btApagar.dataset.confirma, 3000);
         return;
       }
-      await postarFila('/copy-edit/__copy/comentario/apagar', { id: c.id });
+      await postarFila('/buril/__copy/comentario/apagar', { id: c.id });
       diz(`#${c.id} apagado`);
     };
     msgs.append(pedido);
@@ -2967,8 +2969,8 @@
       ta.value = '';
       fila.foco = c.id;
       /* Responder num feito é dizer "ainda não": reabre junto. */
-      if (c.feito) await postarFila('/copy-edit/__copy/comentario/status', { id: c.id, feito: false, texto });
-      else await postarFila('/copy-edit/__copy/comentario/responder', { id: c.id, texto });
+      if (c.feito) await postarFila('/buril/__copy/comentario/status', { id: c.id, feito: false, texto });
+      else await postarFila('/buril/__copy/comentario/responder', { id: c.id, texto });
     };
     ta.addEventListener('keydown', (e) => {
       e.stopPropagation();
@@ -3248,7 +3250,7 @@
 
   async function libsRabisco() {
     if (!rabisco.lib) {
-      const [f, s] = await Promise.all([import('/copy-edit/__copy/freehand.mjs'), import('/copy-edit/__copy/screenshot.mjs')]);
+      const [f, s] = await Promise.all([import('/buril/__copy/freehand.mjs'), import('/buril/__copy/screenshot.mjs')]);
       rabisco.lib = { getStroke: f.getStroke || f.default, domToCanvas: s.domToCanvas };
     }
     return rabisco.lib;
@@ -3371,7 +3373,7 @@
   function miniRabisco(c) {
     const a = document.createElement('a');
     a.className = 'ce-rabisco-mini';
-    a.href = '/copy-edit/__copy/rabisco?id=' + c.id;
+    a.href = '/buril/__copy/rabisco?id=' + c.id;
     a.target = '_blank';
     a.rel = 'noopener';
     const img = document.createElement('img');
