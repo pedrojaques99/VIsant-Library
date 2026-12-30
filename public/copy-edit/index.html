@@ -58,9 +58,9 @@ button { font: inherit; color: inherit; }
 .secao-texto { max-width: 38em; margin-top: 8px; color: var(--apoio); font-size: 16px; text-wrap: pretty; }
 
 /* A mesa. Cada valor ruim das peças é de propósito: é o que quem visita vem arrumar.
-   A luz de trás é a do fim da LP do curso, no ciano da marca, e acende conforme a peça melhora. */
+   Atrás, uma fumaça no ciano da marca que sobe conforme a peça melhora. */
 .mesa { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto; gap: 20px; min-height: max(500px, calc(100vh - 330px)); margin-top: 28px; padding: 18px; overflow: hidden; border-radius: 24px; background: var(--bloco); }
-.mesa-luz { position: absolute; top: 0; left: 0; z-index: -1; display: block; image-rendering: pixelated; }
+.mesa-luz { position: absolute; top: 0; left: 0; z-index: -1; display: block; width: 100%; height: 100%; }
 .abas { display: flex; gap: 6px; }
 .abas button { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: rgb(8 8 8 / .72); color: var(--apoio); font-size: 14px; font-weight: 500; cursor: pointer; }
 .abas button:hover { color: var(--texto); }
@@ -164,9 +164,9 @@ button { font: inherit; color: inherit; }
 .duvidas details[open] summary::after { content: '\2212'; }
 .duvidas details p { max-width: 38em; padding: 0 0 22px; color: var(--apoio); }
 
-/* O fim da LP do curso: luz pontilhada subindo e o logo em tinta (fx.js). */
+/* O fim: a fumaça subindo e o logo em tinta (fx.js). */
 .fim { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(620px, 96vh, 1050px); padding-top: clamp(80px, 15vh, 160px); padding-bottom: 48px; overflow: hidden; }
-.vd-fim-luz { position: absolute; top: 0; left: 0; z-index: -1; display: block; image-rendering: pixelated; -webkit-mask: linear-gradient(to bottom, transparent 10%, #000 45%); mask: linear-gradient(to bottom, transparent 10%, #000 45%); }
+.vd-fim-luz { position: absolute; top: 0; left: 0; z-index: -1; display: block; width: 100%; height: 100%; -webkit-mask: linear-gradient(to bottom, transparent 10%, #000 45%); mask: linear-gradient(to bottom, transparent 10%, #000 45%); }
 .vd-marca, .vd-marca-tinta { position: relative; display: block; width: 100%; margin-top: auto; aspect-ratio: 2028 / 177; color: var(--texto); }
 .vd-marca svg, .vd-marca-tinta svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
 .fim-titulo { max-width: 9.6em; font-size: clamp(2.6rem, 6.4vw, 6rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }

@@ -84,7 +84,7 @@
   let quadro = 0;
   function acender() {
     cancelAnimationFrame(quadro);
-    if (!luz) luz = (window.visantLuz || (() => Object.assign(() => {}, { tingir() {} })))($('.mesa-luz'), () => luz && luz(brilho, true));
+    if (!luz) luz = (window.visantLuz || (() => () => {}))($('.mesa-luz'));
     const cheio = ARRUMA[peca].reduce((n, [, r]) => n + Object.keys(r).length, 0);
     const meus = [...gravado.values()].filter((g) => $(g.seletor)?.closest('.' + peca)).length;
     const alvo = Math.min(1, meus / (cheio * 0.8));
@@ -93,7 +93,7 @@
     const anda = () => {
       const k = calmo ? 1 : 0.07;
       brilho += (alvo - brilho) * k;
-      luz(brilho, true);
+      luz(brilho);
       if (Math.abs(alvo - brilho) > 0.004) quadro = requestAnimationFrame(anda);
     };
     anda();

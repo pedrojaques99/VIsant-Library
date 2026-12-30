@@ -1,5 +1,5 @@
-/* A luz pontilhada e a tinta da LP do IA Labs (visantismo/js/lp-fx.js), sem o que é só de lá.
- * O demo.js usa a luz na mesa: window.visantLuz(canvas) devolve desenhar(p, forca) e .tingir([r,g,b]). */
+/* A fumaça ciano e o logo em tinta das páginas de ferramenta da casa. A tinta vem da LP do IA Labs
+ * (visantismo/js/lp-fx.js). O demo.js usa a fumaça na mesa: window.visantLuz(canvas) devolve desenhar(p). */
 (function () {
   var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SVG = 'http://www.w3.org/2000/svg';
@@ -10,18 +10,10 @@
     var n = parseInt(v, 16);
     return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   }
-  function mistura(a, b, t) {
-    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-  }
   function el(tag, attrs) {
     var e = document.createElementNS(SVG, tag);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     return e;
-  }
-  // Ruído determinístico: o mesmo bloco acende igual a cada redesenho.
-  function sorte(i) {
-    var x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
-    return x - Math.floor(x);
   }
 
   /* ── O motor da tinta ─────────────────────────────────────────────────
@@ -123,143 +115,90 @@
     ]).join('');
   }
 
-  /* ── A luz pontilhada ──────────────────────────────────────────────────
-     shader-dither (mesma conta do registry): uma fonte 192×64 em tons de cinza
-     vira pontos em Bayer 8×8 na rampa do tema (papel, ciano, texto). A fonte
-     é o gradiente da dobra com blocos que acendem e apagam, como no Digital
-     Metal. Usada no rodapé e na carta da Visant. Devolve desenhar(p, forca),
-     p de 0 (apagada) a 1 (acesa); sem WebGL tira o canvas e devolve um nada. */
-  function pontilhar(cv, aoMedir) {
-    var gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false });
+  /* ── A fumaça ──────────────────────────────────────────────────────────
+     Um gradiente esfumado no ciano da marca, subindo do chão. O pontilhado é
+     do Club e fica só lá (dono, 29/12). Ruído em camadas dobrado sobre ele
+     mesmo, desenhado pequeno e ampliado liso, então custa pouco. Devolve
+     desenhar(p): p de 0 (apagada) a 1 (acesa). Anda sozinha, bem devagar, só
+     enquanto aparece na tela. Sem WebGL fica o fundo chapado. */
+  function esfumar(cv, aoMedir) {
+    var gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+    var nada = function () {};
+    if (!gl) { cv.remove(); return nada; }
     var FRAG = [
-      'precision mediump float;',
-      'uniform vec2 uRes;uniform sampler2D uTex;uniform float uPonto;uniform vec3 uRampa[4];',
-      'float b2(vec2 a){a=mod(a,2.);return fract(a.x*.5+a.y*a.y*.75);}',
-      'float bayer8(vec2 a){a=floor(a);vec2 m=floor(a*.5);return (b2(floor(m*.5))*.25+b2(m))*.25+b2(a);}',
-      'vec3 rampa(float t){float p=clamp(t,0.,1.)*3.;vec3 c=uRampa[0];',
-      'c=mix(c,uRampa[1],clamp(p,0.,1.));c=mix(c,uRampa[2],clamp(p-1.,0.,1.));c=mix(c,uRampa[3],clamp(p-2.,0.,1.));return c;}',
-      'void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);vec2 cel=floor(px/uPonto);',
-      'vec2 uv=((cel+.5)*uPonto)/uRes;float v=texture2D(uTex,uv).r;',
-      'float x=max(v-.00001,0.)*3.;float baixo=floor(x);float lim=bayer8(cel)*.99+.005;',
-      'gl_FragColor=vec4(rampa((fract(x)<lim?baixo:baixo+1.)/3.),1.);}'
-    ].join('');
-    function sh(t, src) {
-      var o = gl.createShader(t);
-      gl.shaderSource(o, src);
+      'precision highp float;',
+      'uniform vec2 uRes;uniform float uT;uniform float uP;uniform vec3 uBg;uniform vec3 uCor;',
+      'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+      'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);',
+      'return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}',
+      'float fb(vec2 p){float v=0.,a=.55;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.45;}return v;}',
+      'void main(){vec2 uv=gl_FragCoord.xy/uRes;vec2 q=vec2(uv.x*uRes.x/uRes.y,uv.y)*1.15;',
+      'float t=uT*.045;vec2 w=vec2(fb(q+vec2(t,-t*1.4)),fb(q+vec2(4.7-t*.8,2.1-t)));',
+      'float f=fb(q*1.1+w*1.9+vec2(0.,-t*1.6));',
+      'float alto=mix(.42,1.18,uP);',
+      'float corpo=smoothstep(alto,-.12,uv.y+(f-.5)*.85);',
+      'float v=corpo*corpo*mix(.30,1.,uP)*(.55+.75*f);',
+      'vec3 c=mix(uBg,uCor,clamp(v,0.,1.));c=mix(c,vec3(.93,.99,1.),smoothstep(.72,1.25,v)*.5);',
+      'c+=(h(gl_FragCoord.xy+fract(uT))-.5)/200.;gl_FragColor=vec4(c,1.);}'
+    ].join('\n');
+    var prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, FRAG]].forEach(function (x) {
+      var o = gl.createShader(x[0]);
+      gl.shaderSource(o, x[1]);
       gl.compileShader(o);
-      return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null;
-    }
-    var prog = null;
-    if (gl) {
-      var vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
-      var fs = sh(gl.FRAGMENT_SHADER, FRAG);
-      if (vs && fs) {
-        prog = gl.createProgram();
-        gl.attachShader(prog, vs);
-        gl.attachShader(prog, fs);
-        gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
-      }
-    }
-    if (!prog) {
-      cv.remove();
-      var nada = function () {};
-      nada.tingir = nada;
-      return nada;
-    }
+      gl.attachShader(prog, o);
+    });
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { cv.remove(); return nada; }
     gl.useProgram(prog);
-    var buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var aPos = gl.getAttribLocation(prog, 'a');
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-    var uRes = gl.getUniformLocation(prog, 'uRes');
-    var uPonto = gl.getUniformLocation(prog, 'uPonto');
-    // Rampa do tema: papel, ciano fundo, ciano da marca, ciano puxado pro texto.
-    var bg = hex(cv.dataset.papel || '--fundo', '#080808');
-    var fg = [0.96, 0.96, 0.96];
-    var uRampa = gl.getUniformLocation(prog, 'uRampa');
-    function tingir(ac) { gl.uniform3fv(uRampa, [].concat(bg, mistura(bg, ac, 0.32), ac, mistura(ac, fg, 0.55))); }
-    tingir(hex('--ciano', '#52ddeb'));
-    var tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
-
-    var fonte = document.createElement('canvas');
-    fonte.width = 192;
-    fonte.height = 64;
-    var c2 = fonte.getContext('2d');
-    var COLS = 12, LINS = 4;
-    var imgFonte = c2.createImageData(fonte.width, fonte.height);
-    var sortes = [];
-    for (var sb = 0; sb < COLS * LINS; sb++) sortes.push(sorte(sb));
-    var ondas = [];
-    for (var ox = 0; ox < fonte.width; ox++) ondas.push(0.86 + 0.14 * Math.cos((ox / fonte.width - 0.5) * 2.4));
-    var pintarFonte = function (p) {
-      var w = fonte.width, h = fonte.height;
-      var img = imgFonte;
-      // Escuro no alto, ciano subindo até o chão, como um gradiente impresso
-      // em pontos. Sobe um pouco quando acende.
-      var alto = 0.08 - p * 0.06;
-      for (var y = 0; y < h; y++) {
-        var ny = y / h;
-        var linha = 0.66 * Math.pow(Math.max(0, (ny - alto) / (1 - alto)), 1.6);
-        for (var x = 0; x < w; x++) {
-          var nx = x / w;
-          var v = linha * ondas[x];
-          var b = Math.floor(nx * COLS) + Math.floor(ny * LINS) * COLS;
-          var s = sortes[b];
-          if (s < 0.16) v *= 0.55; // bloco apagado: o preto chapado no meio da luz
-          else if (s > 0.82) v = Math.min(0.8, v * 1.2);
-          v *= 0.3 + 0.7 * p;
-          var i = (y * w + x) * 4;
-          var n = Math.round(Math.max(0, Math.min(1, v)) * 255);
-          img.data[i] = img.data[i + 1] = img.data[i + 2] = n;
-          img.data[i + 3] = 255;
-        }
-      }
-      c2.putImageData(img, 0, 0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fonte);
-    };
-    // Um pixel do canvas por ponto da luz (3px na tela), ampliado sem suavizar
-    // (image-rendering: pixelated no CSS). O lado do ponto é inteiro em pixel
-    // físico, senão a trama ondula.
-    var medir = function () {
-      var dpr = window.devicePixelRatio || 1;
-      var lado = Math.max(1, Math.round(3 * dpr)) / dpr;
-      var pai = cv.parentNode;
-      cv.width = Math.max(1, Math.ceil(pai.clientWidth / lado));
-      cv.height = Math.max(1, Math.ceil(pai.clientHeight / lado));
-      cv.style.width = cv.width * lado + 'px';
-      cv.style.height = cv.height * lado + 'px';
+    var u = function (nome) { return gl.getUniformLocation(prog, nome); };
+    var uRes = u('uRes'), uT = u('uT'), uP = u('uP');
+    gl.uniform3fv(u('uBg'), hex(cv.dataset.papel || '--fundo', '#080808'));
+    gl.uniform3fv(u('uCor'), hex('--ciano', '#52ddeb'));
+    var p = 0, tempo = 7, antes = 0, laco = 0;
+    var pintar = function () {
       gl.viewport(0, 0, cv.width, cv.height);
-    };
-    var ultimoP = -1;
-    var desenhar = function (p, forca) {
-      if (!forca && Math.abs(p - ultimoP) < 0.004) return;
-      ultimoP = p;
-      pintarFonte(p);
       gl.uniform2f(uRes, cv.width, cv.height);
-      gl.uniform1f(uPonto, 1);
+      gl.uniform1f(uT, tempo);
+      gl.uniform1f(uP, p);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    var medir = function () {
+      cv.width = Math.max(1, Math.ceil(cv.parentNode.clientWidth / 3));
+      cv.height = Math.max(1, Math.ceil(cv.parentNode.clientHeight / 3));
+      pintar();
+    };
+    // 30 quadros por segundo bastam pra fumaça.
+    var andar = function (agora) {
+      laco = requestAnimationFrame(andar);
+      if (agora - antes < 32) return;
+      tempo += Math.min(0.1, (agora - antes) / 1000);
+      antes = agora;
+      pintar();
     };
     medir();
     if ('ResizeObserver' in window) {
       new ResizeObserver(function () {
         medir();
         if (aoMedir) aoMedir();
-        /* O Safari perde o desenho feito no mesmo quadro em que o canvas mudou de tamanho. */
-        if (aoMedir) requestAnimationFrame(aoMedir);
       }).observe(cv.parentNode);
     }
-    desenhar.tingir = tingir;
-    return desenhar;
+    if (!reduz && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        cancelAnimationFrame(laco);
+        if (es[es.length - 1].isIntersecting) laco = requestAnimationFrame(andar);
+      }).observe(cv);
+    }
+    return function (novo) {
+      if (novo === p) return;
+      p = novo;
+      pintar();
+    };
   }
 
   /* ── 1. O fim ─────────────────────────────────────────────────────────── */
@@ -273,7 +212,7 @@
       alvoP = Math.max(0, Math.min(1, (vh - r.top) / Math.max(1, r.height)));
     }
 
-    // 1a. A luz pontilhada (o pontilhar(), acima).
+    // 1a. A fumaça (o esfumar(), acima).
     var luz = document.createElement('canvas');
     luz.className = 'vd-fim-luz';
     luz.setAttribute('aria-hidden', 'true');
@@ -281,7 +220,7 @@
     // Só liga o WebGL perto do fim: na abertura da página ele travava ~0,4 s.
     var desenharLuz = function () {};
     aoChegarPerto(fim, function () {
-      desenharLuz = pontilhar(luz, function () {
+      desenharLuz = esfumar(luz, function () {
         desenharLuz(progresso, true);
       });
       desenharLuz(progresso, true);
@@ -390,5 +329,5 @@
     }
   }
 
-  window.visantLuz = pontilhar;
+  window.visantLuz = esfumar;
 })();
