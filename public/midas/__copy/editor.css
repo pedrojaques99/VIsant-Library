@@ -1548,6 +1548,7 @@ body:has(:is(.ce-painel, .ce-fila, .ce-regua-painel)[data-aberto='1']) .ce-props
   border-radius: 8px;
   overflow: visible;
 }
+.ce-luz { position: fixed; pointer-events: none; }
 /* A luz corre pela borda: dá pra ver de longe onde o agente está mexendo. */
 @property --ce-volta { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .ce-obra > div::before {

@@ -202,113 +202,98 @@
   }
 
   /* ── A chapa ───────────────────────────────────────────────────────────
-     A palavra em linhas paralelas que engrossam
-     pra formar a letra. Entra da esquerda pra direita, na velocidade da mão,
-     e a cor vem atrás. Depois, onde quem visita encosta vira ciano. */
-  function gravar(chapa) {
+     Midas impresso em tinta. São três impressões prontas da mesma palavra (seca, molhada e
+     estourada, feitas pelo tintaFiltro em buril-reel/historia/tinta.mjs). Entra seca e branca, a
+     tinta ciano se espalha, e onde quem visita encosta ela estoura. */
+  function imprimir(chapa) {
     var cv = chapa.querySelector('canvas'), cx = cv.getContext('2d');
     if (!cx) return;
-    var L = 0, A = 0, PASSO = 4, vao = 8, cols = 0, linhas = 0, letra = null, risco = null, feito = reduz ? 1 : 0, visto = false, pedido = 0, ultimo = null;
+    var RAZAO = 1204 / 346, L = 0, A = 0, dpr = 1, area = null, folhas = null, imgs = [], laco = 0, visto = false, espalha = 0, t0 = 0, ultimo = null;
+    var nova = function (w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
+    // A impressão pintada numa cor só.
+    var tingir = function (img, cor) {
+      var c = nova(area.w, area.h), x = c.getContext('2d');
+      x.drawImage(img, 0, 0, area.w, area.h);
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = cor;
+      x.fillRect(0, 0, area.w, area.h);
+      return c;
+    };
     var medir = function () {
-      var dpr = Math.min(2, window.devicePixelRatio || 1), l = chapa.clientWidth, a = chapa.clientHeight;
+      var l = chapa.clientWidth, a = chapa.clientHeight;
       if (!l || (l === L && a === A)) return;
-      L = l; A = a;
+      L = l; A = a; dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = L * dpr; cv.height = A * dpr;
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      vao = L < 600 ? 5 : 8;
-      PASSO = L < 600 ? 2 : 3;
-      cols = Math.ceil(L / PASSO) + 1;
-      linhas = Math.ceil(A / vao) + 1;
-      // A letra vira um mapa de cinza, um ponto por passo de cada linha.
-      var m = document.createElement('canvas');
-      m.width = cols; m.height = linhas;
-      var c = m.getContext('2d', { willReadFrequently: true });
-      c.scale(1 / PASSO, 1 / vao);
-      c.font = "200px 'Marca', sans-serif";
-      var t = c.measureText('Midas'), corpo = 200 * Math.min(L * 0.86 / t.width, A * 0.86 / 150);
-      c.font = corpo + "px 'Marca', sans-serif";
-      c.textAlign = 'center';
-      c.fillText('Midas', L / 2, A / 2 + corpo * 0.36);
-      var d = c.getImageData(0, 0, cols, linhas).data;
-      letra = new Float32Array(cols * linhas);
-      for (var i = 0; i < letra.length; i++) letra[i] = d[i * 4 + 3] / 255;
-      risco = new Float32Array(cols * linhas);
+      var w = Math.min(L * 0.9, A * 0.72 * RAZAO) * dpr, h = w / RAZAO;
+      area = { x: Math.round((cv.width - w) / 2), y: Math.round((cv.height - h) / 2), w: Math.round(w), h: Math.round(h) };
+      folhas = [tingir(imgs[0], '#f5f5f5'), tingir(imgs[1], '#52ddeb'), tingir(imgs[2], '#52ddeb')];
+      folhas.molhado = nova(area.w, area.h); // onde o ciano já chegou
+      folhas.toque = nova(area.w, area.h); // onde a mão encostou
+      folhas.junta = nova(area.w, area.h);
     };
-    var onda = function (x, j) { return Math.sin(x * 0.0065 + j * 0.045) * vao * 0.55 + Math.sin(x * 0.017 - j * 0.09) * vao * 0.2; };
-    var fechar = function (cima, baixo) {
-      cx.beginPath();
-      cx.moveTo(cima[0], cima[1]);
-      for (var i = 2; i < cima.length; i += 2) cx.lineTo(cima[i], cima[i + 1]);
-      for (i = baixo.length - 2; i >= 0; i -= 2) cx.lineTo(baixo[i], baixo[i + 1]);
-      cx.fill();
+    var borrao = function (c, x, y, r, forca) {
+      var g = c.createRadialGradient(x, y, r * 0.35, x, y, r);
+      g.addColorStop(0, 'rgba(0,0,0,' + forca + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g;
+      c.fillRect(x - r, y - r, r * 2, r * 2);
     };
+    var porCima = function (folha, mascara) {
+      var x = folhas.junta.getContext('2d');
+      x.globalCompositeOperation = 'source-over';
+      x.clearRect(0, 0, area.w, area.h);
+      x.drawImage(mascara, 0, 0);
+      x.globalCompositeOperation = 'source-in';
+      x.drawImage(folha, 0, 0);
+      cx.drawImage(folhas.junta, area.x, area.y);
+    };
+    // A mancha nasce em poucos pontos e cresce até tomar a palavra inteira.
+    var GOTAS = [[0.1, 0.62, 0], [0.42, 0.45, 0.16], [0.72, 0.6, 0.3], [0.93, 0.42, 0.42]];
     var pintar = function () {
-      cx.clearRect(0, 0, L, A);
-      // Primeiro a chapa inteira em cinza, depois o ciano por cima só do que já foi tocado.
-      for (var cor = 0; cor < 2; cor++) {
-        cx.fillStyle = cor ? '#52ddeb' : '#5a5a5a';
-        var anda = cor && feito < 1 ? Math.max(0, feito * 1.25 - 0.25) : feito;
-        for (var j = 0; j < linhas; j++) {
-          // Cada linha começa um pouco depois da outra.
-          var fim = Math.min(cols, Math.floor((anda * 1.35 - 0.35 * ((j * 37) % 11) / 11) * cols));
-          if (fim < 2) continue;
-          var ey = j * vao, cima = [], baixo = [];
-          for (var i = 0; i <= fim; i++) {
-            var k = j * cols + i, v = i < fim ? Math.min(1, letra[k] + risco[k]) : 0;
-            if (cor && v < 0.04) {
-              if (cima.length > 2) fechar(cima, baixo);
-              cima = []; baixo = [];
-              continue;
-            }
-            if (i === fim) break;
-            var x = i * PASSO, y = ey + onda(x, j);
-            var e = (0.32 + v * vao * 0.41) * Math.min(1, (fim - i) / 14 + (anda >= 1 ? 1 : 0));
-            cima.push(x, y - e); baixo.push(x, y + e);
-          }
-          if (cima.length > 2) fechar(cima, baixo);
-        }
-      }
+      cx.clearRect(0, 0, cv.width, cv.height);
+      if (espalha < 1) {
+        cx.drawImage(folhas[0], area.x, area.y);
+        var m = folhas.molhado.getContext('2d');
+        m.clearRect(0, 0, area.w, area.h);
+        GOTAS.forEach(function (g) {
+          var k = lim((espalha - g[2]) / 0.58, 0, 1);
+          if (k > 0) borrao(m, g[0] * area.w, g[1] * area.h, (1 - Math.pow(1 - k, 2)) * area.w * 0.46, 1);
+        });
+        porCima(folhas[1], folhas.molhado);
+      } else cx.drawImage(folhas[1], area.x, area.y);
+      porCima(folhas[2], folhas.toque);
     };
-    var pedir = function () { if (!pedido) pedido = requestAnimationFrame(function () { pedido = 0; pintar(); }); };
+    var pedir = function () { if (!laco) laco = requestAnimationFrame(function () { laco = 0; pintar(); }); };
     var entrar = function () {
       if (visto) return;
       visto = true;
-      if (reduz) return pintar();
-      var t0 = 0;
+      if (reduz) { espalha = 1; return pintar(); }
       requestAnimationFrame(function anda(t) {
         t0 = t0 || t;
-        var q = Math.min(1, (t - t0) / 2600);
-        feito = 1 - Math.pow(1 - q, 2);
+        espalha = lim((t - t0 - 350) / 2200, 0, 1);
         pintar();
-        if (q < 1) requestAnimationFrame(anda);
+        if (espalha < 1) requestAnimationFrame(anda);
       });
     };
-    var riscar = function (x, y) {
-      var raio = vao * 1.5, i0 = Math.max(0, Math.floor((x - raio) / PASSO)), i1 = Math.min(cols - 1, Math.ceil((x + raio) / PASSO));
-      for (var j = Math.max(0, Math.floor((y - raio) / vao)); j <= Math.min(linhas - 1, Math.ceil((y + raio) / vao)); j++) {
-        for (var i = i0; i <= i1; i++) {
-          var dx = i * PASSO - x, dy = j * vao + onda(i * PASSO, j) - y, f = 1 - Math.sqrt(dx * dx + dy * dy) / raio;
-          if (f > 0) risco[j * cols + i] = Math.max(risco[j * cols + i], Math.min(1, f * 1.5));
-        }
-      }
-    };
     window.addEventListener('pointermove', function (e) {
-      if (feito < 1 || !risco) return;
-      var r = chapa.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (x < 0 || y < 0 || x > L || y > A) { ultimo = null; return; }
-      var de = ultimo || { x: x, y: y }, n = Math.max(1, Math.ceil(Math.hypot(x - de.x, y - de.y) / 6));
-      for (var k = 1; k <= n; k++) riscar(de.x + (x - de.x) * k / n, de.y + (y - de.y) * k / n);
+      if (espalha < 1 || !folhas) return;
+      var r = chapa.getBoundingClientRect(), x = (e.clientX - r.left) * dpr - area.x, y = (e.clientY - r.top) * dpr - area.y, raio = area.h * 0.3;
+      if (x < -raio || y < -raio || x > area.w + raio || y > area.h + raio) { ultimo = null; return; }
+      var de = ultimo || { x: x, y: y }, n = Math.max(1, Math.ceil(Math.hypot(x - de.x, y - de.y) / (raio * 0.3))), c = folhas.toque.getContext('2d');
+      for (var k = 1; k <= n; k++) borrao(c, de.x + (x - de.x) * k / n, de.y + (y - de.y) * k / n, raio, 0.6);
       ultimo = { x: x, y: y };
       pedir();
     }, { passive: true });
-    var comecar = function () {
+    var faltam = 3, comecar = function () {
+      if (--faltam) return;
       medir();
       if ('ResizeObserver' in window) new ResizeObserver(function () { medir(); if (visto) pedir(); }).observe(chapa);
       if (!('IntersectionObserver' in window)) return entrar();
       new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) entrar(); }, { threshold: 0.35 }).observe(chapa);
     };
-    if (document.fonts && document.fonts.load) document.fonts.load("200px 'Marca'", 'Midas').then(comecar, comecar);
-    else comecar();
+    aoChegarPerto(chapa, function () {
+      ['seca', 'molhada', 'estourada'].forEach(function (n, i) { imgs[i] = new Image(); imgs[i].onload = comecar; imgs[i].src = '/midas/midas-' + n + '.png'; });
+    });
   }
 
   /* ── 1. O fim ─────────────────────────────────────────────────────────── */
@@ -441,5 +426,5 @@
 
   window.visantLuz = esfumar;
   var chapa = document.querySelector('.chapa');
-  if (chapa) gravar(chapa);
+  if (chapa) imprimir(chapa);
 })();

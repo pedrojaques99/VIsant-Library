@@ -147,8 +147,8 @@
   /* ── barra v2 (PLAN-BARRA-V2.md): pílula vertical de ícones, cada botão com tooltip e a
      tecla dele. As classes antigas (.ce-toggle, .ce-chaves, .ce-regua, .ce-desfazer, .ce-n)
      continuam: o resto do arquivo pendura a lógica nelas. */
-  /* O M que é coroa, metade já tocada. A marca só aparece onde não atrapalha: primeiros passos e atalhos. */
-  const MARCA = '<span class="ce-marca"><svg viewBox="0 0 56 48" width="14" height="12" aria-hidden="true"><path d="M0 0 28 24V48H0Z" fill="#f5f5f5"/><path d="M56 0 28 24V48H56Z" fill="#52ddeb"/></svg>Visant Midas</span>';
+  /* O losango do olho da Visant. A marca só aparece onde não atrapalha: primeiros passos e atalhos. */
+  const MARCA = '<span class="ce-marca"><svg viewBox="0 0 34 52" width="9" height="14" aria-hidden="true"><path d="M17 0 34 26 17 52 0 26Z" fill="#52ddeb"/><path d="M17 0 34 26 17 52Z" fill="#1f8f9c"/></svg>Visant Midas</span>';
   const botao = (cls, icone, rotulo, tecla, extra = '') =>
     `<button type="button" class="ce-bt ${cls}" data-dica="${rotulo}" data-tecla="${tecla}" aria-label="${rotulo}" aria-keyshortcuts="${tecla}" ${extra}>${ICONES[icone] || ''}</button>`;
   const barra = document.createElement('div');
@@ -1487,9 +1487,34 @@
       return null;
     }
   };
+  /* O shader do agente (luz.mjs) só baixa quando o primeiro pedido começa. */
+  const luzes = new Map();
+  let luz$ = null;
+  const caixaDaObra = (r) => ({ left: r.left - 6, top: r.top - 6, width: r.width + 12, height: r.height + 12 });
+  function iluminar(vivos) {
+    for (const [id, l] of luzes) if (!vivos.some((x) => x.id === id)) (l.luz?.apagar(), luzes.delete(id));
+    for (const x of vivos) {
+      const el = elDoTrabalho(x);
+      if (!el) continue;
+      let l = luzes.get(x.id);
+      if (!l) {
+        luzes.set(x.id, (l = { edicoes: x.edicoes || 0 }));
+        luz$ ||= import('/midas/__copy/luz.mjs').catch(() => null);
+        luz$.then((m) => {
+          if (!m || luzes.get(x.id) !== l) return;
+          l.luz = m.acender(obras, el);
+          l.luz?.em(caixaDaObra(el.getBoundingClientRect()));
+        });
+      }
+      l.luz?.em(caixaDaObra(el.getBoundingClientRect()));
+      if ((x.edicoes || 0) > l.edicoes) (l.edicoes = x.edicoes), l.luz?.mudou();
+    }
+  }
+
   function desenharObras() {
     const vivos = agente.trabalhos.filter((x) => (x.estado === 'rodando' || x.estado === 'espera') && x.pagina === PAGINA);
-    for (const f of [...obras.children]) if (!vivos.some((x) => String(x.id) === f.dataset.id)) f.remove();
+    iluminar(vivos);
+    for (const f of [...obras.querySelectorAll('div')]) if (!vivos.some((x) => String(x.id) === f.dataset.id)) f.remove();
     for (const x of vivos) {
       const el = elDoTrabalho(x);
       const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2 - 100, top: innerHeight - 90, width: 200, height: 0 };

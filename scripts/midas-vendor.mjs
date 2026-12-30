@@ -16,7 +16,7 @@ const SAIDA = join(RAIZ, 'public', 'midas', '__copy');
 const { ARQUIVOS_CLIENTE } = await import(pathToFileURL(join(EDITOR, 'server', 'nucleo.mjs')));
 
 /* Rabisco, ditado e a ponte do Next não têm uso numa página de demonstração. */
-const USA = ['/__copy/editor.js', '/__copy/editor.css', '/__copy/painel.mjs', '/__copy/screenshot.mjs', '/__copy/freehand.mjs', '/__copy/ditado.mjs'];
+const USA = ['/__copy/editor.js', '/__copy/editor.css', '/__copy/painel.mjs', '/__copy/luz.mjs', '/__copy/screenshot.mjs', '/__copy/freehand.mjs', '/__copy/ditado.mjs'];
 rmSync(SAIDA, { recursive: true, force: true });
 mkdirSync(SAIDA, { recursive: true });
 for (const url of USA) {
