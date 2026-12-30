@@ -207,13 +207,23 @@
   ],
   "redirects": [
     {
+      "source": "/buril",
+      "destination": "/midas",
+      "permanent": true
+    },
+    {
+      "source": "/buril/:arquivo*",
+      "destination": "/midas/:arquivo*",
+      "permanent": true
+    },
+    {
       "source": "/copy-edit",
-      "destination": "/buril",
+      "destination": "/midas",
       "permanent": true
     },
     {
       "source": "/copy-edit/:arquivo*",
-      "destination": "/buril/:arquivo*",
+      "destination": "/midas/:arquivo*",
       "permanent": true
     },
     {

@@ -7,7 +7,7 @@
  * browser, então cada app passa em `base` o relay do PRÓPRIO servidor, que repassa
  * sem Origin pro jaques-api (:3003/api/gravador).
  *
- *   const d = criarDitado({ base: '/buril/__copy/gravador', onEstado });
+ *   const d = criarDitado({ base: '/midas/__copy/gravador', onEstado });
  *   await d.alternar();   // 1ª vez grava; 2ª para, manda e resolve com o texto
  *
  * estado: 'parado' | 'gravando' | 'pausado' | 'mandando' | 'erro'. Erro sai como Error com a

@@ -431,7 +431,7 @@ const redirecionados = new Set(
 const familiaOculta = new Set(familias.filter((f) => f.oculta).map((f) => f.key));
 const rotas = [
   "",
-  "buril", // página estática em public/buril
+  "midas", // página estática em public/midas
   ...SECOES.filter((s) => !s.noindex).map((s) => s.slug),
   ...familias.filter((f) => !f.oculta).map((f) => `catalogo/${f.key}`),
   ...PAGINAS_DE_ESTILO.map((p) => p.slug),

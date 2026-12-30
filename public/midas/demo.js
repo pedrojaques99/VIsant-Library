@@ -5,8 +5,8 @@
  * memória, mostra o código que seria gravado e esquece quando a página recarrega. O agente é
  * ensaiado, e a página diz isso. */
 (() => {
-  const API = '/buril/__copy/';
-  window.__buril = { idioma: 'pt', fixo: true };
+  const API = '/midas/__copy/';
+  window.__midas = { idioma: 'pt', fixo: true };
   const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const $ = (s, d = document) => d.querySelector(s);
 

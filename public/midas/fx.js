@@ -202,9 +202,9 @@
   }
 
   /* ── A chapa ───────────────────────────────────────────────────────────
-     A palavra gravada como se grava com buril: linhas paralelas que engrossam
+     A palavra em linhas paralelas que engrossam
      pra formar a letra. Entra da esquerda pra direita, na velocidade da mão,
-     e depois quem visita grava mais, passando o mouse ou o dedo. */
+     e a cor vem atrás. Depois, onde quem visita encosta vira ciano. */
   function gravar(chapa) {
     var cv = chapa.querySelector('canvas'), cx = cv.getContext('2d');
     if (!cx) return;
@@ -224,35 +224,49 @@
       m.width = cols; m.height = linhas;
       var c = m.getContext('2d', { willReadFrequently: true });
       c.scale(1 / PASSO, 1 / vao);
-      c.font = "200px 'Buril', sans-serif";
-      var t = c.measureText('Buril'), corpo = 200 * Math.min(L * 0.86 / t.width, A * 0.86 / 150);
-      c.font = corpo + "px 'Buril', sans-serif";
+      c.font = "200px 'Marca', sans-serif";
+      var t = c.measureText('Midas'), corpo = 200 * Math.min(L * 0.86 / t.width, A * 0.86 / 150);
+      c.font = corpo + "px 'Marca', sans-serif";
       c.textAlign = 'center';
-      c.fillText('Buril', L / 2, A / 2 + corpo * 0.36);
+      c.fillText('Midas', L / 2, A / 2 + corpo * 0.36);
       var d = c.getImageData(0, 0, cols, linhas).data;
       letra = new Float32Array(cols * linhas);
       for (var i = 0; i < letra.length; i++) letra[i] = d[i * 4 + 3] / 255;
       risco = new Float32Array(cols * linhas);
     };
     var onda = function (x, j) { return Math.sin(x * 0.0065 + j * 0.045) * vao * 0.55 + Math.sin(x * 0.017 - j * 0.09) * vao * 0.2; };
+    var fechar = function (cima, baixo) {
+      cx.beginPath();
+      cx.moveTo(cima[0], cima[1]);
+      for (var i = 2; i < cima.length; i += 2) cx.lineTo(cima[i], cima[i + 1]);
+      for (i = baixo.length - 2; i >= 0; i -= 2) cx.lineTo(baixo[i], baixo[i + 1]);
+      cx.fill();
+    };
     var pintar = function () {
       cx.clearRect(0, 0, L, A);
-      cx.fillStyle = '#52ddeb';
-      for (var j = 0; j < linhas; j++) {
-        // Cada linha começa um pouco depois da outra.
-        var fim = Math.min(cols, Math.floor((feito * 1.35 - 0.35 * ((j * 37) % 11) / 11) * cols));
-        if (fim < 2) continue;
-        var ey = j * vao, cima = [], baixo = [];
-        for (var i = 0; i < fim; i++) {
-          var k = j * cols + i, v = Math.min(1, letra[k] + risco[k]), x = i * PASSO, y = ey + onda(x, j);
-          var e = (0.32 + v * vao * 0.41) * Math.min(1, (fim - i) / 14 + (feito >= 1 ? 1 : 0));
-          cima.push(x, y - e); baixo.push(x, y + e);
+      // Primeiro a chapa inteira em cinza, depois o ciano por cima só do que já foi tocado.
+      for (var cor = 0; cor < 2; cor++) {
+        cx.fillStyle = cor ? '#52ddeb' : '#5a5a5a';
+        var anda = cor && feito < 1 ? Math.max(0, feito * 1.25 - 0.25) : feito;
+        for (var j = 0; j < linhas; j++) {
+          // Cada linha começa um pouco depois da outra.
+          var fim = Math.min(cols, Math.floor((anda * 1.35 - 0.35 * ((j * 37) % 11) / 11) * cols));
+          if (fim < 2) continue;
+          var ey = j * vao, cima = [], baixo = [];
+          for (var i = 0; i <= fim; i++) {
+            var k = j * cols + i, v = i < fim ? Math.min(1, letra[k] + risco[k]) : 0;
+            if (cor && v < 0.04) {
+              if (cima.length > 2) fechar(cima, baixo);
+              cima = []; baixo = [];
+              continue;
+            }
+            if (i === fim) break;
+            var x = i * PASSO, y = ey + onda(x, j);
+            var e = (0.32 + v * vao * 0.41) * Math.min(1, (fim - i) / 14 + (anda >= 1 ? 1 : 0));
+            cima.push(x, y - e); baixo.push(x, y + e);
+          }
+          if (cima.length > 2) fechar(cima, baixo);
         }
-        cx.beginPath();
-        cx.moveTo(cima[0], cima[1]);
-        for (i = 2; i < cima.length; i += 2) cx.lineTo(cima[i], cima[i + 1]);
-        for (i = baixo.length - 2; i >= 0; i -= 2) cx.lineTo(baixo[i], baixo[i + 1]);
-        cx.fill();
       }
     };
     var pedir = function () { if (!pedido) pedido = requestAnimationFrame(function () { pedido = 0; pintar(); }); };
@@ -293,7 +307,7 @@
       if (!('IntersectionObserver' in window)) return entrar();
       new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) entrar(); }, { threshold: 0.35 }).observe(chapa);
     };
-    if (document.fonts && document.fonts.load) document.fonts.load("200px 'Buril'", 'Buril').then(comecar, comecar);
+    if (document.fonts && document.fonts.load) document.fonts.load("200px 'Marca'", 'Midas').then(comecar, comecar);
     else comecar();
   }
 

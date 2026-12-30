@@ -259,7 +259,7 @@ const indice = [
   `- [Índice JSON](${SITE}/r/index.json): nome, família, quando usar, evite e dependências de todas as peças`,
   `- [Skills](${SITE}/skills.md): as ${skills.length} skills, com comando`,
   `- [Marca](${SITE}/marca.md): marcas públicas, paleta, fontes e tema`,
-  `- [Buril](${SITE}/buril): editor visual open source que edita o site direto na página. Na raiz do projeto: \`npx github:pedrojaques99/buril\``,
+  `- [Visant Midas](${SITE}/midas): editor visual open source que edita o site direto na página. Na raiz do projeto: \`npx github:pedrojaques99/visant-midas\``,
   "",
   "## Por tarefa",
   "",
