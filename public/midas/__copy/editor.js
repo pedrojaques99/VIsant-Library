@@ -1490,7 +1490,12 @@
   /* O shader do agente (luz.mjs) só baixa quando o primeiro pedido começa. */
   const luzes = new Map();
   let luz$ = null;
-  const caixaDaObra = (r) => ({ left: r.left - 6, top: r.top - 6, width: r.width + 12, height: r.height + 12 });
+  /* Elemento maior que a tela (a página inteira): a luz só pinta o que dá pra ver. */
+  const caixaDaObra = (r) => {
+    const left = Math.max(r.left - 6, -40);
+    const top = Math.max(r.top - 6, -40);
+    return { left, top, width: Math.max(1, Math.min(r.right + 6, innerWidth + 40) - left), height: Math.max(1, Math.min(r.bottom + 6, innerHeight + 40) - top) };
+  };
   function iluminar(vivos) {
     for (const [id, l] of luzes) if (!vivos.some((x) => x.id === id)) (l.luz?.apagar(), luzes.delete(id));
     for (const x of vivos) {
@@ -1528,6 +1533,9 @@
       }
       c.style.cssText = `left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px;color:${el ? getComputedStyle(el).color : '#fff'}`;
       c.dataset.baixo = r.top < 60 ? '1' : '';
+      /* Sem lugar em cima nem embaixo, o aviso entra no elemento, colado no topo da tela. */
+      c.dataset.dentro = r.top < 60 && r.bottom > innerHeight - 50 ? '1' : '';
+      if (c.dataset.dentro) c.style.setProperty('--ce-y', Math.max(14, 14 - r.top) + 'px');
       /* O que já mudou vale mais do que o que ele está fazendo. */
       const m = (agente.vistos.get(x.id)?.mudou || [])[0];
       const diz1 = m ? (m.nome === tx('Texto') ? tx('Mudou o texto') : `${m.nome} ${m.de} → ${m.para}`) : x.passo;
@@ -1608,6 +1616,9 @@
     const tinta = el ? tintaDe(el) : r;
     const aoLado = el && tinta.right + 28 + w < innerWidth - 72;
     const topo = aoLado ? r.top : r.bottom + 14 + h < innerHeight ? r.bottom + 14 : r.top - h - 14;
+    /* Pedido na página inteira: ao lado não existe. O cartão fica no canto de cima, onde estava o painel. */
+    const toma = r.width > innerWidth * 0.8 && r.top < 60 && r.bottom > innerHeight - 50;
+    if (toma) return void ((pronto.style.left = innerWidth - w - Math.min(72, innerWidth * 0.03 + 12) + 'px'), (pronto.style.top = '12px'));
     pronto.style.left = (aoLado ? tinta.right + 28 : Math.max(12, Math.min(r.left - 6, innerWidth - w - 80))) + 'px';
     pronto.style.top = Math.max(12, Math.min(topo, innerHeight - h - 12)) + 'px';
   }

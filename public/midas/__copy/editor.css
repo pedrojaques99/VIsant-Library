@@ -1580,6 +1580,7 @@ body:has(:is(.ce-painel, .ce-fila, .ce-regua-painel)[data-aberto='1']) .ce-props
   pointer-events: auto;
 }
 .ce-obra > div[data-baixo='1'] p { bottom: auto; top: calc(100% + 6px); }
+.ce-obra > div[data-dentro='1'] p { left: 50%; translate: -50%; bottom: auto; top: var(--ce-y, 14px); }
 .ce-obra button, .ce-pronto button, .ce-comeco button {
   height: 26px;
   padding: 0 10px;

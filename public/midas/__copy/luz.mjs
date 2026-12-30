@@ -20,7 +20,7 @@ void main(){
   float faixa=exp(-pow((eixo-passa)*4.6,2.));
   float raio=length(m)/length(uTam*.5),onda=exp(-pow((raio+(w.y-.5)*1.1+(w.x-.5)*.7-uOnda*1.6)*17.,2.))*(1.-smoothstep(.55,1.,uOnda));
   float borda=exp(-abs(sd)/7.);
-  float a=(.10+.26*w.x*w.y+veia*(.10+.30*faixa)+fio*(.22+.52*faixa)+faixa*.10+onda*(.18+.5*veia)+borda*(.12+.4*faixa))*dentro;
+  float a=(.07+.18*w.x*w.y+veia*(.10+.30*faixa)+fio*(.22+.52*faixa)+faixa*.10+onda*(.18+.5*veia)+borda*(.12+.4*faixa))*dentro;
   vec3 c=mix(uCor,uBrilho,clamp(fio*(.25+.75*faixa)+onda*.6,0.,1.));
   a=clamp(a*uP,0.,.92);gl_FragColor=vec4(c*a,a);
 }`;
