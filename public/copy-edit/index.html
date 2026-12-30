@@ -20,7 +20,7 @@
 @font-face { font-family: 'Geist Variable'; src: url('/copy-edit/geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Geist Mono Variable'; src: url('/copy-edit/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 /* A casa de ui.visantlabs.com (src/styles/casa.css), no escuro. */
-:root { --fundo: #080808; --bloco: #151515; --bloco-2: #1f1f1f; --texto: #f5f5f5; --apoio: #9e9e9e; --botao: #f8f8f8; --tinta: #0b0b0b; --brasa: #ff5a1f; --linha: rgb(255 255 255 / .09); --lado-e: clamp(20px, 2vw, 32px); --lado-d: var(--lado-e); --mono: 'Geist Mono Variable', ui-monospace, monospace; }
+:root { --fundo: #080808; --bloco: #151515; --bloco-2: #1f1f1f; --texto: #f5f5f5; --apoio: #9e9e9e; --botao: #f8f8f8; --tinta: #0b0b0b; --ciano: #52ddeb; --linha: rgb(255 255 255 / .09); --lado-e: clamp(20px, 2vw, 32px); --lado-d: var(--lado-e); --mono: 'Geist Mono Variable', ui-monospace, monospace; }
 * { box-sizing: border-box; }
 html { background: var(--fundo); color-scheme: dark; scroll-behavior: smooth; }
 body { margin: 0; color: var(--texto); font: 400 16px/1.5 'Geist Variable', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -58,7 +58,7 @@ button { font: inherit; color: inherit; }
 .secao-texto { max-width: 38em; margin-top: 8px; color: var(--apoio); font-size: 16px; text-wrap: pretty; }
 
 /* A mesa. Cada valor ruim das peças é de propósito: é o que quem visita vem arrumar.
-   A luz de trás é a do fim da LP do curso, e acende na cor da peça conforme ela melhora. */
+   A luz de trás é a do fim da LP do curso, no ciano da marca, e acende conforme a peça melhora. */
 .mesa { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto; gap: 20px; min-height: max(500px, calc(100vh - 330px)); margin-top: 28px; padding: 18px; overflow: hidden; border-radius: 24px; background: var(--bloco); }
 .mesa-luz { position: absolute; top: 0; left: 0; z-index: -1; display: block; image-rendering: pixelated; }
 .abas { display: flex; gap: 6px; }
@@ -107,9 +107,9 @@ button { font: inherit; color: inherit; }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; margin-top: 40px; }
 .jeito h3 { margin-top: 20px; font-size: 20px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 .jeito p { margin-top: 8px; color: var(--apoio); text-wrap: pretty; }
-/* As cores feias das peças viram o campo de cada quadro. */
+/* Os quadros são da Visant: ciano da marca, claro e ciano fundo. Outra cor, só dentro das peças. */
 .quadro { position: relative; display: grid; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px; color: var(--tinta); pointer-events: none; }
-.q-junto { grid-template-columns: 1fr 1fr; gap: 10%; place-items: center; padding: 9%; background: #ff5a1f; }
+.q-junto { grid-template-columns: 1fr 1fr; gap: 10%; place-items: center; padding: 9%; background: var(--ciano); }
 .q-dele { position: relative; display: grid; gap: 9px; width: 100%; padding: 16px 14px; border-radius: 10px; background: rgb(11 11 11 / .16); }
 .q-dele b { height: 9px; border-radius: 9px; background: var(--tinta); }
 .q-dele b:nth-of-type(2) { width: 82%; }
@@ -120,12 +120,12 @@ button { font: inherit; color: inherit; }
 .q-teu s { position: absolute; width: 9px; height: 9px; border: 2px solid var(--tinta); background: #fff; }
 .q-teu s:nth-of-type(1) { top: -5px; left: -5px; } .q-teu s:nth-of-type(2) { top: -5px; right: -5px; } .q-teu s:nth-of-type(3) { bottom: -5px; left: -5px; } .q-teu s:nth-of-type(4) { right: -5px; bottom: -5px; }
 .q-seta { position: absolute; right: 6%; bottom: 20%; }
-.q-mudou { grid-template-rows: 1fr 1fr; align-items: center; padding: 6% 12%; background: #dfe6a9; }
+.q-mudou { grid-template-rows: 1fr 1fr; align-items: center; padding: 6% 12%; background: var(--texto); }
 .q-mudou span { display: flex; align-items: center; justify-content: space-between; }
 .q-mudou span + span { padding-top: 6%; border-top: 1px solid rgb(11 11 11 / .25); }
 .q-mudou i { font-size: clamp(38px, 4.6vw, 76px); font-style: normal; line-height: 1; letter-spacing: -0.05em; }
 .q-mudou .cor { width: 1em; aspect-ratio: 1; border-radius: 50%; }
-.q-volta { place-items: center; background: #b9aee0; }
+.q-volta { place-items: center; background: #16454b; }
 .q-peca { display: grid; place-items: end start; width: 62%; aspect-ratio: 1.15; padding: 7%; border-radius: 14px; background: var(--tinta); color: #fff; }
 .q-peca b { font-size: clamp(20px, 2.3vw, 38px); font-weight: 800; line-height: .9; letter-spacing: -0.05em; }
 .q-desfaz { position: absolute; right: 7%; top: 8%; box-sizing: content-box; padding: 10px; border-radius: 50%; background: #fff; }
@@ -247,7 +247,7 @@ html:not(.com-editor) .so-celular { display: block; }
       <p class="secao-texto" data-copy="junto.texto">Você clica no que quer mudar e escreve com as tuas palavras, tipo "esse título tá muito apertado, dá uma respirada nele". Aí ele já sabe onde tem que mexer.</p>
       <div class="trio">
         <div class="jeito"><div class="quadro q-junto" aria-hidden="true"><span class="q-dele"><em>mexendo aqui</em><b></b><b></b><b></b></span><span class="q-teu"><u>Quero ir</u><s></s><s></s><s></s><s></s></span><svg class="q-seta" viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l16 9-7 2-3 7z" fill="#0b0b0b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div><h3 data-copy="junto.a">Enquanto ele trabalha, você segue mexendo</h3><p data-copy="junto.a2">Ele trava só o pedaço que tá mudando, e o resto da página continua liberado pra você.</p></div>
-        <div class="jeito"><div class="quadro q-mudou" aria-hidden="true"><span><i style="font-weight:400">Aa</i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><i style="font-weight:800">Aa</i></span><span><i class="cor" style="background:#b9aee0"></i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><i class="cor" style="background:#ff5a1f"></i></span></div><h3 data-copy="junto.b">Dá pra ver tudo que ele mudou</h3><p data-copy="junto.b2">Aparece ali que o peso foi de 400 pra 700, que a cor trocou, e segurando um botão você vê como tava antes.</p></div>
+        <div class="jeito"><div class="quadro q-mudou" aria-hidden="true"><span><i style="font-weight:400">Aa</i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><i style="font-weight:800">Aa</i></span><span><i class="cor" style="background:#b9aee0"></i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><i class="cor" style="background:#52ddeb"></i></span></div><h3 data-copy="junto.b">Dá pra ver tudo que ele mudou</h3><p data-copy="junto.b2">Aparece ali que o peso foi de 400 pra 700, que a cor trocou, e segurando um botão você vê como tava antes.</p></div>
         <div class="jeito"><div class="quadro q-volta" aria-hidden="true"><span class="q-peca"><b>Baile do vizinho</b></span><svg class="q-desfaz" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div><h3 data-copy="junto.c">Se ficou ruim, é só desfazer</h3><p data-copy="junto.c2">Volta só o que ele fez, e o que você ajustou na mão continua lá.</p></div>
       </div>
     </section>

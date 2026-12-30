@@ -77,13 +77,11 @@
   }
 
   /* ── o agente ensaiado ─────────────────────────────────────────────────── */
-  /* A luz da mesa: sobe com o quanto a peça já mudou, na cor que ela tem agora. */
+  /* A luz da mesa: sobe com o quanto a peça já mudou, sempre no ciano da marca. */
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let luz = null;
   let brilho = 0;
   let quadro = 0;
-  const rgb = (c) => (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map((v) => v / 255);
-  let cor = null;
   function acender() {
     cancelAnimationFrame(quadro);
     if (!luz) luz = (window.visantLuz || (() => Object.assign(() => {}, { tingir() {} })))($('.mesa-luz'), () => luz && luz(brilho, true));
@@ -92,15 +90,11 @@
     const alvo = Math.min(1, meus / (cheio * 0.8));
     const fundo = getComputedStyle($('.' + peca)).backgroundColor;
     $(`.abas [data-peca="${peca}"]`).style.setProperty('--amostra', fundo);
-    const fim = rgb(fundo);
-    cor = cor || fim;
     const anda = () => {
       const k = calmo ? 1 : 0.07;
       brilho += (alvo - brilho) * k;
-      cor = cor.map((v, i) => v + (fim[i] - v) * k);
-      luz.tingir(cor);
       luz(brilho, true);
-      if (Math.abs(alvo - brilho) > 0.004 || cor.some((v, i) => Math.abs(v - fim[i]) > 0.01)) quadro = requestAnimationFrame(anda);
+      if (Math.abs(alvo - brilho) > 0.004) quadro = requestAnimationFrame(anda);
     };
     anda();
   }
@@ -115,7 +109,7 @@
 
   const ARRUMA = {
     cartaz: [
-      ['.cartaz', { 'background-color': '#ff5a1f', 'border-width': '0px', 'border-radius': '20px' }],
+      ['.cartaz', { 'background-color': '#52ddeb', 'border-width': '0px', 'border-radius': '20px' }],
       ['.cartaz', { padding: 'min(44px, 7vw)', 'row-gap': '18px', 'align-items': 'flex-start' }],
       ['.cartaz-titulo', { 'font-size': 'min(58px, 11vw)', 'font-weight': '800', 'line-height': '0.98', 'letter-spacing': '-0.035em', color: '#0b0b0b', 'text-align': 'left' }],
       ['.cartaz-texto', { 'font-size': '19px', color: '#0b0b0b', 'line-height': '1.4', 'text-align': 'left' }],
@@ -137,7 +131,7 @@
     ],
   };
   let peca = 'cartaz';
-  const CORES = { azul: '#1d4ed8', vermelh: '#d92d20', verde: '#15803d', amarel: '#facc15', laranja: '#ff5a1f', rosa: '#ec4899', preto: '#0b0b0b', preta: '#0b0b0b', branc: '#ffffff', cinza: '#6b6b6b' };
+  const CORES = { azul: '#1d4ed8', vermelh: '#d92d20', verde: '#15803d', amarel: '#facc15', laranja: '#f97316', ciano: '#52ddeb', rosa: '#ec4899', preto: '#0b0b0b', preta: '#0b0b0b', branc: '#ffffff', cinza: '#6b6b6b' };
   const n = (v) => parseFloat(v) || 0;
   /* Devolve os passos e a frase final. O que ele não sabe, ele diz. */
   function ensaio(seletor, texto) {
@@ -231,7 +225,7 @@
   }
 
   /* ── as rotas que o editor chama ───────────────────────────────────────── */
-  const TOKENS = [['texto', '#f5f5f5'], ['apoio', '#9e9e9e'], ['fundo', '#080808'], ['bloco', '#151515'], ['botao', '#f8f8f8'], ['tinta', '#0b0b0b'], ['brasa', '#ff5a1f']].map(([nome, valor]) => ({ nome, valor }));
+  const TOKENS = [['texto', '#f5f5f5'], ['apoio', '#9e9e9e'], ['fundo', '#080808'], ['bloco', '#151515'], ['botao', '#f8f8f8'], ['tinta', '#0b0b0b'], ['ciano', '#52ddeb']].map(([nome, valor]) => ({ nome, valor }));
   const achar = (id) => [...trabalhos].reverse().find((t) => t.id === Number(id));
   const rotas = {
     chaves: () => ({ chaves: textos, arquivo: 'copy.json' }),

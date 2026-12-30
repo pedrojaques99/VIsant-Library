@@ -181,7 +181,7 @@
     var fg = [0.96, 0.96, 0.96];
     var uRampa = gl.getUniformLocation(prog, 'uRampa');
     function tingir(ac) { gl.uniform3fv(uRampa, [].concat(bg, mistura(bg, ac, 0.32), ac, mistura(ac, fg, 0.55))); }
-    tingir(hex('--brasa', '#ff5a1f'));
+    tingir(hex('--ciano', '#52ddeb'));
     var tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
