@@ -6,6 +6,7 @@
  * ensaiado, e a página diz isso. */
 (() => {
   const API = '/buril/__copy/';
+  window.__buril = { idioma: 'pt', fixo: true };
   const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const $ = (s, d = document) => d.querySelector(s);
 
@@ -182,7 +183,7 @@
       if (curto.length < cheio.length) return [[[s, { texto: curto }]], 'Fiquei só com a primeira frase.'];
       return [[], 'Esse texto já tá curtinho, e aqui na demonstração eu só sei cortar frase inteira.'];
     }
-    if (!passos.length) return [[], 'Essa eu não sei fazer aqui na demonstração, só cor, tamanho, espaço, alinhamento e canto. No teu projeto quem faz é o Claude Code, aí pode pedir o que quiser.'];
+    if (!passos.length) return [[], 'Essa eu não sei fazer aqui na demonstração, só cor, tamanho, espaço, alinhamento e canto. No teu projeto quem faz é o Claude Code ou o Codex, aí pode pedir o que quiser.'];
     const frase = diz.join(', ').replace(/, ([^,]*)$/, ' e $1');
     return [passos, frase[0].toUpperCase() + frase.slice(1) + '.'];
   }

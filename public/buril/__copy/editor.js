@@ -7,6 +7,11 @@
  * por isso que o editor não precisa saber nada sobre markup.
  */
 (() => {
+  /* O texto do editor é escrito em português no código; em inglês o servidor manda o dicionário
+     (idiomas/en.mjs) na frente deste arquivo. O que vem depois de `||` é só contexto. */
+  const TEXTOS = (window.__buril || {}).textos || {};
+  const tx = (s, ...v) => (TEXTOS[s] ?? s.replace(/\|\|.*$/, '')).replace(/\{(\d)\}/g, (m, i) => (i in v ? v[i] : m));
+
   /* Muda quando o app troca de rota sem recarregar (ver `sincronizarPagina`). */
   let PAGINA = location.pathname;
   /* O idioma que a página está mostrando, quando o repo tem um arquivo por
@@ -152,15 +157,15 @@
   barra.setAttribute('aria-label', 'Buril');
   barra.innerHTML =
     '<div class="ce-grupo">' +
-    botao('ce-toggle', 'pausar', 'Pausar edição', 'E', 'aria-pressed="false"') +
-    botao('ce-comentar', 'comentar', 'Comentar', 'C', 'aria-pressed="false"') +
-    botao('ce-chaves', 'textos', 'Todos os textos', 'K') +
-    botao('ce-regua', 'celular', 'Ver no celular', 'M') +
-    botao('ce-desfazer', 'desfazer', 'Desfazer', '⌘Z', 'disabled') +
+    botao('ce-toggle', 'pausar', tx('Pausar edição'), 'E', 'aria-pressed="false"') +
+    botao('ce-comentar', 'comentar', tx('Comentar'), 'C', 'aria-pressed="false"') +
+    botao('ce-chaves', 'textos', tx('Todos os textos'), 'K') +
+    botao('ce-regua', 'celular', tx('Ver no celular'), 'M') +
+    botao('ce-desfazer', 'desfazer', tx('Desfazer'), '⌘Z', 'disabled') +
     '<span class="ce-sep" aria-hidden="true"></span>' +
-    botao('ce-atalhos', 'atalhos', 'Atalhos', '?') +
+    botao('ce-atalhos', 'atalhos', tx('Atalhos'), '?') +
     '</div>' +
-    botao('ce-menu', 'menu', 'Recolher', '', 'aria-expanded="true"') +
+    botao('ce-menu', 'menu', tx('Recolher'), '', 'aria-expanded="true"') +
     '<b class="ce-n" hidden></b>';
   const dica = document.createElement('div');
   dica.className = 'ce-dica';
@@ -171,7 +176,7 @@
   const painel = document.createElement('aside');
   painel.className = 'ce-painel';
   painel.innerHTML =
-    '<header><input type="search" placeholder="filtrar chave ou texto"><button class="ce-fechar">fechar</button></header>' +
+    '<header><input type="search" placeholder="' + tx('filtrar chave ou texto') + '"><button class="ce-fechar">' + tx('fechar') + '</button></header>' +
     '<div class="ce-idioma" hidden></div>' +
     '<div class="ce-lista"></div>';
 
@@ -211,8 +216,8 @@
   regua.className = 'ce-regua-painel';
   regua.innerHTML =
     '<header><b>375</b><span class="ce-medida"></span><button data-w="375">375</button>' +
-    '<button data-w="390">390</button><button class="ce-regua-fechar">fechar</button></header>' +
-    '<div class="ce-moldura"><iframe title="prévia em 375px"></iframe></div>';
+    '<button data-w="390">390</button><button class="ce-regua-fechar">' + tx('fechar') + '</button></header>' +
+    '<div class="ce-moldura"><iframe title="' + tx('prévia em 375px') + '"></iframe></div>';
   document.body.append(regua);
   const ifr = regua.querySelector('iframe');
   const medida = regua.querySelector('.ce-medida');
@@ -232,7 +237,7 @@
       return { px: d.scrollWidth - d.clientWidth, onde: regua.dataset.w + 'px' };
     }
     const d = document.documentElement;
-    return { px: d.scrollWidth - d.clientWidth, onde: 'nesta largura' };
+    return { px: d.scrollWidth - d.clientWidth, onde: tx('nesta largura') };
   }
 
   function largura(w) {
@@ -279,7 +284,7 @@
       const el = alvo && doc.querySelector(`[data-copy="${CSS.escape(alvo)}"]`);
       if (el) el.scrollIntoView({ block: 'center' });
       const x = estouro();
-      medida.textContent = x.px > 0 ? `estoura ${x.px}px` : 'sem estouro';
+      medida.textContent = x.px > 0 ? tx('estoura {0}px', x.px) : tx('sem estouro');
       medida.dataset.ruim = x.px > 0 ? '1' : '0';
     };
   }
@@ -309,7 +314,7 @@
         body: JSON.stringify({ pagina: PAGINA, chave, valor, antes: desfazendo ? undefined : antes, locale }),
       }).then((x) => x.json());
     } catch {
-      r = { erro: 'O editor caiu. Sobe de novo (npm run dev) e aperta Enter aqui.' };
+      r = { erro: tx('O editor caiu. Sobe de novo (npm run dev) e aperta Enter aqui.') };
     }
     if (r.erro) {
       diz(r.erro, 'erro');
@@ -329,13 +334,13 @@
     if (meu.length) {
       diz(
         meu.map((l) => `${l.regra} · ${chave}\n${l.conserto}`).join('\n\n') +
-          (outros ? `\n\n(+${outros} em outras chaves do ${r.arquivo})` : ''),
+          (outros ? tx('\n\n(+{0} em outras chaves do {1})', outros, r.arquivo) : ''),
         'erro'
       );
       return r;
     }
     if (r.vocab && r.vocab.length) {
-      diz('vocabulário fora do glossário:\n' + r.vocab.join('\n'), 'erro');
+      diz(tx('vocabulário fora do glossário:\n') + r.vocab.join('\n'), 'erro');
       return r;
     }
     /* Com a régua fechada o iframe não recarregou ainda, então a medida sai do
@@ -346,11 +351,11 @@
         const x = estouro();
         if (x.px > 0) {
           diz(
-            `salvo em ${r.arquivo}, mas passou a estourar ${x.px}px de lado (${x.onde}).`,
+            tx('salvo em {0}, mas passou a estourar {1}px de lado ({2}).', r.arquivo, x.px, x.onde),
             'erro'
           );
         } else {
-          diz(`Salvo em ${r.arquivo}`);
+          diz(tx('Salvo em {0}', r.arquivo));
         }
       },
       reguaAberta() ? 400 : 0
@@ -381,7 +386,7 @@
 
   const campo = document.createElement('div');
   campo.className = 'ce-campo';
-  campo.innerHTML = '<textarea rows="1" spellcheck="true" aria-label="texto"></textarea><p class="ce-campo-dica"></p>';
+  campo.innerHTML = '<textarea rows="1" spellcheck="true" aria-label="' + tx('texto') + '"></textarea><p class="ce-campo-dica"></p>';
   document.body.append(campo);
   const campoTxt = campo.querySelector('textarea');
   const campoDica = campo.querySelector('p');
@@ -415,7 +420,7 @@
     noCampo = { el, chave, antes, inicial: valor ?? antes, erro };
     campoTxt.value = valor ?? antes;
     const vars = variaveis(antes);
-    campoDica.textContent = erro || (vars.length ? `Mantém ${vars.join(' ')}: o site preenche. ` : '') + 'Enter salva, Esc cancela';
+    campoDica.textContent = erro || (vars.length ? tx('Mantém {0}: o site preenche. ', vars.join(' ')) : '') + tx('Enter salva, Esc cancela');
     campo.dataset.erro = erro ? '1' : '';
     campo.style.width = Math.max(280, Math.min(520, el.getBoundingClientRect().width + 24)) + 'px';
     campo.dataset.aberto = '1';
@@ -434,7 +439,7 @@
     campo.dataset.aberto = '0';
     campoTxt.blur();
     if (!gravar || valor === plano(c.antes)) return diz('');
-    if (!valor) return diz('Texto vazio não grava. Pra tirar a linha, comenta (C) e pede pro agente.', 'erro');
+    if (!valor) return diz(tx('Texto vazio não grava. Pra tirar a linha, comenta (C) e pede pro agente.'), 'erro');
     gravarTexto(c.el, valor, c.antes);
   }
 
@@ -459,7 +464,7 @@
   let editando = null;
   const travado = (el) => {
     if (!trabalhoEm(el)) return false;
-    diz('O agente está mexendo aqui. Espera ele terminar, ou aperta Parar.');
+    diz(tx('O agente está mexendo aqui. Espera ele terminar, ou aperta Parar.'));
     return true;
   };
   function abrirTexto(el) {
@@ -500,7 +505,7 @@
     if (document.activeElement === el) el.blur();
     seguir();
     if (!gravar || valor === x.antes) return;
-    if (!valor) return diz('Texto vazio não grava. Pra tirar a linha, comenta (C) e pede pro agente.', 'erro');
+    if (!valor) return diz(tx('Texto vazio não grava. Pra tirar a linha, comenta (C) e pede pro agente.'), 'erro');
     /* `antes` é o do arquivo quando ele bate com a tela: espaço e quebra vêm de lá. */
     const f = fonte[el.dataset.copy];
     gravarTexto(el, valor, f !== undefined && plano(f) === x.antes ? limpar(f) : x.antes);
@@ -603,9 +608,9 @@
   const nota = document.createElement('div');
   nota.className = 'ce-nota';
   nota.innerHTML =
-    '<textarea rows="1" placeholder="pedir pra IA…"></textarea>' +
-    '<button class="ce-nota-fechar" aria-label="fechar">×</button>' +
-    `<button type="button" class="ce-nota-mic" aria-label="Ditar (Alt+M)" title="Ditar (Alt+M)" aria-keyshortcuts="Alt+M" aria-pressed="false">${ICONES.microfone || ''}</button>`;
+    '<textarea rows="1" placeholder="' + tx('pedir pra IA…') + '"></textarea>' +
+    '<button class="ce-nota-fechar" aria-label="' + tx('fechar') + '">×</button>' +
+    `<button type="button" class="ce-nota-mic" aria-label="${tx('Ditar (Alt+M)')}" title="${tx('Ditar (Alt+M)')}" aria-keyshortcuts="Alt+M" aria-pressed="false">${ICONES.microfone || ''}</button>`;
   document.body.append(nota);
   const notaTxt = nota.querySelector('textarea');
   let alvoNota = null;
@@ -672,7 +677,7 @@
   const aplicarBox = document.createElement('div');
   aplicarBox.className = 'ce-aplicar';
   aplicarBox.innerHTML =
-    '<b></b><button class="ce-ap-antes">Segura pra ver o antes</button><button class="ce-ap-nao">Descartar</button><button class="ce-ap-sim">Aplicar</button>';
+    '<b></b><button class="ce-ap-antes">' + tx('Segura pra ver o antes') + '</button><button class="ce-ap-nao">' + tx('Descartar') + '</button><button class="ce-ap-sim">' + tx('Aplicar') + '</button>';
   /* Fora da barra: dentro dela, que é uma pílula vertical estreita, os botões a esticavam
      até virar um balão por cima da página. */
   document.body.append(aplicarBox);
@@ -702,7 +707,7 @@
       aplicarBox.dataset.aberto = n ? '1' : '0';
       if (n) document.body.dataset.cePend = '1';
       else delete document.body.dataset.cePend;
-      aplicarBox.querySelector('b').textContent = n === 1 ? '1 ajuste' : n + ' ajustes';
+      aplicarBox.querySelector('b').textContent = n === 1 ? tx('1 ajuste') : tx('{0} ajustes', n);
     }
     for (const p of lista) {
       const r = regras.get(p.chave);
@@ -772,10 +777,10 @@
     soltarPendentes(itens.filter((p) => !pendentes.has(p.chave)));
     diz(
       erros.length
-        ? 'não aplicou: ' + erros.join(' · ')
+        ? tx('não aplicou: ') + erros.join(' · ')
         : naFila
-          ? 'Virou pedido pro agente: neste projeto o estilo mora no componente (F mostra a fila)'
-          : itens.length === 1 ? 'Ajuste gravado' : `${itens.length} ajustes gravados`,
+          ? tx('Virou pedido pro agente: neste projeto o estilo mora no componente (F mostra a fila)')
+          : itens.length === 1 ? tx('Ajuste gravado') : `${itens.length} ajustes gravados`,
       erros.length ? 'erro' : ''
     );
     aplicando = false;
@@ -802,7 +807,7 @@
     for (let i = pilha.length - 1; i >= 0; i--) if (pilha[i].tipo === 'visual') pilha.splice(i, 1);
     pintar();
     montarProps();
-    diz('Ajustes descartados');
+    diz(tx('Ajustes descartados'));
   }
   aplicarBox.querySelector('.ce-ap-sim').onclick = aplicar;
   aplicarBox.querySelector('.ce-ap-nao').onclick = descartar;
@@ -854,7 +859,7 @@
   medidas.className = 'ce-medidas';
   const props = document.createElement('aside');
   props.className = 'ce-props';
-  props.setAttribute('aria-label', 'propriedades');
+  props.setAttribute('aria-label', tx('propriedades'));
   document.body.append(caixaSel, medidas, props);
 
   /* O que o mouse aponta: o texto, se houver; senão o próprio elemento. Fundo que ocupa a
@@ -1011,6 +1016,8 @@
       ICONES, ALVO, pendentes, pilha, mudar, pintar, cor, realce, caixa: props,
       seletor: seletorEstilo,
       tokens: () => todosTokens || [],
+      /* Token que só a página conhece vale onde dá pra escrever `var()`: na folha, ou pelo agente. */
+      daPagina: () => !porChave() || agente.disponivel,
       remontar: () => montarProps(),
       mudou: (el) => (atualizarRepetir(el), passo('ajustar')),
     });
@@ -1081,7 +1088,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'ce-acao';
-    b.textContent = outros.length === 1 ? 'Repetir em 1 parecido' : `Repetir em ${outros.length} parecidos`;
+    b.textContent = outros.length === 1 ? tx('Repetir em 1 parecido') : tx('Repetir em {0} parecidos', outros.length);
     const marcar = (sim) => medidas.replaceChildren(...(sim ? outros : []).map((x) => {
       const r = x.getBoundingClientRect();
       const u = document.createElement('u');
@@ -1095,7 +1102,7 @@
       marcar(false);
       pender(...outros.flatMap((x) => meus.map((m) => mudar(x, m.prop, m.valor, m.escala ? { escala: m.escala } : undefined))));
       montarProps();
-      diz(`Repetido em ${outros.length}. Ctrl+Z volta.`);
+      diz(tx('Repetido em {0}. Ctrl+Z volta.', outros.length));
     };
     d.append(b);
     return d;
@@ -1111,8 +1118,8 @@
   /* ── pedir com as próprias palavras ──────────────────────────────────────
      As sugestões só preenchem o campo: mostram como se pede, e a pessoa completa. */
   const IDEIAS = {
-    texto: [['Encurtar', 'Deixa este texto mais curto'], ['Destacar', 'Dá mais destaque pra este texto'], ['Respiro', 'Deixa mais respiro em volta deste texto']],
-    bloco: [['Respiro', 'Deixa mais respiro entre os itens'], ['Alinhar', 'Alinha tudo pela esquerda'], ['Simplificar', 'Simplifica este bloco, tirando o que sobra']],
+    texto: [[tx('Encurtar'), tx('Deixa este texto mais curto')], [tx('Destacar'), tx('Dá mais destaque pra este texto')], [tx('Respiro'), tx('Deixa mais respiro em volta deste texto')]],
+    bloco: [[tx('Respiro'), tx('Deixa mais respiro entre os itens')], [tx('Alinhar'), tx('Alinha tudo pela esquerda')], [tx('Simplificar'), tx('Simplifica este bloco, tirando o que sobra')]],
   };
   const rascunhos = new WeakMap();
   function secaoPedir(el) {
@@ -1120,13 +1127,13 @@
     d.className = 'ce-pedir';
     const campoP = document.createElement('textarea');
     campoP.rows = 2;
-    campoP.placeholder = 'Diz o que tu quer mudar aqui';
-    campoP.setAttribute('aria-label', 'Pedir uma mudança');
+    campoP.placeholder = tx('Diz o que tu quer mudar aqui');
+    campoP.setAttribute('aria-label', tx('Pedir uma mudança'));
     campoP.value = rascunhos.get(el) || '';
     const envia = document.createElement('button');
     envia.type = 'button';
     envia.className = 'ce-acao';
-    envia.textContent = agente.disponivel ? 'Pedir pro agente' : 'Guardar pedido';
+    envia.textContent = agente.disponivel ? tx('Pedir pro agente') : tx('Guardar pedido');
     const estadoEnvia = () => {
       rascunhos.set(el, campoP.value);
       envia.disabled = !campoP.value.trim();
@@ -1205,15 +1212,15 @@
     const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
     return [
-      `largura da tela ${innerWidth}px, elemento ${Math.round(r.width)} x ${Math.round(r.height)}px`,
-      `tamanho do texto ${cs.fontSize}, peso ${cs.fontWeight}, linha ${cs.lineHeight}, cor ${cs.color}`,
-      `margem acima ${cs.marginTop}, abaixo ${cs.marginBottom}, espaço interno ${cs.padding}`,
+      tx('largura da tela {0}px, elemento {1} x {2}px', innerWidth, Math.round(r.width), Math.round(r.height)),
+      tx('tamanho do texto {0}, peso {1}, linha {2}, cor {3}', cs.fontSize, cs.fontWeight, cs.lineHeight, cs.color),
+      tx('margem acima {0}, abaixo {1}, espaço interno {2}', cs.marginTop, cs.marginBottom, cs.padding),
     ].join('\n');
   }
 
   /* Ajustes que a pessoa já fez na mão e ainda não gravou: vão junto, com os valores exatos,
      e a prévia fica na tela até o agente escrever. Ninguém passa por cima de ninguém. */
-  const NOME_PROP = { 'max-width': 'largura máxima', width: 'largura', height: 'altura', color: 'cor', 'background-color': 'cor do fundo', 'font-family': 'fonte', 'font-size': 'tamanho', 'font-weight': 'peso', 'line-height': 'altura da linha', 'letter-spacing': 'espaço entre letras', 'text-align': 'alinhamento', 'margin-top': 'espaço acima', 'margin-bottom': 'espaço abaixo', gap: 'espaço entre os itens', opacity: 'opacidade', 'box-shadow': 'sombra' };
+  const NOME_PROP = { 'max-width': tx('largura máxima'), width: tx('largura'), height: tx('altura'), color: tx('cor'), 'background-color': tx('cor do fundo'), 'font-family': tx('fonte'), 'font-size': tx('tamanho'), 'font-weight': tx('peso'), 'line-height': tx('altura da linha'), 'letter-spacing': tx('espaço entre letras'), 'text-align': tx('alinhamento'), 'margin-top': tx('espaço acima'), 'margin-bottom': tx('espaço abaixo'), gap: tx('espaço entre os itens'), opacity: tx('opacidade'), 'box-shadow': tx('sombra') };
   function levar(itens) {
     if (!itens.length) return { linhas: '', emObra: null };
     const porAlvo = new Map();
@@ -1236,13 +1243,13 @@
     const l = levando || levar([...pendentes.values()].filter((p) => p.tipo === 'estilo' && (p.seletor === seletorEstilo(el) || el.querySelector(p.seletor))));
     const r = await postar('/buril/__copy/comentar', {
       pagina: PAGINA, seletor: seletorDe(el), trecho: limpar(el.innerText || el.getAttribute('alt') || '').trim(),
-      texto: levando || !l.linhas ? texto : `${texto}. Junto, aplica exatamente estes ajustes, que já fiz na tela: ${l.linhas}`,
+      texto: levando || !l.linhas ? texto : tx('{0}. Junto, aplica exatamente estes ajustes, que já fiz na tela: {1}', texto, l.linhas),
       pos: { x: 100, y: 0 },
     });
-    if (r.erro) return devolver(l.emObra), void diz('O pedido não foi: ' + r.erro, 'erro');
+    if (r.erro) return devolver(l.emObra), void diz(tx('O pedido não foi: ') + r.erro, 'erro');
     passo('pedir');
     recarregarFila();
-    if (!agente.disponivel) return void diz('Pedido guardado. Pra ele ser feito daqui, instala o Claude Code nesta máquina.');
+    if (!agente.disponivel) return void diz(tx('Pedido guardado. Pra ele ser feito daqui, instala o Claude Code ou o Codex nesta máquina.'));
     return fazer(r.id, medidasDe(el), l.emObra, el);
   }
   async function fazer(id, detalhes, emObra, el) {
@@ -1261,9 +1268,9 @@
   /* Num app React o estilo mora no componente: os ajustes viram UM pedido com valores exatos. */
   async function aplicarComAgente(itens) {
     const el = itens.map((p) => document.querySelector(p.seletor)).find(Boolean);
-    if (!el) return void diz('Esse elemento saiu da tela. Volta nele e aplica de novo.', 'erro');
+    if (!el) return void diz(tx('Esse elemento saiu da tela. Volta nele e aplica de novo.'), 'erro');
     const levando = levar(itens);
-    await pedir(el, 'Aplica exatamente estes ajustes, que já fiz na tela, em cada elemento: ' + levando.linhas, { levando });
+    await pedir(el, tx('Aplica exatamente estes ajustes, que já fiz na tela, em cada elemento: ') + levando.linhas, { levando });
   }
 
   /* ── ver o agente mexer ──────────────────────────────────────────────────
@@ -1271,23 +1278,23 @@
      tela que diz o que mudou, na língua de quem desenha, e não o código. */
   const pct = (n) => Math.round(n * 1000) / 10;
   const VIVOS = [
-    ['Texto', (cs, el) => (el.matches(ALVO) ? ler(el).slice(0, 60) : '')],
-    ['Fonte', (cs) => cs.fontFamily.split(',')[0].replace(/['"]/g, '')],
-    ['Tamanho', (cs) => Math.round(px(cs.fontSize))],
-    ['Peso', (cs) => Math.round(cs.fontWeight / 10) * 10],
-    ['Linha', (cs) => (cs.lineHeight === 'normal' ? 'auto' : Math.round((px(cs.lineHeight) / px(cs.fontSize)) * 100) / 100)],
-    ['Letras', (cs) => pct(px(cs.letterSpacing) / px(cs.fontSize)) + '%'],
-    ['Alinhamento', (cs) => ({ start: 'esquerda', left: 'esquerda', center: 'centro', end: 'direita', right: 'direita' })[cs.textAlign] || cs.textAlign],
-    ['Cor', (cs) => cor(cs.color)],
-    ['Fundo', (cs) => cor(cs.backgroundColor)],
-    ['Espaço acima', (cs) => Math.round(px(cs.marginTop))],
-    ['Espaço abaixo', (cs) => Math.round(px(cs.marginBottom))],
-    ['Respiro', (cs) => ['Top', 'Right', 'Bottom', 'Left'].map((l) => Math.round(px(cs['padding' + l]))).join(' ')],
-    ['Entre itens', (cs) => (cs.rowGap === 'normal' ? 0 : Math.round(px(cs.rowGap)))],
-    ['Cantos', (cs) => Math.round(px(cs.borderTopLeftRadius))],
-    ['Borda', (cs) => Math.round(px(cs.borderTopWidth))],
-    ['Opacidade', (cs) => Math.round(cs.opacity * 100) + '%'],
-    ['Sombra', (cs) => (cs.boxShadow === 'none' ? 'sem' : 'com')],
+    [tx('Texto'), (cs, el) => (el.matches(ALVO) ? ler(el).slice(0, 60) : '')],
+    [tx('Fonte'), (cs) => cs.fontFamily.split(',')[0].replace(/['"]/g, '')],
+    [tx('Tamanho'), (cs) => Math.round(px(cs.fontSize))],
+    [tx('Peso'), (cs) => Math.round(cs.fontWeight / 10) * 10],
+    [tx('Linha||texto'), (cs) => (cs.lineHeight === 'normal' ? 'auto' : Math.round((px(cs.lineHeight) / px(cs.fontSize)) * 100) / 100)],
+    [tx('Letras'), (cs) => pct(px(cs.letterSpacing) / px(cs.fontSize)) + '%'],
+    [tx('Alinhamento'), (cs) => ({ start: tx('esquerda'), left: tx('esquerda'), center: tx('centro'), end: tx('direita'), right: tx('direita') })[cs.textAlign] || cs.textAlign],
+    [tx('Cor'), (cs) => cor(cs.color)],
+    [tx('Fundo'), (cs) => cor(cs.backgroundColor)],
+    [tx('Espaço acima'), (cs) => Math.round(px(cs.marginTop))],
+    [tx('Espaço abaixo'), (cs) => Math.round(px(cs.marginBottom))],
+    [tx('Respiro||lados'), (cs) => ['Top', 'Right', 'Bottom', 'Left'].map((l) => Math.round(px(cs['padding' + l]))).join(' ')],
+    [tx('Entre itens'), (cs) => (cs.rowGap === 'normal' ? 0 : Math.round(px(cs.rowGap)))],
+    [tx('Cantos'), (cs) => Math.round(px(cs.borderTopLeftRadius))],
+    [tx('Borda'), (cs) => Math.round(px(cs.borderTopWidth))],
+    [tx('Opacidade'), (cs) => Math.round(cs.opacity * 100) + '%'],
+    [tx('Sombra'), (cs) => (cs.boxShadow === 'none' ? tx('sem') : tx('com'))],
   ];
   function retrato(el) {
     const cs = getComputedStyle(el);
@@ -1384,6 +1391,7 @@
     const antes = new Map(agente.trabalhos.map((x) => [x.id, x]));
     agente.disponivel = r.disponivel;
     agente.trabalhos = r.trabalhos;
+    agente.outros = r.outros;
     /* Aba nova: o que terminou antes dela abrir já é passado, menos o que ela mesma pediu. */
     if (!agente.olhou) for (const x of r.trabalhos) if (x.id !== naMao && !emAndamento(x)) avisados.add(marca(x));
     agente.olhou = true;
@@ -1434,7 +1442,7 @@
     avisados.add(marca(x));
     sessionStorage.setItem('ce-avisados', JSON.stringify([...avisados].slice(-40)));
     /* HTML estático não troca sozinho: recarrega, e o cartão abre na volta. */
-    if (x.estado !== 'desfeito' && x.pagina !== PAGINA) return void diz(`O agente terminou um pedido em ${x.pagina}`, 'agente');
+    if (x.estado !== 'desfeito' && x.pagina !== PAGINA) return void diz(tx('O agente terminou um pedido em {0}', x.pagina), 'agente');
     agente.vistos.set(x.id, v);
     if (x.arquivos.length && !porChave()) {
       if (x.estado === 'desfeito') await atualizarEstatico();
@@ -1448,7 +1456,7 @@
     if (x.estado !== 'pronto' && x.estado !== 'desfeito' && v.emObra) (devolver(v.emObra), (v.emObra = null));
     acompanhar();
     if (sel === elDoTrabalho(x)) selecionar(null);
-    else if (sel) diz('O agente terminou o outro pedido. Solta a seleção (Esc) pra ver.', 'agente');
+    else if (sel) diz(tx('O agente terminou o outro pedido. Solta a seleção (Esc) pra ver.'), 'agente');
     naMao = x.id;
     recarregarFila();
   }
@@ -1464,7 +1472,7 @@
   /* Nunca no meio de uma frase ou de um ajuste que ainda não foi gravado. */
   function recarregarQuandoDer() {
     if (!editando && !noCampo && !pendentes.size) return location.reload();
-    diz('O agente terminou. Atualizo a página quando tu gravar ou descartar o que está aberto.', 'agente');
+    diz(tx('O agente terminou. Atualizo a página quando tu gravar ou descartar o que está aberto.'), 'agente');
     const t = setInterval(() => {
       if (editando || noCampo || pendentes.size) return;
       clearInterval(t);
@@ -1489,7 +1497,7 @@
       if (!c) {
         c = document.createElement('div');
         c.dataset.id = x.id;
-        c.innerHTML = '<p><span></span><button type="button">Parar</button></p>';
+        c.innerHTML = '<p><span></span><button type="button">' + tx('Parar') + '</button></p>';
         c.querySelector('button').onclick = () => postar('/buril/__copy/agente/parar', { id: x.id }).then(olharAgente);
         obras.append(c);
       }
@@ -1497,7 +1505,7 @@
       c.dataset.baixo = r.top < 60 ? '1' : '';
       /* O que já mudou vale mais do que o que ele está fazendo. */
       const m = (agente.vistos.get(x.id)?.mudou || [])[0];
-      const diz1 = m ? (m.nome === 'Texto' ? 'Mudou o texto' : `${m.nome} ${m.de} → ${m.para}`) : x.passo;
+      const diz1 = m ? (m.nome === tx('Texto') ? tx('Mudou o texto') : `${m.nome} ${m.de} → ${m.para}`) : x.passo;
       const sp = c.querySelector('span');
       if (sp.textContent !== diz1) sp.textContent = diz1;
     }
@@ -1522,11 +1530,11 @@
     if (pronto.dataset.de !== esta) {
       pronto.dataset.de = esta;
       const nada = x.estado === 'pronto' && !x.arquivos.length;
-      const titulo = { erro: 'Não deu certo', parado: 'Parei', desfeito: 'Desfeito' }[x.estado] || (nada ? 'O agente respondeu' : 'Pronto');
+      const titulo = { erro: tx('Não deu certo'), parado: tx('Parei'), desfeito: tx('Desfeito') }[x.estado] || (nada ? tx('O agente respondeu') : tx('Pronto'));
       pronto.innerHTML = '<b></b><p></p><ul></ul><div></div>';
       pintarChips(mudou, chips);
       pronto.querySelector('b').textContent = titulo;
-      pronto.querySelector('p').textContent = x.estado === 'erro' ? x.erro : x.estado === 'desfeito' ? 'Voltou a ser como era.' : x.estado === 'parado' ? 'Nada mais vai mudar por esse pedido.' : x.texto;
+      pronto.querySelector('p').textContent = x.estado === 'erro' ? x.erro : x.estado === 'desfeito' ? tx('Voltou a ser como era.') : x.estado === 'parado' ? tx('Nada mais vai mudar por esse pedido.') : x.texto;
       const acoes = pronto.querySelector('div');
       const bt = (txt, cls, fn) => {
         const b = document.createElement('button');
@@ -1538,8 +1546,8 @@
         return b;
       };
       if (x.arquivos.length && x.estado !== 'desfeito') {
-        if (fotos.ler(x.id)) segurar(bt('Segura pra ver o antes', 'ce-antes'), (sim) => mostrarFoto(x.id, sim));
-        bt('Desfazer', '', async () => {
+        if (fotos.ler(x.id)) segurar(bt(tx('Segura pra ver o antes'), 'ce-antes'), (sim) => mostrarFoto(x.id, sim));
+        bt(tx('Desfazer'), '', async () => {
           const r = await postar('/buril/__copy/agente/desfazer', { id: x.id });
           if (r.erro) return diz(r.erro, 'erro');
           olharAgente();
@@ -1547,21 +1555,21 @@
       }
       if (x.estado === 'pronto') {
         const de = document.createElement('input');
-        de.placeholder = nada ? 'Responder' : 'Quase? Diz o que falta';
+        de.placeholder = nada ? tx('Responder') : tx('Quase? Diz o que falta');
         de.setAttribute('aria-label', de.placeholder);
         de.onkeydown = (e) => {
           e.stopPropagation();
           if (e.key === 'Escape') de.blur();
           if (e.key !== 'Enter' || !de.value.trim()) return;
           const el = elDoTrabalho(x);
-          if (!el) return diz('Esse elemento saiu da tela. Seleciona ele e pede de novo.', 'erro');
+          if (!el) return diz(tx('Esse elemento saiu da tela. Seleciona ele e pede de novo.'), 'erro');
           const texto = de.value.trim();
           naMao = null;
-          pedir(el, `${texto} (continuação: antes pedi "${x.pedido.slice(0, 300)}" e tu respondeu "${x.texto.slice(0, 300)}")`);
+          pedir(el, tx('{0} (continuação: antes pedi "{1}" e tu respondeu "{2}")', texto, x.pedido.slice(0, 300), x.texto.slice(0, 300)));
         };
         pronto.insertBefore(de, acoes);
       }
-      bt(x.estado === 'pronto' && !nada ? 'Ficou bom' : 'Fechar', 'ce-sim', () => {
+      bt(x.estado === 'pronto' && !nada ? tx('Ficou bom') : tx('Fechar'), 'ce-sim', () => {
         naMao = null;
         desenharPronto();
       });
@@ -1611,9 +1619,9 @@
 
   /* ── primeiros passos: aprende fazendo ───────────────────────────────── */
   const PASSOS = [
-    ['selecionar', 'Clica num texto da página'],
-    ['ajustar', 'Arrasta um número no painel'],
-    ['pedir', 'Pede uma mudança com as tuas palavras'],
+    ['selecionar', tx('Clica num texto da página')],
+    ['ajustar', tx('Arrasta um número no painel')],
+    ['pedir', tx('Pede uma mudança com as tuas palavras')],
   ];
   const comeco = document.createElement('div');
   comeco.className = 'ce-comeco';
@@ -1625,7 +1633,7 @@
     const abre = !estado.viu && ligado && !SO_COMENTARIO;
     comeco.dataset.aberto = abre ? '1' : '0';
     if (!abre) return;
-    comeco.innerHTML = MARCA + '<b>Mexe na página de verdade</b><ol></ol><button type="button">Já sei usar</button>';
+    comeco.innerHTML = MARCA + '<b>' + tx('Mexe na página de verdade') + '</b><ol></ol><button type="button">' + tx('Já sei usar') + '</button>';
     comeco.querySelector('ol').append(
       ...PASSOS.map(([k, txt]) => {
         const li = document.createElement('li');
@@ -1666,17 +1674,17 @@
     }
     const texto = el.matches(ALVO);
     const seletor = seletorEstilo(el);
-    const NOMES = { IMG: 'Imagem', SVG: 'Ícone', A: 'Link', BUTTON: 'Botão', SECTION: 'Seção', VIDEO: 'Vídeo' };
+    const NOMES = { IMG: tx('Imagem'), SVG: tx('Ícone'), A: tx('Link'), BUTTON: tx('Botão'), SECTION: tx('Seção'), VIDEO: tx('Vídeo') };
     const cab = document.createElement('header');
     const nome = document.createElement('b');
-    nome.textContent = texto ? ler(el).replace(/\s+/g, ' ') : NOMES[el.tagName.toUpperCase()] || 'Bloco';
+    nome.textContent = texto ? ler(el).replace(/\s+/g, ' ') : NOMES[el.tagName.toUpperCase()] || tx('Bloco');
     cab.append(nome);
     if (texto) {
       const bt = document.createElement('button');
       bt.type = 'button';
       bt.className = 'ce-bt ce-props-editar';
       bt.innerHTML = ICONES.editar;
-      bt.title = 'Editar texto (Enter)';
+      bt.title = tx('Editar texto (Enter)');
       bt.setAttribute('aria-label', bt.title);
       bt.onclick = () => editar(el);
       cab.append(bt);
@@ -1685,7 +1693,7 @@
     com.type = 'button';
     com.className = 'ce-bt ce-props-comentar';
     com.innerHTML = ICONES.comentar;
-    com.title = 'Comentar';
+    com.title = tx('Comentar');
     com.setAttribute('aria-label', com.title);
     com.onclick = () => {
       const r = el.getBoundingClientRect();
@@ -1696,8 +1704,8 @@
     /* De fora pra dentro: clicar sobe pro bloco que contém. */
     const trilha = document.createElement('nav');
     trilha.className = 'ce-trilha';
-    trilha.setAttribute('aria-label', 'Blocos de fora');
-    const nomeDe = (x) => ({ MAIN: 'Página', SECTION: 'Seção', HEADER: 'Topo', FOOTER: 'Rodapé', NAV: 'Menu', UL: 'Lista', OL: 'Lista', LI: 'Item', A: 'Link', BUTTON: 'Botão', FORM: 'Formulário', ARTICLE: 'Card' })[x.tagName] || (/flex/.test(getComputedStyle(x).display) ? (getComputedStyle(x).flexDirection.startsWith('column') ? 'Coluna' : 'Linha') : /grid/.test(getComputedStyle(x).display) ? 'Grade' : 'Bloco');
+    trilha.setAttribute('aria-label', tx('Blocos de fora'));
+    const nomeDe = (x) => ({ MAIN: tx('Página'), SECTION: tx('Seção'), HEADER: tx('Topo'), FOOTER: tx('Rodapé'), NAV: tx('Menu'), UL: tx('Lista'), OL: tx('Lista'), LI: tx('Item'), A: tx('Link'), BUTTON: tx('Botão'), FORM: tx('Formulário'), ARTICLE: tx('Card') })[x.tagName] || (/flex/.test(getComputedStyle(x).display) ? (getComputedStyle(x).flexDirection.startsWith('column') ? tx('Coluna') : tx('Linha')) : /grid/.test(getComputedStyle(x).display) ? tx('Grade') : tx('Bloco'));
     for (let x = el.parentElement, n = 0; x && x !== document.body && n < 3; x = x.parentElement, n++) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -1710,9 +1718,9 @@
     if (trilha.childElementCount) partes.push(trilha);
     const iguais = seletor ? document.querySelectorAll(seletor).length : 0;
     const avisos = [
-      texto && ehModelo(el) ? 'Tem variável: o editor abre o texto original.' : '',
-      iguais > 1 ? `Muda os ${iguais} iguais nesta página.` : '',
-      seletor ? '' : 'Pra mudar este bloco, deixa um comentário.',
+      texto && ehModelo(el) ? tx('Tem variável: o editor abre o texto original.') : '',
+      iguais > 1 ? tx('Muda os {0} iguais nesta página.', iguais) : '',
+      seletor ? '' : tx('Pra mudar este bloco, deixa um comentário.'),
     ].filter(Boolean);
     if (avisos.length) {
       const p = document.createElement('p');
@@ -1732,8 +1740,8 @@
     if (trab) {
       const f = document.createElement('div');
       f.className = 'ce-travado';
-      f.innerHTML = '<span></span><button type="button">Parar</button>';
-      f.firstChild.textContent = 'O agente está mexendo aqui';
+      f.innerHTML = '<span></span><button type="button">' + tx('Parar') + '</button>';
+      f.firstChild.textContent = tx('O agente está mexendo aqui');
       f.lastChild.onclick = () => postar('/buril/__copy/agente/parar', { id: trab.id });
       partes.splice(1, 0, f);
     }
@@ -1780,7 +1788,7 @@
     nota.style.top = Math.max(8, Math.min(y - 22, innerHeight - 160)) + 'px';
     nota.dataset.aberto = '1';
     notaTxt.value = '';
-    notaTxt.placeholder = 'Pedir pro agente… (Enter envia, Shift+Enter quebra linha)';
+    notaTxt.placeholder = tx('Pedir pro agente… (Enter envia, Shift+Enter quebra linha)');
     notaTxt.focus();
   }
 
@@ -1792,7 +1800,7 @@
      colada no dedo. */
   const alca = document.createElement('div');
   alca.className = 'ce-alca';
-  alca.title = 'arraste pra mudar a largura';
+  alca.title = tx('arraste pra mudar a largura');
   document.body.append(alca);
   let alvoAlca = null;
   let arrastando = null;
@@ -1872,7 +1880,7 @@
       arrastando.paiW = sobra > 0 ? arrastando.paiW0 + sobra : 0;
     }
     porAlca(el);
-    diz(`Largura ${w}px`);
+    diz(tx('Largura {0}px', w));
   });
 
   /* Arraste interrompido (Esc do sistema, toque cancelado) devolve o elemento como estava. */
@@ -1896,8 +1904,8 @@
     if (!alvo) {
       return diz(
         porChave()
-          ? 'esse elemento não tem chave de copy. Alt+clique e peça pra IA.'
-          : 'esse elemento não tem classe. Alt+clique e peça pra IA.',
+          ? tx('esse elemento não tem chave de copy. Alt+clique e peça pra IA.')
+          : tx('esse elemento não tem classe. Alt+clique e peça pra IA.'),
         'erro'
       );
     }
@@ -1924,7 +1932,7 @@
     }
     pender(...mudancas);
     montarProps();
-    diz(`Largura ${w}px. Aplica pra gravar.`);
+    diz(tx('Largura {0}px. Aplica pra gravar.', w));
   });
 
   /* ── alça de espaço (barra v3) ───────────────────────────────────────────
@@ -1934,7 +1942,7 @@
      num app com Tailwind). */
   const alcaEspaco = document.createElement('div');
   alcaEspaco.className = 'ce-alca ce-alca-espaco';
-  alcaEspaco.title = 'arraste pra mudar o espaço até o próximo bloco';
+  alcaEspaco.title = tx('arraste pra mudar o espaço até o próximo bloco');
   document.body.append(alcaEspaco);
   let alvoEspaco = null;
   let espacando = null;
@@ -1965,7 +1973,7 @@
     el.style.setProperty('margin-bottom', m + 'px', 'important');
     espacando.m = m;
     porAlcaEspaco(el);
-    diz(`Espaço abaixo ${m}px`);
+    diz(tx('Espaço abaixo {0}px', m));
   });
   alcaEspaco.addEventListener('pointercancel', () => {
     if (!espacando) return;
@@ -1983,8 +1991,8 @@
     if (!alvo) {
       return diz(
         porChave()
-          ? 'esse elemento não tem chave de copy. Comente (C) e peça pra IA.'
-          : 'esse elemento não tem classe. Comente (C) e peça pra IA.',
+          ? tx('esse elemento não tem chave de copy. Comente (C) e peça pra IA.')
+          : tx('esse elemento não tem classe. Comente (C) e peça pra IA.'),
         'erro'
       );
     }
@@ -1997,7 +2005,7 @@
       valor: m + 'px',
     });
     montarProps();
-    diz(`Espaço abaixo ${m}px. Aplica pra gravar.`);
+    diz(tx('Espaço abaixo {0}px. Aplica pra gravar.', m));
   });
 
   async function enviarNota() {
@@ -2013,7 +2021,7 @@
     if (!el || (!texto && !comRabisco)) return;
     let png = '';
     if (comRabisco) {
-      diz('tirando a foto da tela…');
+      diz(tx('tirando a foto da tela…'));
       png = await fotoRabisco();
       modoRabisco(false);
     }
@@ -2031,7 +2039,7 @@
     })
       .then((x) => x.json())
       .catch((e) => ({ erro: e.message }));
-    if (r.erro) return diz('comentário não salvou: ' + r.erro, 'erro');
+    if (r.erro) return diz(tx('comentário não salvou: ') + r.erro, 'erro');
     el.classList.add('ce-comentado');
     diz(`#${r.id} enviado · o pin fica laranja quando o agente ler`);
     recarregarFila();
@@ -2069,7 +2077,7 @@
             micBt.dataset.estado = estado;
             micBt.setAttribute('aria-pressed', estado === 'gravando' ? 'true' : 'false');
             micBt.disabled = estado === 'mandando';
-            if (estado === 'gravando') diz('gravando… aperte o microfone (ou Alt+M) pra parar');
+            if (estado === 'gravando') diz(tx('gravando… aperte o microfone (ou Alt+M) pra parar'));
             if (estado === 'mandando') diz('transcrevendo…');
           },
         });
@@ -2079,14 +2087,14 @@
       const alvo = alvoNota;
       const texto = await ditado.alternar();
       if (nota.dataset.aberto !== '1' || alvoNota !== alvo) return;
-      if (!texto) return diz('não ouvi nada');
+      if (!texto) return diz(tx('não ouvi nada'));
       const antes = notaTxt.value;
       notaTxt.value = antes + (antes && !/\s$/.test(antes) ? ' ' : '') + texto;
       notaTxt.focus();
       notaTxt.setSelectionRange(notaTxt.value.length, notaTxt.value.length);
       diz('');
     } catch (e) {
-      diz('ditado: ' + e.message, 'erro');
+      diz(tx('ditado: ') + e.message, 'erro');
     }
   }
   /* Alt+M com a nota aberta. e.code e não e.key: no Mac, Alt+M digita "µ". */
@@ -2219,7 +2227,7 @@
       }
       pintar();
       montarProps();
-      return diz('Desfeito');
+      return diz(tx('Desfeito'));
     }
     const agora = fonte[ultimo.chave];
     const els = daChave(ultimo.chave).filter((e) => agora === undefined || ler(e) === plano(agora));
@@ -2231,7 +2239,7 @@
     }
     els.forEach((e) => porTexto(e, ultimo.valor));
     montarProps();
-    diz('Desfeito');
+    diz(tx('Desfeito'));
   }
   botaoDesfazer().onclick = desfazer;
   /* Ctrl+Z fora de um campo. Dentro do texto quem manda é o desfazer nativo do
@@ -2281,14 +2289,14 @@
     document.body.classList.toggle('ce-off', !ligado);
     const bt = barra.querySelector('.ce-toggle');
     bt.innerHTML = ICONES[ligado ? 'pausar' : 'editar'] || '';
-    bt.dataset.dica = ligado ? 'Pausar edição' : 'Retomar edição';
+    bt.dataset.dica = ligado ? tx('Pausar edição') : tx('Retomar edição');
     bt.setAttribute('aria-label', bt.dataset.dica);
     bt.setAttribute('aria-pressed', String(!ligado));
     if (!ligado) modoComentar(false);
     estado.pausado = !ligado;
     guardar();
     desenharComeco();
-    if (!mudo) diz(ligado ? 'Clica pra selecionar, clica de novo pra editar' : 'Pausado: o site funciona normal. E retoma.');
+    if (!mudo) diz(ligado ? tx('Clica pra selecionar, clica de novo pra editar') : tx('Pausado: o site funciona normal. E retoma.'));
   }
 
   /* ── painel ────────────────────────────────────────────────────────────
@@ -2301,12 +2309,12 @@
 
   async function carregar() {
     const r = await carregarFonte();
-    if (!r) return diz('O editor não respondeu. Sobe de novo com npm run dev.', 'erro');
+    if (!r) return diz(tx('O editor não respondeu. Sobe de novo com npm run dev.'), 'erro');
     /* Em repo com um arquivo por idioma, o painel diz de qual idioma são os
        textos: editar aqui grava nesse arquivo. */
     const id$ = painel.querySelector('.ce-idioma');
     id$.hidden = !r.locale;
-    if (r.locale) id$.textContent = 'idioma da página: ' + r.locale + ' · grava em ' + r.arquivo;
+    if (r.locale) id$.textContent = tx('idioma da página: ') + r.locale + tx(' · grava em ') + r.arquivo;
     const naTela = new Set(editaveis().map((el) => el.dataset.copy));
     lista.innerHTML = '';
     for (const [k, v] of Object.entries(r.chaves || {})) {
@@ -2375,7 +2383,7 @@
   window.addEventListener('copy-edit:locale', () => {
     carregado = false;
     if (painel.dataset.aberto === '1') carregar();
-    diz('idioma da página: ' + idioma() + ' (os saves vão pro arquivo dele)');
+    diz(tx('idioma da página: ') + idioma() + tx(' (os saves vão pro arquivo dele)'));
   });
   /* Painel e régua dividem a mesma borda da tela, então um fecha o outro. Dois
      painéis empilhados à direita deixariam menos página visível do que os dois
@@ -2395,7 +2403,7 @@
 
   /* Contagem vai pro tooltip do pausar, não pra um rótulo solto na barra. */
   const contar = () => {
-    barra.querySelector('.ce-toggle').dataset.extra = editaveis().length + ' textos na tela';
+    barra.querySelector('.ce-toggle').dataset.extra = editaveis().length + tx(' textos na tela');
   };
 
   /* Tooltip: nome + tecla, do lado de dentro da tela. Abre no hover e no foco do teclado. */
@@ -2443,7 +2451,7 @@
     comentarBt.setAttribute('aria-pressed', String(comentando));
     document.body.classList.toggle('ce-comentando', comentando);
     if (!comentando) tirarMira();
-    else diz('clique no elemento pra comentar (Esc cancela)');
+    else diz(tx('clique no elemento pra comentar (Esc cancela)'));
   }
   comentarBt.onclick = () => {
     if (!ligado) barra.querySelector('.ce-toggle').click();
@@ -2486,31 +2494,31 @@
   const ajuda = document.createElement('div');
   ajuda.className = 'ce-ajuda';
   ajuda.setAttribute('role', 'dialog');
-  ajuda.setAttribute('aria-label', 'atalhos do editor');
+  ajuda.setAttribute('aria-label', tx('atalhos do editor'));
   const ATALHOS = [
-    ['Clique', 'selecionar'],
-    ['Clique de novo', 'editar o texto (ou Enter)'],
-    ['Enter', 'salvar o texto'],
-    ['Alt', 'medir até o que está no mouse'],
-    ['Tab', 'ir pro próximo texto'],
-    ['⇧ Enter', 'selecionar o bloco de fora'],
-    ['Esc', 'cancelar ou fechar'],
-    ['Shift+Enter', 'quebrar linha'],
-    ['E', 'pausar ou retomar'],
-    ['C', 'comentar (ou Alt+clique)'],
-    ['K', 'textos sem cara (alt, title, og)'],
-    ['M', 'ver no celular'],
-    ['⌘/Ctrl+Z', 'desfazer o último save'],
-    ['⌘/Ctrl+clique', 'clicar como no site'],
-    ['?', 'esta lista'],
+    [tx('Clique'), tx('selecionar')],
+    [tx('Clique de novo'), tx('editar o texto (ou Enter)')],
+    ['Enter', tx('salvar o texto')],
+    ['Alt', tx('medir até o que está no mouse')],
+    ['Tab', tx('ir pro próximo texto')],
+    ['⇧ Enter', tx('selecionar o bloco de fora')],
+    [tx('Esc'), tx('cancelar ou fechar')],
+    ['Shift+Enter', tx('quebrar linha')],
+    ['E', tx('pausar ou retomar')],
+    ['C', tx('comentar (ou Alt+clique)')],
+    ['K', tx('textos sem cara (alt, title, og)')],
+    ['M', tx('ver no celular')],
+    ['⌘/Ctrl+Z', tx('desfazer o último save')],
+    [tx('⌘/Ctrl+clique'), tx('clicar como no site')],
+    ['?', tx('esta lista')],
   ];
   if (SO_COMENTARIO) {
-    const DE_TEXTO = ['Clique', 'Clique de novo', 'Enter', 'Alt', 'Tab', '⇧ Enter', 'Shift+Enter', 'E', 'K', '⌘/Ctrl+Z'];
+    const DE_TEXTO = [tx('Clique'), tx('Clique de novo'), 'Enter', 'Alt', 'Tab', '⇧ Enter', 'Shift+Enter', 'E', 'K', '⌘/Ctrl+Z'];
     for (let i = ATALHOS.length - 1; i >= 0; i--) if (DE_TEXTO.includes(ATALHOS[i][0])) ATALHOS.splice(i, 1);
-    ATALHOS[0] = ['Esc', 'fechar'];
+    ATALHOS[0] = [tx('Esc'), tx('fechar')];
   }
   ajuda.innerHTML =
-    '<header>' + MARCA + '<b>Atalhos</b><button type="button" class="ce-ajuda-fechar" aria-label="fechar">' +
+    '<header>' + MARCA + '<b>' + tx('Atalhos') + '</b><button type="button" class="ce-ajuda-fechar" aria-label="' + tx('fechar') + '">' +
     (ICONES.fechar || '×') +
     '</button></header><dl></dl>';
   const dl = ajuda.querySelector('dl');
@@ -2577,7 +2585,7 @@
     barra.dataset.recolhida = estado.recolhida ? '1' : '0';
     const menu = barra.querySelector('.ce-menu');
     menu.setAttribute('aria-expanded', String(!estado.recolhida));
-    menu.dataset.dica = estado.recolhida ? 'Abrir editor' : 'Recolher (arraste pra mover)';
+    menu.dataset.dica = estado.recolhida ? tx('Abrir editor') : tx('Recolher (arraste pra mover)');
     menu.setAttribute('aria-label', menu.dataset.dica);
     document.body.dataset.ceLado = barra.dataset.lado;
   }
@@ -2635,19 +2643,19 @@
 
   const filaPainel = document.createElement('aside');
   filaPainel.className = 'ce-fila';
-  filaPainel.setAttribute('aria-label', 'comentários');
+  filaPainel.setAttribute('aria-label', tx('comentários'));
   filaPainel.innerHTML =
-    '<header><b>Comentários</b>' +
+    '<header><b>' + tx('Comentários') + '</b>' +
     '<div class="ce-abas" role="tablist">' +
-    '<button type="button" data-filtro="abertos" aria-selected="true">Abertos</button>' +
-    '<button type="button" data-filtro="feitos" aria-selected="false">Feitos</button>' +
-    '<button type="button" data-filtro="todos" aria-selected="false">Todos</button>' +
+    '<button type="button" data-filtro="abertos" aria-selected="true">' + tx('Abertos') + '</button>' +
+    '<button type="button" data-filtro="feitos" aria-selected="false">' + tx('Feitos') + '</button>' +
+    '<button type="button" data-filtro="todos" aria-selected="false">' + tx('Todos') + '</button>' +
     '</div>' +
-    '<button type="button" class="ce-fila-fechar" aria-label="fechar">' +
+    '<button type="button" class="ce-fila-fechar" aria-label="' + tx('fechar') + '">' +
     (ICONES.fechar || '×') +
     '</button></header>' +
     '<div class="ce-fila-lista"></div>' +
-    '<footer>Tecla <kbd>C</kbd> num elemento pra comentar. O agente responde aqui.</footer>';
+    '<footer>' + tx('Tecla {0} num elemento pra comentar. O agente responde aqui.', '<kbd>C</kbd>') + '</footer>';
   document.body.append(filaPainel);
   const filaLista = filaPainel.querySelector('.ce-fila-lista');
 
@@ -2708,19 +2716,19 @@
       /* Uma frase só por rodada, a mais importante primeiro. */
       const lista = (xs) => xs.join(', ');
       const partes = [];
-      if (feitos.length) partes.push(`${lista(feitos)} feito pelo agente`);
-      if (respondidos.length) partes.push(`o agente respondeu ${lista(respondidos)}`);
-      if (lidos.length) partes.push(`o agente leu ${lista(lidos)}`);
+      if (feitos.length) partes.push(tx('{0} feito pelo agente', lista(feitos)));
+      if (respondidos.length) partes.push(tx('o agente respondeu {0}', lista(respondidos)));
+      if (lidos.length) partes.push(tx('o agente leu {0}', lista(lidos)));
       if (partes.length) diz(partes.join(' · '), 'agente');
     }
     const abertos = fila.itens.filter((c) => !c.feito).length;
-    filaBt.dataset.extra = abertos ? abertos + ' aberto' + (abertos > 1 ? 's' : '') : 'nenhum aberto';
+    filaBt.dataset.extra = abertos ? (abertos === 1 ? tx('1 aberto') : tx('{0} abertos', abertos)) : tx('nenhum aberto');
     filaBt.dataset.n = abertos || '';
     desenharPinos();
     if (filaAberta()) desenharFila();
   }
 
-  const ROTULO_ESTADO = { aberto: 'aguardando o agente', lido: 'o agente leu', feito: 'feito' };
+  const ROTULO_ESTADO = { aberto: tx('aguardando o agente'), lido: tx('o agente leu'), feito: tx('feito') };
   window.__ceProximoId = () => fila.itens.reduce((n, c) => Math.max(n, c.id), 0) + 1;
 
   /* Passar o mouse no pin mostra o pedido e a última resposta, sem abrir o painel. */
@@ -2742,7 +2750,7 @@
     if (ultima) {
       const u = document.createElement('p');
       u.className = 'ce-previa-resp';
-      u.textContent = (ultima.autor === 'ia' ? 'Agente: ' : 'Você: ') + ultima.texto;
+      u.textContent = (ultima.autor === 'ia' ? tx('Agente: ') : tx('Você: ')) + ultima.texto;
       previa.append(u);
     }
     const r = p.getBoundingClientRect();
@@ -2769,7 +2777,7 @@
       const ultima = c.respostas[c.respostas.length - 1];
       p.dataset.ia = ultima && ultima.autor === 'ia' && !c.feito ? '1' : '';
       p.textContent = c.id;
-      p.setAttribute('aria-label', `comentário ${c.id} (${ROTULO_ESTADO[c.estado]}): ${c.texto}`);
+      p.setAttribute('aria-label', tx('comentário {0} ({1}): {2}', c.id, ROTULO_ESTADO[c.estado], c.texto));
       p.onclick = () => abrirFila(true, c.id);
       p.onmouseenter = () => {
         el.classList.add('ce-mira');
@@ -2833,7 +2841,7 @@
       const v = document.createElement('p');
       v.className = 'ce-vazio';
       v.textContent =
-        fila.filtro === 'abertos' ? 'Nada aberto nesta página.' : 'Nenhum comentário aqui.';
+        fila.filtro === 'abertos' ? tx('Nada aberto nesta página.') : tx('Nenhum comentário aqui.');
       filaLista.append(v);
       return;
     }
@@ -2868,7 +2876,7 @@
     st.type = 'button';
     st.className = 'ce-card-status';
     st.innerHTML = (c.feito ? ICONES.reabrir : ICONES.check) || '';
-    st.append(c.feito ? ' Reabrir' : ' Feito');
+    st.append(' ' + (c.feito ? tx('Reabrir') : tx('Feito')));
     st.onclick = () => postarFila('/buril/__copy/comentario/status', { id: c.id, feito: !c.feito });
     const chip = document.createElement('span');
     chip.className = 'ce-estado';
@@ -2879,7 +2887,7 @@
       const ja = document.createElement('button');
       ja.type = 'button';
       ja.className = 'ce-card-status ce-card-ja';
-      ja.textContent = 'Pedir agora';
+      ja.textContent = tx('Pedir agora');
       ja.onclick = () => {
         const el = elDe(c);
         abrirFila(false);
@@ -2896,7 +2904,7 @@
       m.className = 'ce-msg';
       m.dataset.autor = autor;
       const quem = document.createElement('b');
-      quem.textContent = autor === 'ia' ? 'Agente' : 'Você';
+      quem.textContent = autor === 'ia' ? tx('Agente') : tx('Você');
       m.append(quem, document.createTextNode(texto));
       return m;
     };
@@ -2908,11 +2916,11 @@
     acoes.className = 'ce-msg-acoes';
     const btEditar = document.createElement('button');
     btEditar.type = 'button';
-    btEditar.setAttribute('aria-label', 'editar comentário');
+    btEditar.setAttribute('aria-label', tx('editar comentário'));
     btEditar.innerHTML = ICONES.editar || '✎';
     const btApagar = document.createElement('button');
     btApagar.type = 'button';
-    btApagar.setAttribute('aria-label', 'apagar comentário');
+    btApagar.setAttribute('aria-label', tx('apagar comentário'));
     btApagar.innerHTML = ICONES.apagar || '×';
     acoes.append(btEditar, btApagar);
     pedido.querySelector('b').append(acoes);
@@ -2940,8 +2948,8 @@
     btApagar.onclick = async () => {
       if (btApagar.dataset.confirma !== '1') {
         btApagar.dataset.confirma = '1';
-        btApagar.setAttribute('aria-label', 'clique de novo pra apagar');
-        diz(`clique de novo na lixeira pra apagar o #${c.id}`);
+        btApagar.setAttribute('aria-label', tx('clique de novo pra apagar'));
+        diz(tx('clique de novo na lixeira pra apagar o #{0}', c.id));
         setTimeout(() => delete btApagar.dataset.confirma, 3000);
         return;
       }
@@ -2956,10 +2964,10 @@
     form.className = 'ce-responder';
     const ta = document.createElement('textarea');
     ta.rows = 1;
-    ta.placeholder = c.feito ? 'Reabrir com um pedido…' : 'Responder…';
+    ta.placeholder = c.feito ? tx('Reabrir com um pedido…') : tx('Responder…');
     const enviar = document.createElement('button');
     enviar.type = 'submit';
-    enviar.setAttribute('aria-label', 'enviar resposta');
+    enviar.setAttribute('aria-label', tx('enviar resposta'));
     enviar.innerHTML = ICONES.enviar || '→';
     form.append(ta, enviar);
     form.onsubmit = async (e) => {
@@ -2992,7 +3000,7 @@
       if (e.target.closest('button')) return;
       const el = elDe(c);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      else diz(`#${c.id}: o elemento não está mais na página (seletor ${c.seletor})`);
+      else diz(tx('#{0}: o elemento não está mais na página (seletor {1})', c.id, c.seletor));
     });
 
     art.append(topo, msgs, form);
@@ -3014,7 +3022,7 @@
   const grupo = barra.querySelector('.ce-grupo');
   grupo.querySelector('.ce-comentar').insertAdjacentHTML(
     'afterend',
-    botao('ce-fila-bt', 'fila', 'Comentários', 'F', 'aria-pressed="false"')
+    botao('ce-fila-bt', 'fila', tx('Comentários'), 'F', 'aria-pressed="false"')
   );
   const filaBt = grupo.querySelector('.ce-fila-bt');
   filaBt.onclick = () => abrirFila(!filaAberta());
@@ -3068,14 +3076,14 @@
   const paleta = document.createElement('div');
   paleta.className = 'ce-paleta';
   paleta.setAttribute('role', 'dialog');
-  paleta.setAttribute('aria-label', 'buscar no editor');
+  paleta.setAttribute('aria-label', tx('buscar no editor'));
   paleta.innerHTML =
     '<div class="ce-paleta-caixa">' +
     '<label>' +
     (ICONES.busca || '') +
-    '<input type="text" placeholder="Buscar texto, chave, comentário ou ação…" aria-label="buscar"></label>' +
+    '<input type="text" placeholder="' + tx('Buscar texto, chave, comentário ou ação…') + '" aria-label="' + tx('buscar') + '"></label>' +
     '<ul role="listbox"></ul>' +
-    '<footer><kbd>↑↓</kbd> navegar <kbd>Enter</kbd> abrir <kbd>Esc</kbd> fechar</footer>' +
+    '<footer><kbd>↑↓</kbd> ' + tx('navegar') + ' <kbd>Enter</kbd> ' + tx('abrir') + ' <kbd>Esc</kbd> ' + tx('fechar') + '</footer>' +
     '</div>';
   document.body.append(paleta);
   const pInput = paleta.querySelector('input');
@@ -3084,14 +3092,14 @@
   let pSel = 0;
 
   const ACOES = [
-    ['Pausar ou retomar a edição', 'E', '.ce-toggle'],
-    ['Comentar um elemento', 'C', '.ce-comentar'],
-    ['Abrir comentários', 'F', '.ce-fila-bt'],
-    ['Textos sem cara (alt, title, og)', 'K', '.ce-chaves'],
-    ['Ver no celular', 'M', '.ce-regua'],
-    ['Desfazer o último save', '⌘Z', '.ce-desfazer'],
-    ['Rabiscar na tela', 'R', '.ce-rabiscar'],
-    ['Atalhos', '?', '.ce-atalhos'],
+    [tx('Pausar ou retomar a edição'), 'E', '.ce-toggle'],
+    [tx('Comentar um elemento'), 'C', '.ce-comentar'],
+    [tx('Abrir comentários'), 'F', '.ce-fila-bt'],
+    [tx('Textos sem cara (alt, title, og)'), 'K', '.ce-chaves'],
+    [tx('Ver no celular'), 'M', '.ce-regua'],
+    [tx('Desfazer o último save'), '⌘Z', '.ce-desfazer'],
+    [tx('Rabiscar na tela'), 'R', '.ce-rabiscar'],
+    [tx('Atalhos'), '?', '.ce-atalhos'],
   ].filter(([, , sel]) => !SO_COMENTARIO || !SEM_TEXTO.includes(sel));
 
   const norm = (t) =>
@@ -3102,15 +3110,23 @@
 
   function fonteDaPaleta() {
     const out = ACOES.map(([rot, tecla, sel]) => ({
-      tipo: 'ação',
+      tipo: tx('ação'),
       rotulo: rot,
       tecla,
       busca: rot,
       fazer: () => barra.querySelector(sel)?.click(),
     }));
+    const acao = (rotulo, busca, url, corpo) =>
+      out.push({ tipo: tx('ação'), rotulo, busca: rotulo + ' ' + busca, fazer: () => postar(url, corpo).then((r) => (r.erro ? diz(r.erro, 'erro') : /idioma/.test(url) ? location.reload() : diz(rotulo))) });
+    for (const a of agente.outros || []) acao(tx('Usar o {0} como agente', a.nome), 'agente agent', '/buril/__copy/agente/trocar', { qual: a.qual });
+    /* Página de demonstração tem um idioma só. */
+    const { fixo, idioma } = window.__buril || {};
+    if (fixo);
+    else if (idioma === 'en') acao(tx('Editor em português'), 'idioma language', '/buril/__copy/idioma', { idioma: 'pt' });
+    else acao(tx('Editor in English'), 'idioma language', '/buril/__copy/idioma', { idioma: 'en' });
     for (const c of fila.itens) {
       out.push({
-        tipo: c.feito ? 'feito' : c.estado === 'lido' ? 'agente leu' : 'comentário',
+        tipo: c.feito ? tx('feito') : c.estado === 'lido' ? tx('agente leu') : tx('comentário'),
         rotulo: `#${c.id} ${c.texto}`,
         busca: `#${c.id} ${c.texto} ${c.trecho}`,
         fazer: () => abrirFila(true, c.id),
@@ -3120,7 +3136,7 @@
       const texto = ler(el).replace(/\s+/g, ' ');
       if (!texto) continue;
       out.push({
-        tipo: 'texto',
+        tipo: tx('texto'),
         rotulo: texto.slice(0, 90),
         detalhe: el.dataset.copy,
         busca: `${texto} ${el.dataset.copy}`,
@@ -3163,7 +3179,7 @@
       li.onclick = () => executarPaleta(i);
       pLista.append(li);
     });
-    if (!pItens.length) pLista.innerHTML = '<li class="ce-p-vazio">Nada encontrado.</li>';
+    if (!pItens.length) pLista.innerHTML = '<li class="ce-p-vazio">' + tx('Nada encontrado.') + '</li>';
     marcarPaleta(0);
   }
   function marcarPaleta(i) {
@@ -3284,8 +3300,8 @@
     document.body.classList.toggle('ce-rabiscando', rabisco.ligado);
     if (rabisco.ligado) {
       if (comentando) modoComentar(false);
-      libsRabisco().catch((e) => diz('rabisco não carregou: ' + e.message, 'erro'));
-      diz('arraste pra rabiscar · Enter envia · Esc cancela · ⌘Z tira o último traço');
+      libsRabisco().catch((e) => diz(tx('rabisco não carregou: ') + e.message, 'erro'));
+      diz(tx('arraste pra rabiscar · Enter envia · Esc cancela · ⌘Z tira o último traço'));
     } else {
       limparTela();
     }
@@ -3331,7 +3347,7 @@
       abrirNota(el, x, y);
       notaTxt.value = texto;
     } else abrirNota(el, x, y);
-    notaTxt.placeholder = 'O que é esse rabisco? (Enter envia, pode seguir rabiscando)';
+    notaTxt.placeholder = tx('O que é esse rabisco? (Enter envia, pode seguir rabiscando)');
   };
   tela.addEventListener('pointerup', soltarTraco);
   tela.addEventListener('pointercancel', soltarTraco);
@@ -3365,7 +3381,7 @@
       const k = base.width / Math.max(raiz.scrollWidth, W);
       ctx.drawImage(base, scrollX * k, scrollY * k, W * k, H * k, 0, 0, W, H);
     } catch (e) {
-      diz('A foto da tela falhou: ' + e.message, 'erro');
+      diz(tx('A foto da tela falhou: ') + e.message, 'erro');
     }
     return cv;
   }
@@ -3378,7 +3394,7 @@
     a.rel = 'noopener';
     const img = document.createElement('img');
     img.src = a.href;
-    img.alt = `rabisco do comentário ${c.id}`;
+    img.alt = tx('rabisco do comentário {0}', c.id);
     img.loading = 'lazy';
     a.append(img);
     return a;
@@ -3386,7 +3402,7 @@
 
   grupo.querySelector('.ce-comentar').insertAdjacentHTML(
     'afterend',
-    botao('ce-rabiscar', 'rabiscar', 'Rabiscar', 'R', 'aria-pressed="false"')
+    botao('ce-rabiscar', 'rabiscar', tx('Rabiscar'), 'R', 'aria-pressed="false"')
   );
   const rabiscarBt = grupo.querySelector('.ce-rabiscar');
   rabiscarBt.onclick = () => modoRabisco();
@@ -3424,11 +3440,11 @@
 
   /* A lista de atalhos ganha as teclas novas. */
   for (const [k, v] of [
-    ['R', 'rabiscar na tela (Enter envia, Esc cancela, ⌘Z tira o último traço)'],
-    ['Alt+M', 'ditar o pedido no microfone (com a nota aberta; aperte de novo pra parar)'],
-    ['F', 'comentários (pins numerados, thread, feito)'],
-    ['⌘/Ctrl+K', 'buscar texto, chave, comentário ou ação'],
-    ['Arrastar a alça de baixo', 'espaço até o próximo bloco (grade de 4px)'],
+    ['R', tx('rabiscar na tela (Enter envia, Esc cancela, ⌘Z tira o último traço)')],
+    ['Alt+M', tx('ditar o pedido no microfone (com a nota aberta; aperte de novo pra parar)')],
+    ['F', tx('comentários (pins numerados, thread, feito)')],
+    ['⌘/Ctrl+K', tx('buscar texto, chave, comentário ou ação')],
+    [tx('Arrastar a alça de baixo'), tx('espaço até o próximo bloco (grade de 4px)')],
   ]) {
     const dt = document.createElement('dt');
     const kbd = document.createElement('kbd');

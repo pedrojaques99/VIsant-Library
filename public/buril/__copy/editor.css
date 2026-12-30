@@ -16,7 +16,8 @@
 
 /* O CSS do site não entra aqui: regra dele pra `section`, `p` ou `button` abria buraco no
    painel. Fica no topo de propósito: as regras do editor, abaixo, vencem no empate. */
-:is(.ce-barra, .ce-aplicar, .ce-props, .ce-pronto, .ce-comeco, .ce-obra, .ce-campo, .ce-nota, .ce-painel, .ce-fila, .ce-paleta, .ce-ajuda, .ce-regua-painel, .ce-popcor) :is(section, header, div, p, span, b, i, h3, ol, li, dl, dt, dd, label, button, input, textarea, select) {
+/* `:where` + `html body`: ganha das tags do site e perde pra qualquer classe da própria barra. */
+html body :where(.ce-barra, .ce-aplicar, .ce-props, .ce-pronto, .ce-comeco, .ce-obra, .ce-campo, .ce-nota, .ce-painel, .ce-fila, .ce-paleta, .ce-ajuda, .ce-regua-painel, .ce-popcor) :is(section, header, div, p, span, b, i, h3, ol, li, dl, dt, dd, label, button, input, textarea, select) {
   min-height: 0;
   max-width: none;
   margin: 0;
@@ -1351,6 +1352,20 @@ body:has(:is(.ce-painel, .ce-fila, .ce-regua-painel)[data-aberto='1']) .ce-props
 }
 .ce-num-icone svg { display: block; width: 14px; height: 14px; }
 .ce-num span.ce-num-icone { display: grid; place-items: center; height: 100%; padding-right: 2px; }
+.ce-banca { position: fixed; top: 0; left: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.ce-banca i { display: block; }
+/* A etiqueta do token: nome cheio no sistema, tracejada quando o valor está fora dele. */
+.ce-num .ce-tok { flex: none; max-width: 48px; margin-right: 5px; padding: 1px 5px; overflow: hidden; border: 1px solid transparent; border-radius: 5px; background: #34343a; color: var(--ce-fg); font: 500 11px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.ce-num .ce-tok:empty { display: none; }
+.ce-num[data-token='fora'] .ce-tok { border: 1px dashed #6b6b74; background: none; color: var(--ce-muted); }
+.ce-lado[data-token='fora'] input { text-decoration: underline dashed #8b8b93; text-underline-offset: 3px; }
+.ce-toks { position: relative; display: grid; gap: 1px; max-height: 300px; margin: 0 -6px -6px; overflow: auto; }
+.ce-toks button { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--ce-fg); font: inherit; text-align: left; cursor: pointer; }
+.ce-toks button:hover, .ce-toks button[data-perto] { background: #222226; }
+.ce-toks button[aria-pressed='true'] { background: var(--ce-fg); color: var(--ce-card); }
+.ce-toks span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-toks i { color: var(--ce-muted); font-style: normal; }
+.ce-toks b { font-weight: 400; font-variant-numeric: tabular-nums; opacity: 0.7; }
 .ce-props select { cursor: pointer; color-scheme: dark; text-overflow: ellipsis; }
 /* Mexido e ainda não gravado: o ponto. Duplo clique no nome volta ao original. */
 .ce-props [data-prop] { position: relative; }
