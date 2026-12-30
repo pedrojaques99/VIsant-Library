@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edita o teu site direto na página, com o copy-edit</title>
+<meta name="description" content="É tipo o Figma, só que em cima do teu site. Você clica no texto, muda tamanho, cor e espaço, e já fica salvo no código. De graça e open source.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://ui.visantlabs.com/copy-edit">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Edita o teu site direto na página">
+<meta property="og:description" content="É tipo o Figma, só que em cima do site pronto. Dá pra testar na própria página, sem instalar nada.">
+<meta property="og:url" content="https://ui.visantlabs.com/copy-edit">
+<meta property="og:image" content="https://ui.visantlabs.com/copy-edit/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico">
+<link rel="preload" href="/copy-edit/geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: 'Geist Variable'; src: url('/copy-edit/geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono Variable'; src: url('/copy-edit/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+/* A casa de ui.visantlabs.com (src/styles/casa.css), no escuro. */
+:root { --fundo: #080808; --bloco: #151515; --bloco-2: #1f1f1f; --texto: #f5f5f5; --apoio: #9e9e9e; --botao: #f8f8f8; --tinta: #0b0b0b; --brasa: #ff5a1f; --linha: rgb(255 255 255 / .09); --lado-e: clamp(20px, 2vw, 32px); --lado-d: var(--lado-e); --mono: 'Geist Mono Variable', ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html { background: var(--fundo); color-scheme: dark; scroll-behavior: smooth; }
+body { margin: 0; color: var(--texto); font: 400 16px/1.5 'Geist Variable', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, dl, dd { margin: 0; padding: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--apoio); outline-offset: 3px; }
+/* À direita mora o painel do editor. O conteúdo nunca passa por baixo dele. */
+.com-editor { --lado-d: 364px; }
+.topo, .secao, .fim { padding-left: var(--lado-e); padding-right: var(--lado-d); }
+
+.topo { display: flex; align-items: center; justify-content: space-between; height: 56px; font-size: 14px; }
+.topo a { display: inline-flex; align-items: center; min-height: 44px; color: var(--apoio); text-decoration: none; }
+.topo a:hover { color: var(--texto); }
+.topo .marca { gap: 10px; color: var(--texto); font-weight: 500; }
+.topo .marca::before { width: 15px; height: 15px; border-radius: 4px; background: var(--botao); content: ''; }
+.topo nav { display: flex; gap: 20px; }
+
+.abertura { padding-top: clamp(20px, 4vh, 44px); padding-bottom: clamp(64px, 10vh, 112px); }
+.titulo { font-size: clamp(2.7rem, calc((100vw - var(--lado-d) - var(--lado-e)) / 16.4), 7rem); font-weight: 600; line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
+.sub { max-width: 40em; margin-top: 18px; color: var(--apoio); font-size: 17px; text-wrap: pretty; }
+.so-celular { display: none; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 26px; }
+.pilula { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 8px; border: 0; border-radius: 999px; background: var(--botao); color: var(--tinta); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.pilula:hover { opacity: .9; }
+.logos { display: flex; }
+.logos i { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--linha); border-radius: 50%; background: var(--fundo); color: var(--texto); }
+.logos i + i { margin-left: -8px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; color: var(--apoio); font-size: 14px; text-decoration: none; }
+.link:hover { color: var(--texto); }
+
+.secao { padding-top: 40px; padding-bottom: clamp(72px, 12vh, 128px); }
+.clara { background: var(--bloco); }
+.secao-titulo { max-width: 16em; font-size: clamp(1.9rem, 3.6vw, 3.1rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+.secao-texto { max-width: 38em; margin-top: 8px; color: var(--apoio); font-size: 16px; text-wrap: pretty; }
+
+/* A mesa. Cada valor ruim das peças é de propósito: é o que quem visita vem arrumar.
+   A luz de trás é a do fim da LP do curso, e acende na cor da peça conforme ela melhora. */
+.mesa { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto; gap: 20px; min-height: max(500px, calc(100vh - 330px)); margin-top: 28px; padding: 18px; overflow: hidden; border-radius: 24px; background: var(--bloco); }
+.mesa-luz { position: absolute; top: 0; left: 0; z-index: -1; display: block; image-rendering: pixelated; }
+.abas { display: flex; gap: 6px; }
+.abas button { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: rgb(8 8 8 / .72); color: var(--apoio); font-size: 14px; font-weight: 500; cursor: pointer; }
+.abas button:hover { color: var(--texto); }
+.abas button[aria-pressed='true'] { background: var(--botao); color: var(--tinta); }
+.abas i { width: 16px; height: 16px; border-radius: 2px; background: var(--amostra); transition: background-color .4s, border-radius .4s; }
+.abas [data-peca='cartaz'] { --amostra: #dfe6a9; }
+.abas [data-peca='baile'] { --amostra: #e8c7bd; }
+.abas [data-peca='pastel'] { --amostra: #b7d3c6; }
+.palco { display: grid; place-items: center; min-width: 0; padding: 8px 0; }
+.peca { width: 100%; max-width: 560px; }
+.peca[hidden] { display: none; }
+.cartaz { display: flex; flex-direction: column; align-items: center; row-gap: 3px; padding: 9px 7px 24px 31px; border: 3px solid #9db4a6; border-radius: 3px; background-color: #dfe6a9; }
+.cartaz-titulo { color: #8f9a5b; font-size: 23px; font-weight: 400; line-height: 1.6; letter-spacing: 0.05em; text-align: center; }
+.cartaz-texto { color: #a08c5a; font-size: 21px; line-height: 1.15; text-align: center; }
+.cartaz-preco { color: #c2703d; font-size: 15px; font-weight: 300; }
+.cartaz-botao { padding: 3px 38px 7px 12px; border: 2px solid #7a6fae; border-radius: 0 14px 0 0; background-color: #b9aee0; color: #6d62a8; font-size: 14px; font-weight: 400; }
+.baile { display: flex; flex-direction: column; align-items: flex-end; row-gap: 2px; padding: 26px 11px 6px 40px; border: 2px dashed #6f9fb5; border-radius: 30px 0 30px 0; background-color: #e8c7bd; }
+.baile-data { color: #b58a9c; font-size: 25px; font-weight: 300; letter-spacing: 0.12em; }
+.baile-titulo { color: #7fa3b0; font-size: 27px; font-weight: 400; line-height: 1.7; text-align: right; }
+.baile-texto { color: #c4917f; font-size: 13px; line-height: 2.1; text-align: right; }
+.pastel { display: flex; flex-direction: column; align-items: center; row-gap: 14px; padding: 5px 60px 30px 14px; border: 4px double #c78f8f; border-radius: 0; background-color: #b7d3c6; }
+.pastel-titulo { color: #d69a9a; font-size: 20px; font-weight: 300; line-height: 1.2; letter-spacing: 0.2em; }
+.pastel-item { color: #8fae9f; font-size: 22px; font-weight: 400; line-height: 1; }
+.pe-da-mesa { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.pedir { height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--botao); color: var(--tinta); font-size: 15px; font-weight: 600; cursor: pointer; }
+.pedir:hover { background: #fff; }
+.pedir:disabled { background: var(--tinta); color: var(--texto); cursor: default; }
+.ensaio { padding: 7px 13px; border-radius: 999px; background: rgb(8 8 8 / .72); color: #c4c4c4; font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .mesa.solo .peca, .mesa.solo .peca * { transition: all .55s cubic-bezier(.2, .8, .2, 1); } }
+
+.dupla { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 28px 48px; align-items: start; }
+.codigo { height: 360px; padding: 26px 30px; overflow: hidden; border-radius: 20px; background: var(--bloco); font: 400 14px/1.75 var(--mono); -webkit-mask: linear-gradient(#000 75%, transparent); mask: linear-gradient(#000 75%, transparent); }
+.codigo .hoje { color: var(--apoio); overflow-wrap: anywhere; }
+.mudanca + .mudanca { margin-top: 18px; }
+.mudanca .onde { display: flex; gap: 12px; color: var(--apoio); }
+.mudanca .onde em { font-style: normal; }
+.mudanca .sai, .mudanca .entra { overflow-wrap: anywhere; }
+.mudanca .sai { color: #ff8a80; }
+.mudanca .entra { color: #7ee2a8; }
+@media (prefers-reduced-motion: no-preference) { .mudanca.nova .entra { animation: entra .6s ease-out; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@keyframes entra { from { background: rgb(126 226 168 / .28); } }
+
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; margin-top: 40px; }
+.jeito h3 { margin-top: 20px; font-size: 20px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.jeito p { margin-top: 8px; color: var(--apoio); text-wrap: pretty; }
+/* As cores feias das peças viram o campo de cada quadro. */
+.quadro { position: relative; display: grid; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px; color: var(--tinta); pointer-events: none; }
+.q-junto { grid-template-columns: 1fr 1fr; gap: 10%; place-items: center; padding: 9%; background: #ff5a1f; }
+.q-dele { position: relative; display: grid; gap: 9px; width: 100%; padding: 16px 14px; border-radius: 10px; background: rgb(11 11 11 / .16); }
+.q-dele b { height: 9px; border-radius: 9px; background: var(--tinta); }
+.q-dele b:nth-of-type(2) { width: 82%; }
+.q-dele b:nth-of-type(3) { width: 54%; }
+.q-dele em { position: absolute; bottom: calc(100% + 8px); left: 0; padding: 3px 9px; border-radius: 99px; background: var(--tinta); color: #fff; font-size: 12px; font-style: normal; white-space: nowrap; }
+.q-teu { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1.5; background: #fff; outline: 2px solid var(--tinta); }
+.q-teu u { font-size: clamp(14px, 1.5vw, 22px); font-weight: 700; letter-spacing: -0.03em; text-decoration: none; white-space: nowrap; }
+.q-teu s { position: absolute; width: 9px; height: 9px; border: 2px solid var(--tinta); background: #fff; }
+.q-teu s:nth-of-type(1) { top: -5px; left: -5px; } .q-teu s:nth-of-type(2) { top: -5px; right: -5px; } .q-teu s:nth-of-type(3) { bottom: -5px; left: -5px; } .q-teu s:nth-of-type(4) { right: -5px; bottom: -5px; }
+.q-seta { position: absolute; right: 6%; bottom: 20%; }
+.q-mudou { grid-template-rows: 1fr 1fr; align-items: center; padding: 6% 12%; background: #dfe6a9; }
+.q-mudou span { display: flex; align-items: center; justify-content: space-between; }
+.q-mudou span + span { padding-top: 6%; border-top: 1px solid rgb(11 11 11 / .25); }
+.q-mudou i { font-size: clamp(38px, 4.6vw, 76px); font-style: normal; line-height: 1; letter-spacing: -0.05em; }
+.q-mudou .cor { width: 1em; aspect-ratio: 1; border-radius: 50%; }
+.q-volta { place-items: center; background: #b9aee0; }
+.q-peca { display: grid; place-items: end start; width: 62%; aspect-ratio: 1.15; padding: 7%; border-radius: 14px; background: var(--tinta); color: #fff; }
+.q-peca b { font-size: clamp(20px, 2.3vw, 38px); font-weight: 800; line-height: .9; letter-spacing: -0.05em; }
+.q-desfaz { position: absolute; right: 7%; top: 8%; box-sizing: content-box; padding: 10px; border-radius: 50%; background: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .q-dele b { transform-origin: left; animation: q-linha 3.2s ease-in-out infinite; }
+  .q-dele b:nth-of-type(2) { animation-delay: .25s; } .q-dele b:nth-of-type(3) { animation-delay: .5s; }
+  .q-teu { animation: q-puxa 4s cubic-bezier(.3, 0, .2, 1) infinite; }
+  .q-seta { animation: q-seta 4s cubic-bezier(.3, 0, .2, 1) infinite; }
+  .q-peca { animation: q-volta 5s cubic-bezier(.3, 0, .2, 1) infinite; }
+  .q-desfaz { animation: q-gira 5s cubic-bezier(.3, 0, .2, 1) infinite; }
+}
+@keyframes q-linha { 50% { transform: scaleX(.6); } }
+@keyframes q-puxa { 0%, 20%, 100% { transform: none; } 45%, 75% { transform: scale(1.12); } }
+@keyframes q-seta { 0%, 20%, 100% { transform: none; } 45%, 75% { transform: translate(9px, 8px); } }
+@keyframes q-volta { 0%, 35%, 95%, 100% { transform: none; background: #0b0b0b; } 45%, 85% { transform: rotate(-9deg) scale(.8); background: #7fa3b0; } }
+@keyframes q-gira { 0%, 80% { rotate: 0deg; } 92%, 100% { rotate: -360deg; } }
+
+.passos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 32px 0 0; list-style: none; color: var(--apoio); }
+.passos li { max-width: 40em; }
+.passos b { color: var(--texto); font-weight: 500; }
+.comando { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 100%; margin-top: 12px; padding: 6px 6px 6px 18px; border: 0; border-radius: 10px; background: var(--bloco); color: var(--texto); cursor: pointer; text-align: left; }
+.comando code { min-width: 0; overflow: hidden; font: 400 15px/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.comando .copiar-diz { flex: none; min-width: 80px; padding: 9px 14px; border-radius: 7px; background: var(--bloco-2); font-size: 14px; font-weight: 500; text-align: center; }
+.comando:hover .copiar-diz { background: var(--botao); color: var(--tinta); }
+.serve { width: 100%; margin-top: 56px; border-collapse: collapse; }
+.serve caption { padding-bottom: 14px; font-size: 20px; font-weight: 500; letter-spacing: -0.015em; text-align: left; }
+.serve th, .serve td { padding: 14px 16px 14px 0; border-top: 1px solid var(--linha); color: var(--apoio); font-weight: 400; text-align: left; vertical-align: top; }
+.serve th { width: 38%; color: var(--texto); font-weight: 500; }
+.serve code { font: 400 14px/1.4 var(--mono); color: var(--texto); }
+
+.duvidas { margin-top: 32px; }
+.duvidas details { border-top: 1px solid var(--linha); }
+.duvidas summary { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; list-style: none; }
+.duvidas summary::-webkit-details-marker { display: none; }
+.duvidas summary::after { color: var(--apoio); font-weight: 300; font-size: 24px; line-height: 1; content: '+'; }
+.duvidas details[open] summary::after { content: '\2212'; }
+.duvidas details p { max-width: 38em; padding: 0 0 22px; color: var(--apoio); }
+
+/* O fim da LP do curso: luz pontilhada subindo e o logo em tinta (fx.js). */
+.fim { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(620px, 96vh, 1050px); padding-top: clamp(80px, 15vh, 160px); padding-bottom: 48px; overflow: hidden; }
+.vd-fim-luz { position: absolute; top: 0; left: 0; z-index: -1; display: block; image-rendering: pixelated; -webkit-mask: linear-gradient(to bottom, transparent 10%, #000 45%); mask: linear-gradient(to bottom, transparent 10%, #000 45%); }
+.vd-marca, .vd-marca-tinta { position: relative; display: block; width: 100%; margin-top: auto; aspect-ratio: 2028 / 177; color: var(--texto); }
+.vd-marca svg, .vd-marca-tinta svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+.fim-titulo { max-width: 9.6em; font-size: clamp(2.6rem, 6.4vw, 6rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; margin: 40px 0; color: var(--texto); font-size: 14px; }
+.rodape a { text-underline-offset: 3px; }
+
+@media (max-width: 720px) {
+  .dupla, .trio { grid-template-columns: minmax(0, 1fr); }
+  .mesa { min-height: 560px; padding: 14px; }
+  .codigo { height: 320px; padding: 20px; font-size: 12.5px; }
+  .pedir { width: 100%; }
+  .comando { width: 100%; }
+  .comando code { font-size: 12px; }
+}
+html:not(.com-editor) .so-computador { display: none; }
+html:not(.com-editor) .so-celular { display: block; }
+/* O guia do editor cobriria o botão da mesa, e a abertura já explica. */
+.ce-comeco, .longe .ce-pronto, .longe .ce-pinos { display: none !important; }
+@supports not (inset: 0) { .topo nav a + a { margin-left: 20px; } .topo .marca::before { margin-right: 10px; } .acoes > * + * { margin-left: 18px; } .abas button + button { margin-left: 6px; } .abas i, .pilula .logos { margin-right: 9px; } .pilula .ic { margin-left: 9px; } .pe-da-mesa > * { margin: 5px 0; } .cartaz > * + *, .pastel > * + *, .baile > * + * { margin-top: 12px; } .rodape > * { margin: 6px 0; } }
+@supports not (aspect-ratio: 1) { .quadro { min-height: 240px; } .q-teu { height: 84px; } .q-peca { height: 150px; } .q-mudou .cor { height: 1em; } .vd-marca, .vd-marca-tinta { height: 8.7vw; } }
+</style>
+</head>
+<body>
+<header class="topo">
+    <a class="marca" href="https://ui.visantlabs.com" data-livre>visant/ui</a>
+    <nav><a href="https://ui.visantlabs.com/skills" data-livre>Skills</a><a href="#instalar" data-livre>Instalar</a><a href="https://github.com/pedrojaques99/visant-copy-edit" data-livre>GitHub</a></nav>
+  </header>
+
+  <main>
+    <section class="secao abertura">
+      <h1 class="titulo" data-copy="abertura.titulo">Edita o teu site direto na página</h1>
+      <p class="sub so-computador" data-copy="abertura.sub">É tipo o Figma, só que em cima do site pronto. A gente deixou essas peças feias de propósito, então clica, arrasta e vai arrumando do teu jeito.</p>
+      <p class="sub so-celular">É tipo o Figma, só que em cima do site pronto. A gente deixou essas peças feias de propósito, aperta o botão ali embaixo e vê o agente arrumando. No computador dá pra você mesmo mexer.</p>
+      <div class="acoes">
+        <button class="pilula" type="button" data-livre data-acao="copiar" data-copiado="Agora cola no agente" data-texto="Instala o editor copy-edit neste projeto pra mim. Na raiz, roda: npx github:pedrojaques99/visant-copy-edit. Se faltar algum ajuste, segue o docs/REFERENCIA.md de github.com/pedrojaques99/visant-copy-edit e me mostra o que vai mudar antes de gravar. No fim, sobe o projeto com o editor ligado e me passa o endereço pra abrir no navegador."><span class="logos" aria-hidden="true"><i><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></i><i><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></i><i><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg></i></span><span class="copiar-diz" aria-live="polite">Copiar para o agente</span><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+        <a class="link" href="#instalar" data-livre>Instalar na mão</a>
+      </div>
+      <div class="mesa">
+        <canvas class="mesa-luz" data-papel="--bloco" aria-hidden="true"></canvas>
+        <div class="abas" role="group" aria-label="Escolher a peça">
+          <button type="button" data-livre data-acao="trocar" data-peca="cartaz" aria-pressed="true"><i></i>Aula</button>
+          <button type="button" data-livre data-acao="trocar" data-peca="baile" aria-pressed="false"><i></i>Baile</button>
+          <button type="button" data-livre data-acao="trocar" data-peca="pastel" aria-pressed="false"><i></i>Pastel</button>
+        </div>
+        <div class="palco">
+          <div class="cartaz peca">
+            <h3 class="cartaz-titulo" data-copy="cartaz.titulo">Aula de cerâmica no sábado</h3>
+            <p class="cartaz-texto" data-copy="cartaz.texto">Barro, avental e café por nossa conta. A peça vai pra casa contigo.</p>
+            <p class="cartaz-preco" data-copy="cartaz.preco">R$ 180</p>
+            <span class="cartaz-botao" data-copy="cartaz.botao">Quero ir</span>
+          </div>
+          <div class="baile peca" hidden>
+            <p class="baile-data" data-copy="baile.data">Sexta, 22h</p>
+            <h3 class="baile-titulo" data-copy="baile.titulo">Baile do vizinho</h3>
+            <p class="baile-texto" data-copy="baile.texto">Som até o vizinho reclamar. Se ele descer, entra de graça.</p>
+          </div>
+          <div class="pastel peca" hidden>
+            <h3 class="pastel-titulo" data-copy="pastel.titulo">Pastel de feira</h3>
+            <p class="pastel-item" data-copy="pastel.a">Carne com ovo, R$ 12</p>
+            <p class="pastel-item" data-copy="pastel.b">Queijo, R$ 11</p>
+            <p class="pastel-item" data-copy="pastel.c">Vento, R$ 6</p>
+          </div>
+        </div>
+        <div class="pe-da-mesa"><button class="pedir" type="button" data-livre data-acao="arrumar">Pedir pro agente arrumar</button>
+        <span class="ensaio">Aqui é só uma demonstração. No teu projeto quem trabalha é o Claude Code.</span></div>
+      </div>
+    </section>
+
+
+    <section class="secao dupla">
+      <div><h2 class="secao-titulo" data-copy="codigo.titulo">E aqui aparece o que vai pro código</h2>
+      <p class="secao-texto" data-copy="codigo.texto">Cada coisa que muda na peça ali de cima cai aqui na hora. No teu projeto isso fica salvo nos arquivos. Aqui é só teste, então quando você recarrega a página volta tudo como tava.</p></div>
+      <div class="codigo" id="codigo" data-livre aria-live="polite"></div>
+    </section>
+
+    <section class="secao">
+      <h2 class="secao-titulo" data-copy="junto.titulo">O que der preguiça de fazer na mão, manda pro agente</h2>
+      <p class="secao-texto" data-copy="junto.texto">Você clica no que quer mudar e escreve com as tuas palavras, tipo "esse título tá muito apertado, dá uma respirada nele". Aí ele já sabe onde tem que mexer.</p>
+      <div class="trio">
+        <div class="jeito"><div class="quadro q-junto" aria-hidden="true"><span class="q-dele"><em>mexendo aqui</em><b></b><b></b><b></b></span><span class="q-teu"><u>Quero ir</u><s></s><s></s><s></s><s></s></span><svg class="q-seta" viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l16 9-7 2-3 7z" fill="#0b0b0b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div><h3 data-copy="junto.a">Enquanto ele trabalha, você segue mexendo</h3><p data-copy="junto.a2">Ele trava só o pedaço que tá mudando, e o resto da página continua liberado pra você.</p></div>
+        <div class="jeito"><div class="quadro q-mudou" aria-hidden="true"><span><i style="font-weight:400">Aa</i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><i style="font-weight:800">Aa</i></span><span><i class="cor" style="background:#b9aee0"></i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><i class="cor" style="background:#ff5a1f"></i></span></div><h3 data-copy="junto.b">Dá pra ver tudo que ele mudou</h3><p data-copy="junto.b2">Aparece ali que o peso foi de 400 pra 700, que a cor trocou, e segurando um botão você vê como tava antes.</p></div>
+        <div class="jeito"><div class="quadro q-volta" aria-hidden="true"><span class="q-peca"><b>Baile do vizinho</b></span><svg class="q-desfaz" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div><h3 data-copy="junto.c">Se ficou ruim, é só desfazer</h3><p data-copy="junto.c2">Volta só o que ele fez, e o que você ajustou na mão continua lá.</p></div>
+      </div>
+    </section>
+
+    <section class="secao" id="instalar">
+      <h2 class="secao-titulo" data-copy="instalar.titulo">Como colocar no teu projeto</h2>
+      <p class="secao-texto" data-copy="instalar.texto">Você vai precisar do Node 20 e do site rodando no computador. Se for usar o agente, precisa do Claude Code também, e ele vai gastando da tua assinatura. Nunca abriu um terminal? Sem problema: aperta "Copiar para o agente" lá em cima, cola no Claude Code e ele instala pra você.</p>
+      <ol class="passos">
+        <li><b>Roda esse comando na pasta do projeto.</b> Ele já procura onde ficam os textos do site e deixa tudo configurado.<br>
+          <button class="comando" type="button" data-livre data-acao="copiar" data-texto="npx github:pedrojaques99/visant-copy-edit" aria-label="Copiar o comando de instalação"><code>npx github:pedrojaques99/visant-copy-edit</code><span class="copiar-diz" aria-live="polite">Copiar</span></button></li>
+        <li><b>Abre o link que aparecer ali.</b> É o teu site mesmo, só que com o painel do lado.</li>
+        <li><b>Vai mexendo, e quando curtir aperta Aplicar.</b> Fica salvo nos arquivos, mas quem publica é você.</li>
+      </ol>
+      <table class="serve">
+        <caption>Funciona em que tipo de site?</caption>
+        <tbody>
+          <tr><th scope="row">HTML com os textos num JSON</th><td>Funciona direto.</td></tr>
+          <tr><th scope="row">Next.js com next-intl</th><td>Funciona, só tem três ajustes pra fazer no app antes.</td></tr>
+          <tr><th scope="row">i18next ou idiomas próprios</th><td>Funciona, mas antes roda <code>copy-edit ligar</code>.</td></tr>
+          <tr><th scope="row">Next.js com texto no código</th><td>Funciona, só que primeiro tem que tirar os textos de dentro do código. Tem um comando que faz isso e te mostra tudo antes de salvar.</td></tr>
+          <tr><th scope="row">Outro tipo de app</th><td>Aí por enquanto só dá pra comentar e rabiscar em cima da tela.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="secao">
+      <h2 class="secao-titulo" data-copy="duvidas.titulo">Umas dúvidas que sempre aparecem</h2>
+      <div class="duvidas">
+        <details data-livre><summary>Não sei nada de código, consigo usar?</summary><p>Consegue, só precisa ter o site rodando no teu computador. A parte chata é a instalação, e aí vale pedir uma ajuda pro teu agente ou pra algum amigo dev. Depois disso é clicar e arrastar.</p></details>
+        <details data-livre><summary>Preciso assinar alguma IA?</summary><p>Só se for usar o agente. Em site de HTML dá pra mudar tudo na mão, sem IA nenhuma. Já em app React é o agente que salva cor, tamanho e espaço no código, então aí precisa.</p></details>
+        <details data-livre><summary>E se ele quebrar o meu site?</summary><p>O site que tá no ar ele nem encosta, ele só mexe nos arquivos do teu computador. Mesmo assim, deixa o projeto no Git, que aí dá pra ver o que mudou e voltar se você não curtir.</p></details>
+        <details data-livre><summary>Funciona no Framer, no Webflow ou no WordPress?</summary><p>Nesses não, porque o site fica dentro da plataforma deles, e o editor precisa dos arquivos no teu computador.</p></details>
+      </div>
+    </section>
+  </main>
+
+<footer class="fim" data-fim>
+    <h2 class="fim-titulo" data-copy="fim.titulo">Testa aí no teu site</h2>
+    <div class="acoes"><button class="pilula" type="button" data-livre data-acao="copiar" data-copiado="Agora cola no agente" data-texto="Instala o editor copy-edit neste projeto pra mim. Na raiz, roda: npx github:pedrojaques99/visant-copy-edit. Se faltar algum ajuste, segue o docs/REFERENCIA.md de github.com/pedrojaques99/visant-copy-edit e me mostra o que vai mudar antes de gravar. No fim, sobe o projeto com o editor ligado e me passa o endereço pra abrir no navegador."><span class="logos" aria-hidden="true"><i><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></i><i><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></i><i><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg></i></span><span class="copiar-diz" aria-live="polite">Copiar para o agente</span><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+    <div class="rodape">
+      <span>Feito pela <a href="https://visant.co" data-livre>Visant</a>. Licença MIT.</span>
+      <span>Ainda não tem site? <a href="https://visant.club/ia-para-designers?utm_source=copy-edit&amp;utm_medium=lp" data-livre>No IA Labs a gente te ensina a fazer um</a>.</span>
+    </div>
+    <span class="vd-marca" role="img" aria-label="Visant"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2028 177" fill="currentColor" role="img" aria-label="Visant">
+<g transform="translate(0 -6.3518) scale(0.14115)">
+<path d="M1709.48 45L0 670.702L936.065 1296.75L2649.67 670.702L1709.48 45ZM311.736 670.702L1324.83 283.648L2337.93 670.702L1323.8 1057.24L311.736 670.702Z"/>
+<path d="M1322.78 1057.61L1085.67 670.727L1322.78 283.674L1564 670.727L1322.78 1057.61Z"/>
+</g>
+<g transform="translate(464 28) scale(0.939904)">
+<path d="M0 3.12897H40.1172L127.661 98.9193L216.798 3.12897H256.915L143.213 125.049H112.163L0 3.12897ZM276.039 99.6329H391.994L391.829 28.545H276.039V3.12897H537.625V28.545H421.67V99.6329H537.625V125.049H276.039V99.6329ZM817.511 88.9835C817.181 105.177 814.708 128.178 760.852 128.178H616.65C568.675 128.178 556.804 113.741 556.804 83.9332H587.854C587.854 99.4134 593.075 103.64 625.333 103.64H752.115C780.691 103.64 786.626 101.005 786.626 90.5754C786.626 78.2242 769.041 76.4676 679.904 75.4246C597.746 74.3816 559.937 73.668 559.937 39.3591C559.937 13.3942 571.093 0 616.815 0H762.281C800.805 0 817.236 17.2368 817.016 44.2447H785.802C785.967 30.8505 779.152 24.7572 753.543 24.7572H625.553C596.262 24.7572 591.041 27.7215 591.041 37.328C591.041 49.1852 615.826 50.7222 693.752 51.6005C795.419 52.6435 818.445 52.4789 817.566 89.0384M892.909 104.519L873.18 125.049H836.745L952.206 3.12897H983.97L1100.64 125.049H1064.37L1044.15 104.519H892.909ZM961.054 26.6237L909.781 79.9259H1013.04L961.054 26.6237ZM1381.35 125.049H1352.06L1149.38 32.5523V125.049H1119.71V3.12897H1148.83L1351.67 96.0099V3.12897H1381.29V125.049H1381.35ZM1400.53 27.6667V3.12897H1662.11L1663.1 27.6667H1541.82V125.049H1512.2V27.6667H1400.53Z"/>
+</g>
+</svg></span>
+</footer>
+<script src="/copy-edit/fx.js" defer></script>
+<script src="/copy-edit/demo.js" defer></script>
+</body>
+</html>

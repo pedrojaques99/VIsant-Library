@@ -1,0 +1,1648 @@
+/* Editor inline de copy — só existe sob `npm run copy:edit`, nunca vai pro ar.
+
+   A regra estética aqui é a mesma do site: mono, filete, quase monocromático.
+   O editor não pode ter cara de plugin de terceiro em cima da página, senão a
+   pessoa julga a copy através de uma interface que não é a dela. Tudo o que é
+   crômio do editor fica em cinza; a única cor viva é o vermelho do lint, e ela
+   aparece no máximo uma vez por vez. */
+
+:root {
+  --ce-fg: #ededee;
+  --ce-muted: #8b8b93;
+  --ce-line: #2a2a2d;
+  --ce-card: #141417;
+  --ce-erro: #ff6b6b;
+}
+
+/* O CSS do site não entra aqui: regra dele pra `section`, `p` ou `button` abria buraco no
+   painel. Fica no topo de propósito: as regras do editor, abaixo, vencem no empate. */
+:is(.ce-barra, .ce-aplicar, .ce-props, .ce-pronto, .ce-comeco, .ce-obra, .ce-campo, .ce-nota, .ce-painel, .ce-fila, .ce-paleta, .ce-ajuda, .ce-regua-painel, .ce-popcor) :is(section, header, div, p, span, b, i, h3, ol, li, dl, dt, dd, label, button, input, textarea, select) {
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  letter-spacing: normal;
+  text-indent: 0;
+  text-shadow: none;
+  text-transform: none;
+}
+
+/* ── caixa de hover ───────────────────────────────────────────────────────
+   Uma só, por cima da página, no texto debaixo do mouse. Não encosta no elemento: contorno
+   e ::after postos nele brigavam com o CSS do site e deixavam a tela toda tracejada. */
+.ce-caixa {
+  position: fixed;
+  z-index: 9997;
+  display: none;
+  box-sizing: border-box;
+  /* A cor vem do texto do elemento (barra.js): contrasta em página clara e em escura. */
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.ce-caixa[data-aberto='1'] { display: block; }
+[data-ce-editando] {
+  outline: 1px solid currentColor !important;
+  outline-offset: 3px;
+  border-radius: 2px;
+  cursor: text;
+}
+body:not(.ce-off) [data-copy]:not([data-copy-attr]):not([data-ce-editando]) { cursor: default; }
+
+/* ── barra v2 (PLAN-BARRA-V2.md) ──────────────────────────────────────────
+   Pílula vertical de ícones, no canto que a pessoa escolher (arrastando o menu). Cinza e
+   quieta como o resto do editor: a página é o que se está julgando, não a ferramenta. */
+.ce-barra {
+  --ce-bt: 36px;
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 999px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+  color: var(--ce-muted);
+  font:
+    12px/1.4 'Red Hat Mono',
+    ui-monospace,
+    monospace;
+  touch-action: none;
+  user-select: none;
+}
+.ce-barra[data-lado='direita'] { right: 16px; }
+.ce-barra[data-lado='esquerda'] { left: 16px; }
+.ce-barra[data-altura='baixo'] { bottom: 16px; }
+.ce-barra[data-altura='cima'] { top: 16px; }
+.ce-barra[data-altura='cima'] { flex-direction: column-reverse; }
+.ce-barra.ce-arrastando { cursor: grabbing; opacity: 0.85; }
+
+.ce-grupo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.ce-barra[data-altura='cima'] .ce-grupo { flex-direction: column-reverse; }
+.ce-barra[data-recolhida='1'] .ce-grupo { display: none; }
+
+.ce-bt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ce-bt);
+  height: var(--ce-bt);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ce-muted);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.ce-bt:hover { background: #222226; color: var(--ce-fg); }
+.ce-bt:focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 1px; }
+.ce-bt[aria-pressed='true'] { background: var(--ce-fg); color: var(--ce-card); }
+.ce-bt:disabled { opacity: 0.35; cursor: default; background: transparent; color: var(--ce-muted); }
+.ce-bt svg { display: block; }
+
+.ce-sep {
+  width: 18px;
+  height: 1px;
+  margin: 3px 0;
+  background: var(--ce-line);
+}
+
+/* O menu é a alça: clique recolhe, arraste move. */
+.ce-menu { cursor: grab; }
+.ce-barra[data-recolhida='1'] .ce-menu { color: var(--ce-fg); }
+/* Ponto de status: o lint acusou algo e o recado ainda está aberto. */
+.ce-menu::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ce-erro);
+  box-shadow: 0 0 0 2px var(--ce-card);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.ce-barra[data-alerta='1'] .ce-menu::after { opacity: 1; }
+
+/* ── tooltip: nome + tecla ─────────────────────────────────────────────── */
+.ce-dica {
+  position: fixed;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 10px;
+  background: #000;
+  color: var(--ce-fg);
+  border-radius: 8px;
+  font:
+    500 12px/1.2 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  translate: 0 2px;
+  transition:
+    opacity 120ms ease,
+    translate 120ms ease;
+}
+.ce-dica[data-aberto='1'] { opacity: 1; translate: 0 0; }
+.ce-dica kbd,
+.ce-ajuda kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--ce-fg);
+  color: #000;
+  font:
+    600 11px/1 'Red Hat Mono',
+    ui-monospace,
+    monospace;
+}
+
+/* ── recado: toast compacto ao lado da barra ───────────────────────────── */
+.ce-recado {
+  position: fixed;
+  bottom: 16px;
+  z-index: 10000;
+  max-width: min(440px, calc(100vw - 96px));
+  padding: 10px 14px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 12px;
+  font: 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ce-muted);
+  white-space: pre-wrap;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+body[data-ce-lado='direita'] .ce-recado { right: 72px; }
+body[data-ce-lado='esquerda'] .ce-recado { left: 72px; }
+.ce-recado[data-tipo='erro'] {
+  border-color: color-mix(in srgb, var(--ce-erro) 55%, var(--ce-line));
+  color: var(--ce-fg);
+}
+.ce-recado b { color: var(--ce-fg); font-weight: 400; }
+.ce-recado:empty { display: none; }
+
+/* ── modo comentário ───────────────────────────────────────────────────── */
+.ce-comentando,
+.ce-comentando * { cursor: crosshair !important; }
+
+/* ── lista de atalhos ──────────────────────────────────────────────────── */
+.ce-ajuda {
+  position: fixed;
+  bottom: 16px;
+  z-index: 10002;
+  width: min(340px, calc(100vw - 96px));
+  padding: 14px 16px 16px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: var(--ce-fg);
+  font:
+    13px/1.4 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  display: none;
+}
+body[data-ce-lado='direita'] .ce-ajuda { right: 72px; }
+body[data-ce-lado='esquerda'] .ce-ajuda { left: 72px; }
+.ce-ajuda[data-aberto='1'] { display: block; }
+.ce-ajuda header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ce-ajuda header b { font-weight: 600; }
+.ce-ajuda header button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ce-muted);
+  cursor: pointer;
+}
+.ce-ajuda header button:hover { background: #222226; color: var(--ce-fg); }
+.ce-ajuda dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; align-items: center; }
+.ce-ajuda dd { margin: 0; color: var(--ce-muted); }
+
+.ce-off :is(.ce-caixa, .ce-sel, .ce-props) { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-bt,
+  .ce-dica,
+  .ce-menu::after { transition: none; }
+}
+
+/* ── painel das chaves sem cara ───────────────────────────────────────────
+   alt de imagem, <title>, og: e afins não têm representação na tela, e são
+   ~15% do SSoT. Sem este painel o editor cobriria só o que já era fácil. */
+.ce-painel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 92vw);
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  background: var(--ce-card);
+  border-left: 1px solid var(--ce-line);
+  font:
+    11px/1.6 'Red Hat Mono',
+    ui-monospace,
+    monospace;
+  color: var(--ce-muted);
+  transform: translateX(100%);
+  transition: transform 0.21s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ce-painel[data-aberto='1'] {
+  transform: none;
+}
+.ce-painel header {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--ce-line);
+}
+.ce-painel input[type='search'] {
+  flex: 1;
+  font: inherit;
+  color: var(--ce-fg);
+  background: #0a0a0b;
+  border: 1px solid var(--ce-line);
+  border-radius: 2px;
+  padding: 6px 8px;
+}
+/* Repo com um arquivo por idioma: de qual idioma é a lista (e onde grava). */
+.ce-idioma {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ce-line);
+  color: var(--ce-fg);
+}
+.ce-idioma[hidden] {
+  display: none;
+}
+.ce-lista {
+  overflow: auto;
+  padding: 6px 12px 24px;
+}
+.ce-item {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(42, 42, 45, 0.6);
+}
+.ce-item .k {
+  color: var(--ce-fg);
+  cursor: pointer;
+}
+.ce-item .k:hover {
+  text-decoration: underline;
+}
+.ce-item textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font: inherit;
+  color: var(--ce-fg);
+  background: #0a0a0b;
+  border: 1px solid var(--ce-line);
+  border-radius: 2px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+.ce-item[data-tela='1'] textarea {
+  display: none;
+}
+.ce-item .v {
+  display: none;
+  margin-top: 4px;
+}
+.ce-item[data-tela='1'] .v {
+  display: block;
+}
+.ce-conta {
+  margin-left: 8px;
+  color: var(--ce-muted);
+}
+.ce-conta[data-ruim='1'] {
+  color: var(--ce-erro);
+}
+
+/* ── a régua de celular ───────────────────────────────────────────────────
+   Iframe da mesma rota em 375px. A moldura é preta e não do fundo do site: o
+   que está dentro dela É o site, e sem um degrau de superfície entre os dois a
+   pessoa perde a borda do aparelho de vista. */
+.ce-regua-painel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 96vw);
+  background: #000;
+  border-left: 1px solid var(--ce-line);
+  transform: translateX(100%);
+  transition: transform 0.21s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ce-regua-painel[data-aberto='1'] {
+  transform: none;
+}
+.ce-regua-painel header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ce-line);
+  font:
+    11px/1.5 'Red Hat Mono',
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  color: var(--ce-muted);
+}
+.ce-regua-painel header b {
+  color: var(--ce-fg);
+  font-weight: 400;
+}
+.ce-regua-painel header button {
+  font: inherit;
+  color: var(--ce-muted);
+  background: transparent;
+  border: 1px solid var(--ce-line);
+  border-radius: 2px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.ce-regua-painel header button[data-ativo='1'],
+.ce-regua-painel header button:hover {
+  color: var(--ce-fg);
+  border-color: var(--ce-fg);
+}
+.ce-regua-painel .ce-regua-fechar {
+  margin-left: auto;
+}
+.ce-medida[data-ruim='1'] {
+  color: var(--ce-erro);
+}
+.ce-moldura {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  overflow: hidden;
+}
+.ce-moldura iframe {
+  width: 375px;
+  height: 100%;
+  border: 1px solid var(--ce-line);
+  border-radius: 6px;
+  background: #0a0a0b;
+}
+
+/* Campo flutuante dos controles (botão, link, summary): eles não aceitam caret,
+   então o texto se edita num input por cima, na mesma posição. */
+.ce-campo {
+  position: fixed;
+  z-index: 10001;
+  display: none;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  padding: 8px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ce-campo[data-aberto='1'] { display: block; }
+.ce-campo textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--ce-line);
+  border-radius: 8px;
+  background: #0d0d10;
+  color: var(--ce-fg);
+  font: inherit;
+  outline: none;
+  resize: none;
+}
+.ce-campo textarea:focus { border-color: var(--ce-muted); }
+.ce-campo p {
+  margin: 6px 2px 0;
+  color: var(--ce-muted);
+  font-size: 12px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ce-campo[data-erro='1'] p { color: var(--ce-erro); }
+
+/* ── comentário pra IA (Alt+clique) ─────────────────────────────────────── */
+.ce-mira {
+  outline: 1px dashed var(--ce-fg) !important;
+  outline-offset: 2px;
+  cursor: crosshair !important;
+}
+.ce-nota {
+  position: fixed;
+  z-index: 10002;
+  display: none;
+  width: 320px;
+  padding: 8px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 4px;
+  font:
+    11px/1.5 'Red Hat Mono',
+    ui-monospace,
+    monospace;
+  color: var(--ce-muted);
+}
+.ce-nota[data-aberto='1'] {
+  display: block;
+}
+.ce-nota-alvo {
+  display: block;
+  margin-bottom: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ce-nota textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  background: transparent;
+  color: var(--ce-fg);
+  border: 1px solid var(--ce-line);
+  border-radius: 2px;
+  font: inherit;
+  resize: vertical;
+}
+.ce-nota {
+  width: 340px;
+  max-height: 70vh;
+  overflow: auto;
+}
+.ce-nota header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.ce-nota header .ce-nota-alvo {
+  flex: 1;
+  margin: 0;
+}
+.ce-nota button,
+.ce-tokens summary {
+  font: inherit;
+  color: var(--ce-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ce-tokens {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.ce-tokens p {
+  margin: 0;
+}
+.ce-tokens details {
+  display: grid;
+  gap: 4px;
+}
+.ce-tokens summary {
+  padding: 4px 0;
+}
+.ce-token {
+  display: grid;
+  grid-template-columns: 1fr auto 120px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.ce-token span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ce-token input {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 3px 6px;
+  font: inherit;
+  color: var(--ce-fg);
+  background: transparent;
+  border: 1px solid var(--ce-line);
+  border-radius: 2px;
+}
+.ce-token input[type='color'] {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  cursor: pointer;
+}
+.ce-token:not(:has(input[type='color'])) {
+  grid-template-columns: 1fr 120px;
+}
+
+/* ── alça de largura ────────────────────────────────────────────────────── */
+.ce-alca {
+  position: fixed;
+  z-index: 9998;
+  display: none;
+  width: 6px;
+  height: 20px;
+  background: var(--ce-fg);
+  border: 1px solid var(--ce-card);
+  border-radius: 4px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.ce-alca[data-aberto='1'] {
+  display: block;
+}
+
+/* ── "N alterações · aplicar" ───────────────────────────────────────────── */
+.ce-aplicar {
+  position: fixed;
+  z-index: 10000;
+  bottom: 16px;
+  left: 50%;
+  translate: -50% 0;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 5px 5px 14px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: var(--ce-muted);
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  white-space: nowrap;
+}
+.ce-aplicar[data-aberto='1'] { display: flex; }
+.ce-aplicar b { margin-right: 8px; color: var(--ce-fg); font-weight: 500; }
+.ce-aplicar button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ce-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.ce-aplicar button:hover { background: #222226; color: var(--ce-fg); }
+.ce-aplicar .ce-ap-sim,
+.ce-aplicar .ce-ap-sim:hover { background: var(--ce-fg); color: var(--ce-card); }
+.ce-aplicar button:focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+
+/* ── popup limpo: amostras de cor + pedido ──────────────────────────────── */
+.ce-nota {
+  width: auto;
+  max-width: 320px;
+  padding: 10px 30px 10px 10px;
+  display: none;
+}
+.ce-nota[data-aberto='1'] {
+  display: grid;
+  gap: 8px;
+}
+.ce-nota .ce-nota-fechar {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 14px;
+  line-height: 1;
+}
+.ce-cores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ce-cor {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 18%);
+  cursor: pointer;
+}
+.ce-cor:hover {
+  transform: scale(1.12);
+}
+.ce-cor[data-ativo='1'] {
+  outline: 2px solid var(--ce-fg);
+  outline-offset: 2px;
+}
+.ce-nota textarea {
+  resize: none;
+  min-height: 0;
+}
+.ce-cores {
+  display: grid;
+  gap: 8px;
+}
+.ce-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ce-op {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 11px;
+  color: var(--ce-fg) !important;
+  border: 1px solid var(--ce-line) !important;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ce-op:hover {
+  border-color: var(--ce-muted) !important;
+}
+.ce-op[data-ativo='1'] {
+  color: var(--ce-card) !important;
+  background: var(--ce-fg) !important;
+  border-color: var(--ce-fg) !important;
+}
+
+/* ── barra v2 x painéis: os dois painéis moram na borda direita; com a barra desse lado,
+   ela anda pra fora deles em vez de ficar por cima do conteúdo. */
+.ce-barra { transition: right 0.21s cubic-bezier(0.32, 0.72, 0, 1); }
+body:has(.ce-painel[data-aberto='1']) .ce-barra[data-lado='direita'] { right: calc(min(420px, 92vw) + 12px); }
+body.ce-com-regua .ce-barra[data-lado='direita'] { right: calc(min(460px, 96vw) + 12px); }
+body:has(.ce-painel[data-aberto='1']) .ce-recado,
+body:has(.ce-props[data-lado='direita'][data-aberto='1']) .ce-recado,
+body.ce-com-regua .ce-recado { right: auto; left: 16px; }
+@media (prefers-reduced-motion: reduce) { .ce-barra { transition: none; } }
+
+/* ── barra v3: pins, comentários e ⌘K (PLAN-BARRA-V3.md) ─────────────────────────────
+   Mesma regra da casca: cinza, filete, sombra funda. Única cor viva continua sendo o
+   aviso; o pin aberto é claro (precisa ser achado na página), o feito some no cinza. */
+.ce-fila-bt { position: relative; }
+.ce-fila-bt[data-n]:not([data-n=''])::after {
+  content: attr(data-n);
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--ce-fg);
+  color: var(--ce-card);
+  font: 600 9px/14px system-ui, sans-serif;
+  text-align: center;
+}
+
+.ce-pinos { position: fixed; inset: 0; pointer-events: none; z-index: 9998; }
+.ce-pino {
+  position: fixed;
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px 11px 11px 2px;
+  border: 1px solid var(--ce-card);
+  background: var(--ce-fg);
+  color: var(--ce-card);
+  font: 600 11px/20px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ce-pino:hover,
+.ce-pino:focus-visible { transform: scale(1.15); outline: none; }
+.ce-pino[data-feito='1'] { background: var(--ce-card); color: var(--ce-muted); border-color: var(--ce-line); }
+/* Agente respondeu e o comentário ainda está aberto: falta o designer olhar. */
+.ce-pino[data-ia='1']::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ce-erro);
+  border: 1px solid var(--ce-card);
+}
+
+.ce-fila {
+  position: fixed;
+  top: 12px;
+  bottom: 12px;
+  z-index: 10001;
+  width: min(380px, calc(100vw - 96px));
+  display: flex;
+  flex-direction: column;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  color: var(--ce-fg);
+  font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition:
+    opacity 0.18s,
+    transform 0.18s cubic-bezier(0.32, 0.72, 0, 1);
+}
+body[data-ce-lado='direita'] .ce-fila { right: 72px; }
+body[data-ce-lado='esquerda'] .ce-fila { left: 72px; }
+.ce-fila[data-aberto='1'] { opacity: 1; pointer-events: auto; transform: none; }
+.ce-fila header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 10px 16px;
+  border-bottom: 1px solid var(--ce-line);
+}
+.ce-fila header b { font-weight: 600; }
+.ce-abas { display: flex; gap: 2px; margin-left: auto; padding: 2px; border-radius: 8px; background: #0d0d10; }
+.ce-abas button,
+.ce-fila-fechar {
+  border: 0;
+  background: none;
+  color: var(--ce-muted);
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ce-abas button[aria-selected='true'] { background: #222226; color: var(--ce-fg); }
+.ce-fila-fechar { display: grid; place-items: center; padding: 4px; }
+.ce-fila-fechar:hover,
+.ce-abas button:hover { color: var(--ce-fg); }
+.ce-fila-lista {
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+}
+.ce-fila footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ce-line);
+  color: var(--ce-muted);
+  font-size: 12px;
+}
+.ce-vazio { color: var(--ce-muted); text-align: center; padding: 32px 8px; margin: 0; }
+
+.ce-card {
+  min-width: 0;
+  border: 1px solid var(--ce-line);
+  border-radius: 10px;
+  padding: 10px;
+  background: #18181b;
+  transition: border-color 0.15s;
+}
+.ce-card:hover,
+.ce-card-foco { border-color: #3a3a3f; }
+.ce-card[data-feito='1'] { opacity: 0.6; }
+.ce-card-topo { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.ce-card-n {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px 10px 10px 2px;
+  background: var(--ce-fg);
+  color: var(--ce-card);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.ce-card[data-feito='1'] .ce-card-n { background: #2a2a2d; color: var(--ce-muted); }
+.ce-card-onde {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ce-muted);
+  font-size: 12px;
+}
+.ce-card-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--ce-line);
+  background: none;
+  color: var(--ce-fg);
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ce-card-status svg { width: 14px; height: 14px; }
+.ce-card-status:hover { background: #222226; }
+.ce-thread { display: grid; gap: 6px; margin: 10px 0 8px; }
+.ce-msg { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.ce-msg b {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ce-muted);
+  margin-bottom: 1px;
+}
+.ce-msg[data-autor='ia'] { padding-left: 10px; border-left: 2px solid #3a3a3f; }
+.ce-responder { display: flex; gap: 6px; align-items: flex-end; min-width: 0; }
+.ce-responder textarea { min-width: 0; }
+.ce-responder textarea {
+  flex: 1;
+  resize: none;
+  min-height: 32px;
+  max-height: 120px;
+  field-sizing: content;
+  border: 1px solid var(--ce-line);
+  border-radius: 8px;
+  background: #0d0d10;
+  color: var(--ce-fg);
+  font: inherit;
+  padding: 6px 8px;
+}
+.ce-responder textarea:focus { outline: none; border-color: #4a4a50; }
+.ce-responder button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ce-fg);
+  color: var(--ce-card);
+  cursor: pointer;
+}
+.ce-responder button svg { width: 16px; height: 16px; }
+
+.ce-paleta {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  display: none;
+  padding-top: 14vh;
+  background: rgba(0, 0, 0, 0.35);
+  font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ce-paleta[data-aberto='1'] { display: block; }
+.ce-paleta-caixa {
+  width: min(620px, calc(100vw - 32px));
+  margin: 0 auto;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+  color: var(--ce-fg);
+  overflow: hidden;
+}
+.ce-paleta label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ce-line);
+  color: var(--ce-muted);
+}
+.ce-paleta input {
+  flex: 1;
+  height: 52px;
+  border: 0;
+  background: none;
+  color: var(--ce-fg);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+.ce-paleta ul { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow: auto; }
+.ce-paleta li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ce-paleta li[aria-selected='true'] { background: #222226; }
+.ce-p-tipo {
+  flex: none;
+  width: 84px;
+  color: var(--ce-muted);
+  font-size: 12px;
+}
+.ce-p-rot { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-p-det {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ce-muted);
+  font: 11px/1.4 'Red Hat Mono', ui-monospace, monospace;
+}
+.ce-p-vazio { color: var(--ce-muted); justify-content: center; cursor: default; }
+.ce-paleta footer {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 14px;
+  border-top: 1px solid var(--ce-line);
+  color: var(--ce-muted);
+  font-size: 12px;
+}
+.ce-paleta kbd,
+.ce-fila kbd {
+  font: 11px/1 'Red Hat Mono', ui-monospace, monospace;
+  padding: 2px 5px;
+  border: 1px solid var(--ce-line);
+  border-radius: 4px;
+  color: var(--ce-fg);
+}
+.ce-paleta footer kbd:not(:first-child) { margin-left: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-pino,
+  .ce-fila,
+  .ce-card { transition: none; }
+}
+
+/* ── v3.1: estado do pedido, pin no ponto, prévia, editar ───────────────────────────── */
+.ce-pino[data-estado='lido'] {
+  background: #ff9a3c;
+  color: #1a0f05;
+  border-color: var(--ce-card);
+}
+/* Pin provisório enquanto o comentário é escrito (o número que ele vai ganhar). */
+.ce-pino-novo {
+  display: none;
+  pointer-events: none;
+  z-index: 10003;
+  animation: ce-pino-pulsa 1.2s ease-in-out infinite;
+}
+.ce-pino-novo[data-aberto='1'] { display: block; }
+@keyframes ce-pino-pulsa {
+  50% { box-shadow: 0 0 0 6px rgba(237, 237, 238, 0.18), 0 4px 14px rgba(0, 0, 0, 0.45); }
+}
+
+/* Compositor: balão ao lado do pin, mesmo idioma visual do painel. */
+.ce-nota {
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ce-nota textarea {
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 38px;
+  field-sizing: content;
+  max-height: 160px;
+  resize: none;
+  background: #0d0d10;
+}
+.ce-nota textarea:focus { outline: none; border-color: #4a4a50; }
+
+.ce-estado {
+  flex: none;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ce-line);
+  color: var(--ce-muted);
+  white-space: nowrap;
+}
+.ce-estado[data-estado='lido'] { color: #ff9a3c; border-color: rgba(255, 154, 60, 0.4); }
+.ce-estado[data-estado='feito'] { color: var(--ce-muted); }
+
+.ce-previa {
+  position: fixed;
+  z-index: 10004;
+  display: none;
+  max-width: 280px;
+  padding: 10px 12px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: var(--ce-fg);
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  pointer-events: none;
+}
+.ce-previa[data-aberto='1'] { display: block; }
+.ce-previa p { margin: 6px 0 0; }
+.ce-previa-resp { color: var(--ce-muted); }
+
+.ce-msg b { display: flex; align-items: center; gap: 6px; }
+.ce-msg-acoes { display: inline-flex; gap: 2px; margin-left: auto; opacity: 0; transition: opacity 0.15s; }
+.ce-card:hover .ce-msg-acoes,
+.ce-msg-acoes:focus-within { opacity: 1; }
+.ce-msg-acoes button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ce-muted);
+  cursor: pointer;
+}
+.ce-msg-acoes button:hover { background: #222226; color: var(--ce-fg); }
+.ce-msg-acoes button[data-confirma='1'] { color: var(--ce-erro); }
+.ce-msg-acoes svg { width: 14px; height: 14px; }
+.ce-editar {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  border: 1px solid #4a4a50;
+  border-radius: 8px;
+  background: #0d0d10;
+  color: var(--ce-fg);
+  font: inherit;
+  padding: 6px 8px;
+  resize: none;
+  field-sizing: content;
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-pino-novo { animation: none; }
+  .ce-msg-acoes { transition: none; }
+}
+
+/* ── v3: alça de espaço e painéis antigos no idioma da v3 ─────────────────────────── */
+.ce-alca-espaco {
+  width: 20px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+/* Painel de textos (K) e régua (M): flutuantes, cantos de 14px e fonte de interface,
+   como o painel de comentários. A lista de chaves continua mono (é código). */
+.ce-painel {
+  top: 12px;
+  bottom: 12px;
+  right: 72px;
+  width: min(420px, calc(100vw - 96px));
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transform: translateX(calc(100% + 96px));
+}
+body[data-ce-lado='esquerda'] .ce-painel {
+  right: auto;
+  left: 72px;
+  transform: translateX(calc(-100% - 96px));
+}
+.ce-painel[data-aberto='1'] { transform: none; }
+.ce-painel header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ce-line);
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ce-painel input[type='search'] {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ce-line);
+  border-radius: 8px;
+  background: #0d0d10;
+  color: var(--ce-fg);
+  font: inherit;
+  outline: none;
+}
+.ce-painel input[type='search']:focus { border-color: #4a4a50; }
+.ce-painel header button,
+.ce-regua-painel header button {
+  border: 1px solid var(--ce-line);
+  border-radius: 6px;
+  background: none;
+  color: var(--ce-muted);
+  font: 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+.ce-painel header button:hover,
+.ce-regua-painel header button:hover { background: #222226; color: var(--ce-fg); }
+
+.ce-regua-painel {
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.ce-regua-painel header {
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ce-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-painel { transition: none; }
+}
+
+/* ── rabisco (R) ────────────────────────────────────────────────────────────────────── */
+/* A camada fica sob a nota e a barra (10000+) e sobre a página e os pins (9998). */
+.ce-tela {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+  touch-action: none;
+}
+.ce-rabiscando .ce-tela { pointer-events: auto; cursor: crosshair; }
+.ce-rabiscando { user-select: none; }
+.ce-rabisco-mini {
+  display: block;
+  margin: 6px 0 2px;
+  border: 1px solid var(--ce-line);
+  border-radius: 6px;
+  overflow: hidden;
+  max-width: 260px;
+}
+.ce-rabisco-mini img { display: block; width: 100%; height: auto; }
+.ce-previa .ce-rabisco-mini { max-width: 200px; }
+
+/* ── microfone da nota: ditado pelo Gravador (Alt+M) ──────────────────────────────
+   Fica na coluna livre da direita, embaixo do ×. Gravando, pulsa no vermelho do erro
+   (a única cor viva da casa); mandando, fica apagado até o texto chegar. */
+.ce-nota .ce-nota-mic {
+  position: absolute;
+  right: 4px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+}
+.ce-nota .ce-nota-mic svg { width: 15px; height: 15px; }
+.ce-nota .ce-nota-mic:hover { color: var(--ce-fg); }
+.ce-nota .ce-nota-mic:focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 1px; }
+.ce-nota .ce-nota-mic[data-estado='gravando'] {
+  color: var(--ce-erro);
+  animation: ce-mic-pulsa 1.1s ease-in-out infinite;
+}
+.ce-nota .ce-nota-mic[data-estado='mandando'] { opacity: 0.45; cursor: progress; }
+@keyframes ce-mic-pulsa {
+  50% { box-shadow: 0 0 0 5px rgba(255, 107, 107, 0.22); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-nota .ce-nota-mic[data-estado='gravando'] { animation: none; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.4); }
+}
+
+/* Painel fechado mora fora da tela, mas a sombra dele aparecia na borda. */
+.ce-painel:not([data-aberto='1']),
+.ce-regua-painel:not([data-aberto='1']),
+.ce-fila:not([data-aberto='1']) { box-shadow: none; }
+
+/* ── seleção, medidas e propriedades ─────────────────────────────────────────────────── */
+.ce-sel {
+  position: fixed;
+  z-index: 9997;
+  display: none;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.ce-sel[data-aberto='1'] { display: block; }
+.ce-sel span {
+  position: absolute;
+  right: -2px;
+  top: calc(100% + 5px);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ce-card);
+  box-shadow: 0 0 0 1px var(--ce-line);
+  color: var(--ce-fg);
+  font: 11px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ce-medidas { position: fixed; inset: 0; z-index: 9997; pointer-events: none; }
+.ce-medidas i, .ce-medidas u { position: fixed; display: block; }
+.ce-medidas i { background: #e5383b; }
+.ce-medidas u { box-sizing: border-box; border: 1px dashed #e5383b; }
+.ce-medidas b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #c1121f;
+  color: #fff;
+  font: 600 11px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ce-props {
+  position: fixed;
+  z-index: 9999;
+  top: 12px;
+  display: none;
+  box-sizing: border-box;
+  width: 264px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a40 transparent;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  color: var(--ce-fg);
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+}
+.ce-props[data-aberto='1'] { display: block; }
+.ce-props[data-lado='direita'] { right: 16px; }
+.ce-props[data-lado='esquerda'] { left: 16px; }
+body[data-ce-lado='direita'] .ce-props[data-lado='direita'] { right: 72px; }
+body[data-ce-lado='esquerda'] .ce-props[data-lado='esquerda'] { left: 72px; }
+body:has(:is(.ce-painel, .ce-fila, .ce-regua-painel)[data-aberto='1']) .ce-props { display: none; }
+.ce-props header { display: flex; align-items: center; gap: 2px; padding: 8px 8px 8px 14px; }
+.ce-props header b { flex: 1; overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.ce-props .ce-bt { width: 30px; height: 30px; flex: none; }
+.ce-props > p { margin: 0; padding: 0 14px 10px; color: var(--ce-muted); }
+.ce-props section { display: grid; gap: 8px; margin: 0; padding: 12px 14px 14px; background: none; border-top: 1px solid var(--ce-line); }
+.ce-props section p { margin: 0; color: var(--ce-muted); }
+.ce-props > header { position: sticky; top: 0; z-index: 2; background: var(--ce-card); }
+.ce-props .ce-sec { min-height: 22px; padding: 0; }
+.ce-props .ce-sec h3 { flex: 1; }
+.ce-props .ce-sec .ce-bt { width: 24px; height: 24px; margin: -1px -5px -1px 0; }
+.ce-props .ce-sec .ce-bt svg { width: 14px; height: 14px; }
+.ce-props section:has(> .ce-sec:only-child) { padding-block: 9px; }
+.ce-props h3 { margin: 0; color: var(--ce-fg); font: 500 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: normal; text-transform: none; }
+.ce-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ce-num, .ce-props select {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #222226;
+  color: var(--ce-fg);
+  font: inherit;
+}
+.ce-props select { padding: 0 6px; }
+.ce-num span { padding-left: 8px; color: var(--ce-muted); cursor: ew-resize; line-height: 28px; user-select: none; touch-action: none; }
+.ce-num span:hover { color: var(--ce-fg); }
+.ce-num input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+.ce-num-icone svg { display: block; width: 14px; height: 14px; }
+.ce-num span.ce-num-icone { display: grid; place-items: center; height: 100%; padding-right: 2px; }
+.ce-props select { cursor: pointer; color-scheme: dark; text-overflow: ellipsis; }
+/* Mexido e ainda não gravado: o ponto. Duplo clique no nome volta ao original. */
+.ce-props [data-prop] { position: relative; }
+.ce-props :is(.ce-num, .ce-campo-cor, .ce-seg, .ce-matriz)[data-mudou='1']::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ce-fg);
+  box-shadow: 0 0 0 2px var(--ce-card);
+}
+.ce-props select[data-mudou='1'] { border-color: #55555d; }
+.ce-props [data-pulsa='1'] { animation: ce-pulsa 0.9s ease-out; }
+@keyframes ce-pulsa { from { box-shadow: 0 0 0 2px var(--ce-fg); } }
+
+.ce-seg { display: flex; gap: 1px; padding: 2px; border-radius: 7px; background: #222226; }
+.ce-seg button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 26px;
+  min-width: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ce-muted);
+  font: 500 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.ce-seg svg { width: 16px; height: 16px; }
+.ce-seg button:hover { color: var(--ce-fg); }
+.ce-seg button[aria-pressed='true'] { background: #3a3a40; color: var(--ce-fg); }
+
+.ce-organiza { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ce-pilha { display: grid; gap: 6px; align-content: start; }
+.ce-matriz { display: grid; grid-template-columns: repeat(3, 1fr); min-height: 66px; padding: 4px; border-radius: 7px; background: #222226; }
+.ce-matriz button { display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.ce-matriz button::before { content: ''; width: 4px; height: 4px; border-radius: 1px; background: #5c5c64; }
+.ce-matriz button:hover { background: #2e2e33; }
+.ce-matriz button[aria-pressed='true']::before { width: 12px; height: 12px; border-radius: 3px; background: var(--ce-fg); }
+
+.ce-caixa-esp, .ce-caixa-dentro { position: relative; display: grid; grid-template: 24px 1fr 24px / 34px 1fr 34px; border-radius: 8px; }
+.ce-caixa-esp { background: #1b1b1f; border: 1px dashed #3a3a40; }
+.ce-caixa-dentro { grid-area: 2 / 2; background: #29292e; }
+.ce-caixa-dentro em { grid-area: 2 / 2; min-height: 18px; border-radius: 4px; background: #45454d; }
+.ce-caixa-esp small { position: absolute; top: 5px; left: 7px; color: var(--ce-muted); font: 10px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; pointer-events: none; }
+.ce-props .ce-lado { place-self: center; width: 34px; height: 22px; background: none; border-radius: 5px; }
+.ce-lado[data-lado='top'] { grid-area: 1 / 2; }
+.ce-lado[data-lado='right'] { grid-area: 2 / 3; }
+.ce-lado[data-lado='bottom'] { grid-area: 3 / 2; }
+.ce-lado[data-lado='left'] { grid-area: 2 / 1; }
+.ce-lado:hover { background: #3a3a40; }
+.ce-lado input { width: 100%; padding: 0; text-align: center; cursor: ew-resize; touch-action: none; }
+.ce-lado input:focus { cursor: text; }
+
+.ce-duas-cores { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; }
+.ce-duas-cores small { color: var(--ce-muted); font: inherit; }
+.ce-campo-cor button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px 0 5px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #222226;
+  color: var(--ce-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.ce-campo-cor button:hover { border-color: var(--ce-line); }
+.ce-campo-cor span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-campo-cor i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  background: linear-gradient(var(--ce-amostra), var(--ce-amostra)), repeating-conic-gradient(#666 0 25%, #999 0 50%) 0 0 / 8px 8px;
+}
+.ce-popcor {
+  position: fixed;
+  z-index: 10002;
+  display: none;
+  box-sizing: border-box;
+  width: 224px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 12px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.4);
+  color: var(--ce-fg);
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.ce-popcor[data-aberto='1'] { display: grid; gap: 8px; }
+.ce-popcor > b { font-weight: 500; }
+.ce-popcor-tokens { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
+.ce-popcor hex-alpha-color-picker { width: 100%; height: 170px; }
+.ce-popcor-base { display: flex; gap: 6px; }
+.ce-popcor-base input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 7px; background: #222226; color: var(--ce-fg); font: inherit; outline: none; }
+.ce-popcor-base input:focus { border-color: var(--ce-muted); }
+.ce-popcor .ce-cor[aria-pressed='true'] { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+.ce-props :is(.ce-seg, .ce-matriz, .ce-campo-cor, .ce-trilha, .ce-travado, .ce-sec) button:focus-visible, .ce-popcor button:focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 1px; }
+
+.ce-trilha { display: flex; align-items: center; padding: 0 8px 8px; color: var(--ce-muted); }
+.ce-trilha button { padding: 2px 6px; border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ce-trilha button:hover { background: #222226; color: var(--ce-fg); }
+.ce-trilha button + button::before { content: '›'; margin-right: 8px; margin-left: -4px; color: #5c5c64; }
+.ce-travado { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; border-top: 1px solid var(--ce-line); background: #1d1d21; }
+.ce-travado button { height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: #2e2e33; color: var(--ce-fg); font: inherit; cursor: pointer; }
+/* Travado continua legível: é ali que se vê o número mudar. */
+.ce-props[data-travado='1'] .ce-pedir { display: none; }
+.ce-props[data-travado='1'] .ce-mexe { opacity: 0.8; }
+.ce-medidas s { position: fixed; box-sizing: border-box; border: 0 solid rgb(139 139 147 / 0.45); }
+
+.ce-num:focus-within, .ce-props select:focus-visible { border-color: var(--ce-muted); }
+.ce-props .ce-op[aria-pressed='true'] { background: var(--ce-fg); color: var(--ce-card) !important; }
+.ce-props .ce-op { background: none; }
+.ce-props .ce-cor[aria-pressed='true'] { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+.ce-props :is(.ce-op, .ce-cor):focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .ce-props, body[data-ce-lado] .ce-props[data-lado] { top: auto; bottom: 12px; left: 12px; right: 72px; width: auto; max-height: 38vh; }
+}
+
+/* ── pedir, agente trabalhando, pronto, primeiros passos ─────────────────────────────── */
+.ce-acao {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ce-fg);
+  color: var(--ce-card);
+  font: 500 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.ce-acao:disabled { background: #222226; color: var(--ce-muted); cursor: default; }
+.ce-acao:focus-visible, .ce-pronto button:focus-visible, .ce-comeco button:focus-visible, .ce-ideias button:focus-visible { outline: 2px solid var(--ce-fg); outline-offset: 2px; }
+.ce-pedir textarea, .ce-pronto input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ce-line);
+  border-radius: 8px;
+  background: #0d0d10;
+  color: var(--ce-fg);
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+  max-height: 160px;
+}
+.ce-pedir textarea::placeholder, .ce-pronto input::placeholder { color: var(--ce-muted); opacity: 1; }
+.ce-pedir textarea:focus, .ce-pronto input:focus { border-color: var(--ce-muted); }
+.ce-ideias { display: flex; flex-wrap: wrap; gap: 4px; }
+.ce-pedir:has(textarea:not(:placeholder-shown)) .ce-ideias { display: none; }
+.ce-ideias button {
+  padding: 4px 9px;
+  border: 1px solid var(--ce-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ce-muted);
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.ce-ideias button:hover { border-color: var(--ce-muted); color: var(--ce-fg); }
+.ce-medidas .ce-parecido { border: 2px dashed currentColor; border-radius: 4px; }
+
+.ce-obra { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
+.ce-obra > div {
+  position: fixed;
+  box-sizing: border-box;
+  border-radius: 8px;
+  overflow: visible;
+}
+/* A luz corre pela borda: dá pra ver de longe onde o agente está mexendo. */
+@property --ce-volta { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ce-obra > div::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--ce-volta), color-mix(in srgb, currentColor 18%, transparent) 0 55%, currentColor 85%, color-mix(in srgb, currentColor 18%, transparent) 100%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ce-volta 1.8s linear infinite;
+}
+@keyframes ce-volta { to { --ce-volta: 360deg; } }
+.ce-obra p {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 3px 3px 3px 12px;
+  border-radius: 999px;
+  background: var(--ce-card);
+  box-shadow: 0 0 0 1px var(--ce-line), 0 6px 20px rgba(0, 0, 0, 0.35);
+  color: var(--ce-fg);
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.ce-obra > div[data-baixo='1'] p { bottom: auto; top: calc(100% + 6px); }
+.ce-obra button, .ce-pronto button, .ce-comeco button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ce-muted);
+  font: 12px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.ce-obra button:hover, .ce-pronto button:hover, .ce-comeco button:hover { background: #222226; color: var(--ce-fg); }
+
+.ce-pronto {
+  position: fixed;
+  z-index: 10001;
+  display: none;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  padding: 14px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.4);
+  color: var(--ce-fg);
+  font: 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+}
+.ce-pronto[data-aberto='1'] { display: block; animation: ce-chega 0.22s cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes ce-chega { from { opacity: 0; translate: 0 6px; } }
+.ce-pronto b { font-weight: 600; }
+.ce-pronto ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.ce-pronto ul:empty { display: none; }
+.ce-pronto li { display: flex; align-items: center; gap: 4px; margin: 0; padding: 3px 8px; border-radius: 6px; background: #222226; color: var(--ce-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ce-pronto li strong { color: var(--ce-fg); font-weight: 500; }
+.ce-pronto li i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); vertical-align: -2px; }
+/* O agente gravou: a mudança acontece na frente da pessoa, em vez de pular. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-ce-vivo], [data-ce-vivo] * {
+    transition: font-size 0.5s, font-weight 0.5s, letter-spacing 0.5s, line-height 0.5s, color 0.5s, background-color 0.5s, margin 0.5s, padding 0.5s, gap 0.5s, border-radius 0.5s, opacity 0.5s, box-shadow 0.5s !important;
+  }
+}
+.ce-pronto p { margin: 2px 0 12px; color: var(--ce-muted); overflow-wrap: anywhere; }
+.ce-pronto div { display: flex; justify-content: flex-end; gap: 2px; margin-top: 10px; }
+.ce-pronto button { height: 30px; }
+.ce-pronto .ce-antes { margin-left: -10px; margin-right: auto; }
+.ce-pronto .ce-sim, .ce-pronto .ce-sim:hover { background: var(--ce-fg); color: var(--ce-card); }
+.ce-antes, .ce-ap-antes { touch-action: none; user-select: none; }
+.ce-foto { position: fixed; inset: 0; z-index: 9999; display: none; background: top left / 100% auto no-repeat; pointer-events: none; }
+.ce-foto[data-aberto='1'] { display: block; }
+
+.ce-comeco {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 9999;
+  display: none;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 14px 14px 10px;
+  background: var(--ce-card);
+  border: 1px solid var(--ce-line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  color: var(--ce-fg);
+  font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+}
+body[data-ce-lado='esquerda'] .ce-comeco { left: auto; right: 16px; }
+.ce-comeco[data-aberto='1'] { display: block; }
+.ce-comeco b { font-weight: 600; }
+.ce-comeco ol { display: grid; gap: 6px; margin: 10px 0 8px; padding: 0; list-style: none; }
+.ce-comeco li { display: flex; align-items: center; gap: 8px; margin: 0; }
+.ce-comeco li[data-feito='1'] { color: var(--ce-muted); }
+.ce-comeco i { display: grid; place-items: center; flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid var(--ce-muted); border-radius: 50%; }
+.ce-comeco li[data-feito='1'] i { border-color: var(--ce-fg); background: var(--ce-fg); color: var(--ce-card); }
+.ce-comeco i svg { width: 11px; height: 11px; }
+.ce-comeco button { margin-left: -10px; }
+.ce-off :is(.ce-comeco) { display: none; }
+@media (max-width: 700px) {
+  .ce-comeco { width: auto; right: 72px; }
+  body:has(:is(.ce-props, .ce-pronto, .ce-aplicar)[data-aberto='1']) .ce-comeco { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-obra > div::before { animation: none; background: currentColor; }
+  .ce-pronto[data-aberto='1'] { animation: none; }
+}
+.ce-popcor hex-alpha-color-picker::part(saturation-pointer), .ce-popcor hex-alpha-color-picker::part(hue-pointer), .ce-popcor hex-alpha-color-picker::part(alpha-pointer) { width: 18px; height: 18px; }
