@@ -1507,7 +1507,7 @@
         luz$ ||= import('/midas/__copy/luz.mjs').catch(() => null);
         luz$.then((m) => {
           if (!m || luzes.get(x.id) !== l) return;
-          l.luz = m.acender(obras, el);
+          l.luz = m.acender(obras, el, tx('Agente'));
           l.luz?.em(caixaDaObra(el.getBoundingClientRect()));
         });
       }

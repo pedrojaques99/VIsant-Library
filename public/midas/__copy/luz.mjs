@@ -1,28 +1,20 @@
-/* A luz do agente: um shader por cima do elemento enquanto o agente trabalha nele. Fios de ciano
-   correm e se dobram, e cada mudança que chega solta uma onda. Nasce com o pedido, some devagar
-   no fim e não gasta nada fora disso. Sem WebGL fica só a borda que já existe. */
+/* A luz do agente: enquanto ele trabalha, um brilho leve atravessa o elemento e um cursor com o nome dele
+   passa de parte em parte. Cada mudança que chega dá um pulso e leva o cursor adiante. Nasce com o pedido,
+   some devagar no fim e não gasta nada fora disso. Sem WebGL fica só a borda que já existe. */
 const FOLGA = 26; // px que a luz passa do elemento
 const FRAG = `precision highp float;
 uniform vec2 uTam;uniform float uT;uniform float uP;uniform float uOnda;uniform float uEsc;uniform vec3 uCor;uniform vec3 uBrilho;
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
-float fb(vec2 p){float v=0.,a=.55;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.45;}return v;}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uTam.y*uEsc-gl_FragCoord.y)/uEsc,m=p-uTam*.5;
   vec2 b=uTam*.5-${FOLGA}.;vec2 d=abs(m)-b+10.;float sd=length(max(d,0.))+min(max(d.x,d.y),0.)-10.;
-  float dentro=1.-smoothstep(-2.,${FOLGA}.,sd);dentro*=dentro;
-  float vao=clamp(min(uTam.x,uTam.y)*.75,130.,300.);vec2 q=p/vao;float t=uT*.42;
-  vec2 w=vec2(fb(q*1.2+vec2(t,-t*.7)),fb(q*1.2+vec2(5.2-t*.6,1.3+t)));
-  float f=fb(q*1.5+w*2.3+vec2(-t*.5,t*.3));
-  float fio=pow(1.-abs(fract(f*3.2-t*.9)*2.-1.),7.);
-  float veia=pow(1.-abs(fract(f*3.2-t*.9+.06)*2.-1.),2.);
-  float eixo=(p.x+p.y*.45+(w.x-.5)*140.)/(uTam.x+uTam.y*.45),passa=fract(uT*.42)*1.5-.25;
-  float faixa=exp(-pow((eixo-passa)*4.6,2.));
-  float raio=length(m)/length(uTam*.5),onda=exp(-pow((raio+(w.y-.5)*1.1+(w.x-.5)*.7-uOnda*1.6)*17.,2.))*(1.-smoothstep(.55,1.,uOnda));
-  float borda=exp(-abs(sd)/7.);
-  float a=(.07+.18*w.x*w.y+veia*(.10+.30*faixa)+fio*(.22+.52*faixa)+faixa*.10+onda*(.18+.5*veia)+borda*(.12+.4*faixa))*dentro;
-  vec3 c=mix(uCor,uBrilho,clamp(fio*(.25+.75*faixa)+onda*.6,0.,1.));
-  a=clamp(a*uP,0.,.92);gl_FragColor=vec4(c*a,a);
+  float dentro=1.-smoothstep(-1.,1.,sd),fora=1.-smoothstep(0.,${FOLGA}.,sd);
+  float eixo=(p.x+p.y*.35)/(uTam.x+uTam.y*.35),passa=fract(uT*.38)*1.9-.45;
+  float faixa=exp(-pow((eixo-passa)*3.4,2.));
+  float pulso=(1.-uOnda)*(1.-uOnda);
+  float borda=exp(-abs(sd)/6.)*fora;
+  float a=dentro*(.03+.11*faixa+.10*pulso)+borda*(.16+.34*faixa+.25*pulso);
+  vec3 c=mix(uCor,uBrilho,.35*faixa);
+  a=clamp(a*uP,0.,.6);gl_FragColor=vec4(c*a,a);
 }`;
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -40,7 +32,58 @@ function coresPara(el) {
   return lum(fundo) > 0.6 ? [ciano, [0.05, 0.62, 0.72]] : [ciano, [0.93, 1, 1]];
 }
 
-export function acender(casa, el) {
+/* Onde o cursor do agente pousa em cada parte. A etiqueta fica à direita dele: não pode sair da tela. */
+const pouso = (r) => [Math.min(innerWidth - 90, Math.max(12, r.left + Math.min(r.width * 0.6, 220))), Math.min(innerHeight - 56, Math.max(12, r.top + r.height * 0.6))];
+
+/* As partes do elemento que dá pra ver agora, da maior pra menor: nada apagado nem atrás do painel. */
+function partes(el) {
+  const boas = [];
+  for (const e of el.querySelectorAll('*')) {
+    if (e.firstElementChild || e.closest('svg, script, style')) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.right < 20 || r.left > innerWidth - 20 || r.bottom < 20 || r.top > innerHeight - 20) continue;
+    if (e.checkVisibility && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const p = pouso(r), em = document.elementFromPoint(p[0], p[1]);
+    if (em && el.contains(em)) boas.push([r.height * Math.min(r.width, 600), p]);
+  }
+  boas.sort((a, b) => b[0] - a[0]);
+  return boas.length ? boas.slice(0, 6).map((b) => b[1]) : [pouso(el.getBoundingClientRect())];
+}
+
+function cursor(casa, el, nome) {
+  const no = document.createElement('span');
+  no.className = 'ce-agente';
+  no.setAttribute('aria-hidden', 'true');
+  no.innerHTML = '<svg width="20" height="24" viewBox="-2 -2 18 24"><path d="M0 0V17.2L4.1 13.4L6.7 19.6L9.6 18.4L7 12.3H12.4Z"/></svg><b></b>';
+  no.querySelector('b').textContent = nome;
+  casa.append(no);
+  let i = 0, de = null, para = null, k = 1, espera = 0.25, toque = 0, x = 0, y = 0;
+  const alvo = () => {
+    const ps = partes(el);
+    return ps[i++ % ps.length];
+  };
+  return {
+    anda(dt, forca, parado) {
+      if (!para) [x, y] = de = para = alvo();
+      if (!parado) {
+        if (k < 1) {
+          k = Math.min(1, k + dt / 0.75);
+          const q = k * k * k * (k * (k * 6 - 15) + 10);
+          x = de[0] + (para[0] - de[0]) * q;
+          y = de[1] + (para[1] - de[1]) * q - Math.sin(q * Math.PI) * Math.min(26, Math.abs(para[0] - de[0]) * 0.08);
+          if (k === 1) (toque = 1), (espera = 0.55);
+        } else if ((espera -= dt) <= 0) (de = [x, y]), (para = alvo()), (k = 0);
+        toque = Math.max(0, toque - dt / 0.28);
+      }
+      no.style.opacity = forca;
+      no.style.transform = `translate(${x}px,${y}px) scale(${1 - 0.14 * Math.sin(toque * Math.PI)})`;
+    },
+    adiante: () => (espera = Math.min(espera, 0.1)),
+    tirar: () => no.remove(),
+  };
+}
+
+export function acender(casa, el, nome = 'Agent') {
   const cv = document.createElement('canvas');
   cv.className = 'ce-luz';
   cv.setAttribute('aria-hidden', 'true');
@@ -63,8 +106,9 @@ export function acender(casa, el) {
   gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
   const u = Object.fromEntries(['uTam', 'uT', 'uP', 'uOnda', 'uEsc', 'uCor', 'uBrilho'].map((k) => [k, gl.getUniformLocation(prog, k)]));
   casa.prepend(cv);
+  const seta = cursor(casa, el, nome);
 
-  let caixa = null, alvo = 1, forca = 0, tempo = Math.random() * 40, onda = 1, antes = 0, laco = 0, cores = coresPara(el);
+  let caixa = null, alvo = 1, forca = 0, tempo = 0.4, onda = 1, antes = 0, laco = 0, cores = coresPara(el);
   const quadro = (agora) => {
     const dt = antes ? Math.min(0.05, (agora - antes) / 1000) : 0;
     antes = agora;
@@ -72,6 +116,7 @@ export function acender(casa, el) {
     onda = Math.min(1, onda + dt / 0.9);
     forca += Math.sign(alvo - forca) * Math.min(Math.abs(alvo - forca), dt / 0.45);
     if (!alvo && forca <= 0) return void apagarJa();
+    seta.anda(dt, forca, calmo());
     if (caixa) {
       /* Metade da resolução basta: a luz é macia. */
       const esc = Math.min(1, 900 / Math.max(caixa.w, caixa.h));
@@ -92,6 +137,7 @@ export function acender(casa, el) {
   const apagarJa = () => {
     cancelAnimationFrame(laco);
     cv.remove();
+    seta.tirar();
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   };
   laco = requestAnimationFrame(quadro);
@@ -103,6 +149,7 @@ export function acender(casa, el) {
     mudou() {
       if (!calmo()) onda = 0;
       cores = coresPara(el);
+      seta.adiante();
     },
     apagar: () => (alvo = 0),
   };
