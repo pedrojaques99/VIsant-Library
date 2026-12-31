@@ -114,6 +114,11 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @keyframes entra { from { background: rgb(126 226 168 / .28); } }
 
+/* O vídeo só baixa quando a pessoa aperta o play. Em pé no celular, deitado no computador. */
+.video { display: block; width: 100%; height: auto; margin-top: 28px; border-radius: 20px; background: var(--bloco); }
+.video.em-pe { display: none; }
+@media (max-width: 720px) { .video.deitado { display: none; } .video.em-pe { display: block; } }
+
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; margin-top: 40px; }
 .jeito h3 { margin-top: 20px; font-size: 20px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 .jeito p { margin-top: 8px; color: var(--apoio); text-wrap: pretty; }
@@ -251,6 +256,13 @@ html:not(.com-editor) .so-celular { display: block; }
       <div><h2 class="secao-titulo" data-copy="codigo.titulo">E aqui aparece o que vai pro código</h2>
       <p class="secao-texto" data-copy="codigo.texto">Cada coisa que muda na peça ali de cima cai aqui na hora. No teu projeto isso fica salvo nos arquivos. Aqui é só teste, então quando você recarrega a página volta tudo como tava.</p></div>
       <div class="codigo" id="codigo" data-livre aria-live="polite"></div>
+    </section>
+
+    <section class="secao">
+      <h2 class="secao-titulo" data-copy="video.titulo">Vê ele trabalhando em 29 segundos</h2>
+      <p class="secao-texto" data-copy="video.texto">Um site igual a todos os outros vira a página de uma loja de disco. O vídeo tá em inglês, mas ninguém fala nada, então dá pra acompanhar só olhando.</p>
+      <video class="video deitado" data-livre controls playsinline preload="none" width="1280" height="720" poster="/midas/video.jpg" src="/midas/video.mp4" aria-label="Vídeo do Visant Midas em uso"></video>
+      <video class="video em-pe" data-livre controls playsinline preload="none" width="720" height="1280" poster="/midas/video-em-pe.jpg" src="/midas/video-em-pe.mp4" aria-label="Vídeo do Visant Midas em uso"></video>
     </section>
 
     <section class="secao">
