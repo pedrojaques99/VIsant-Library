@@ -32,7 +32,7 @@ function coresPara(el) {
 }
 
 /* Onde o cursor do agente pousa em cada parte. A etiqueta fica à direita dele: não pode sair da tela. */
-const pouso = (r) => [Math.min(innerWidth - 90, Math.max(12, r.left + Math.min(r.width * 0.6, 220))), Math.min(innerHeight - 56, Math.max(12, r.top + r.height * 0.6))];
+const pouso = (r) => [Math.min(innerWidth - 112, Math.max(12, r.left + Math.min(r.width * 0.6, 220))), Math.min(innerHeight - 72, Math.max(12, r.top + r.height * 0.6))];
 
 /* As partes do elemento que dá pra ver agora, da maior pra menor: nada apagado nem atrás do painel. */
 function partes(el) {
@@ -43,23 +43,33 @@ function partes(el) {
     if (r.width < 8 || r.height < 8 || r.right < 20 || r.left > innerWidth - 20 || r.bottom < 20 || r.top > innerHeight - 20) continue;
     if (e.checkVisibility && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const p = pouso(r), em = document.elementFromPoint(p[0], p[1]);
-    if (em && el.contains(em)) boas.push([r.height * Math.min(r.width, 600), p]);
+    if (em && el.contains(em)) boas.push([r.height * Math.min(r.width, 600), p, e]);
   }
   boas.sort((a, b) => b[0] - a[0]);
-  return boas.length ? boas.slice(0, 6).map((b) => b[1]) : [pouso(el.getBoundingClientRect())];
+  return boas;
 }
+
+/* O jeito de cada parte agora: quando muda, é pra lá que o cursor vai. */
+const jeito = (e) => {
+  const c = getComputedStyle(e), r = e.getBoundingClientRect();
+  return [e.textContent, c.color, c.backgroundColor, c.fontSize, c.fontWeight, Math.round(r.width), Math.round(r.height)].join('|');
+};
 
 function cursor(casa, el, nome) {
   const no = document.createElement('span');
   no.className = 'ce-agente';
   no.setAttribute('aria-hidden', 'true');
-  no.innerHTML = '<svg width="20" height="24" viewBox="-2 -2 18 24"><path d="M0 0V17.2L4.1 13.4L6.7 19.6L9.6 18.4L7 12.3H12.4Z"/></svg><b></b>';
+  no.innerHTML = '<svg width="30" height="36" viewBox="-2 -2 18 24"><path d="M0 0V17.2L4.1 13.4L6.7 19.6L9.6 18.4L7 12.3H12.4Z"/></svg><b></b>';
   no.querySelector('b').textContent = nome;
   casa.append(no);
-  let i = 0, de = null, para = null, k = 1, espera = 0.25, toque = 0, x = 0, y = 0;
+  let i = 0, de = null, para = null, k = 1, espera = 0.25, toque = 0, x = 0, y = 0, antes = new Map(), veio = false;
   const alvo = () => {
     const ps = partes(el);
-    return ps[i++ % ps.length];
+    const mudou = veio && ps.find((b) => antes.has(b[2]) && antes.get(b[2]) !== jeito(b[2]));
+    veio = false;
+    antes = new Map(ps.map((b) => [b[2], jeito(b[2])]));
+    if (mudou) return mudou[1];
+    return ps.length ? ps[i++ % Math.min(ps.length, 6)][1] : pouso(el.getBoundingClientRect());
   };
   return {
     anda(dt, forca, parado) {
@@ -77,7 +87,7 @@ function cursor(casa, el, nome) {
       no.style.opacity = forca;
       no.style.transform = `translate(${x}px,${y}px) scale(${1 - 0.14 * Math.sin(toque * Math.PI)})`;
     },
-    adiante: () => (espera = Math.min(espera, 0.1)),
+    adiante: () => ((veio = true), (espera = Math.min(espera, 0.1))),
     tirar: () => no.remove(),
   };
 }
