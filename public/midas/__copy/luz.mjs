@@ -12,14 +12,13 @@ void main(){
   float faixa=exp(-pow((eixo-passa)*3.4,2.));
   float pulso=(1.-uOnda)*(1.-uOnda);
   float borda=exp(-abs(sd)/6.)*fora;
-  float a=dentro*(.03+.11*faixa+.10*pulso)+borda*(.16+.34*faixa+.25*pulso);
-  vec3 c=mix(uCor,uBrilho,.35*faixa);
-  a=clamp(a*uP,0.,.6);gl_FragColor=vec4(c*a,a);
+  float brilho=dentro*(.02+.20*faixa+.10*pulso)*uP,anel=borda*(.18+.4*faixa+.25*pulso)*uP;
+  gl_FragColor=vec4(uBrilho*brilho+uCor*anel,min(1.,brilho+anel));
 }`;
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
-/* A luz tem que aparecer em qualquer fundo: em cima do próprio ciano ela escurece. */
+/* [borda, brilho]. O brilho é branco pra não sujar a cor da página; só no fundo claro ele é ciano. */
 function coresPara(el) {
   let fundo = [1, 1, 1];
   for (let e = el; e; e = e.parentElement) {
@@ -29,7 +28,7 @@ function coresPara(el) {
   const ciano = [0.3216, 0.8667, 0.9216];
   const perto = Math.hypot(...ciano.map((x, i) => x - fundo[i])) < 0.45;
   if (perto) return [[0.03, 0.30, 0.35], [1, 1, 1]];
-  return lum(fundo) > 0.6 ? [ciano, [0.05, 0.62, 0.72]] : [ciano, [0.93, 1, 1]];
+  return lum(fundo) > 0.85 ? [[0.05, 0.62, 0.72], ciano] : [ciano, [1, 1, 1]];
 }
 
 /* Onde o cursor do agente pousa em cada parte. A etiqueta fica à direita dele: não pode sair da tela. */
